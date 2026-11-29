@@ -383,8 +383,8 @@
     if (docLoaded && !(doc && doc.ready)) return say("The Doc editor is still loading – try again in a moment.", "err");
     if (pptLoaded && !(ppt && ppt.ready)) return say("The PPT editor is still loading – try again in a moment.", "err");
     // document: from the Doc editor if it was opened, otherwise keep what is published
-    if (doc) { if (!doc.empty()) note.html = doc.html(); }
-    else { ["html", "phases", "tableTitle", "tableHead", "table", "tricks"].forEach(k => { if (old[k] !== undefined) note[k] = old[k]; }); }
+    if (doc) { if (!doc.empty()) { note.html = doc.html(); const hi = doc.htmlHi && doc.htmlHi(); if (hi) note.htmlHi = hi; } }
+    else { ["html", "htmlHi", "phases", "tableTitle", "tableHead", "table", "tricks"].forEach(k => { if (old[k] !== undefined) note[k] = old[k]; }); }
     if (vid) note.video = { id: vid, title: $("vTitle").value.trim() };
     if (pQs.length) note.quiz = pQs.map(q => { const c = { ...q }; ["img", "wimg", "tag", "why"].forEach(k => { if (!c[k]) delete c[k]; }); return c; });
     if ($("nPdf").checked) note.pdf = true;

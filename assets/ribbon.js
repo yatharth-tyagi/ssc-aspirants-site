@@ -47,15 +47,20 @@
     },
     close,
     // PDF → pictures (one per page). Uses pdf.js from the CDN.
+    // scale: a number, or { width: px } to make every page that many pixels wide (sharp on big screens)
     async pdfPages(buf, scale = 1.6, onPage) {
-      const lib = await import("https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs");
-      lib.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs";
-      const doc = await lib.getDocument({ data: new Uint8Array(buf) }).promise, out = [];
+      const CDN = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/";
+      const lib = await import(CDN + "build/pdf.min.mjs");
+      lib.GlobalWorkerOptions.workerSrc = CDN + "build/pdf.worker.min.mjs";
+      // fonts and Hindi/Asian character maps, so every letter and symbol draws exactly as in the PDF
+      const doc = await lib.getDocument({ data: new Uint8Array(buf), cMapUrl: CDN + "cmaps/", cMapPacked: true, standardFontDataUrl: CDN + "standard_fonts/", wasmUrl: CDN + "wasm/" }).promise, out = [];
       for (let i = 1; i <= doc.numPages; i++) {
-        const pg = await doc.getPage(i), vp = pg.getViewport({ scale }), c = document.createElement("canvas");
+        const pg = await doc.getPage(i), base = pg.getViewport({ scale: 1 });
+        const sc = typeof scale === "object" ? Math.min(4, (scale.width || 1600) / base.width) : scale;
+        const vp = pg.getViewport({ scale: sc }), c = document.createElement("canvas");
         c.width = Math.round(vp.width); c.height = Math.round(vp.height);
         const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height);
-        await pg.render({ canvasContext: x, canvas: c, viewport: vp }).promise;
+        await pg.render({ canvasContext: x, canvas: c, viewport: vp, annotationMode: lib.AnnotationMode ? lib.AnnotationMode.ENABLE_FORMS : 2 }).promise;
         out.push(c); if (onPage) onPage(i, doc.numPages);
       }
       return out;

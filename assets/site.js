@@ -1,3 +1,15 @@
+// ---- secure tests: answers and solutions come from the server after the student submits (GET /api/tests/key) ----
+window.SSCKey = async function (ids) {
+  ids = [].concat(ids || []).filter(id => window.TESTS && TESTS[id] && TESTS[id].keyless);
+  if (!ids.length) return true;
+  try {
+    const r = await fetch("/api/tests/key?test=" + ids.map(encodeURIComponent).join(","), { cache: "no-store", credentials: "same-origin" });
+    if (!r.ok) return false;
+    const d = await r.json(); let all = true;
+    ids.forEach(id => { const k = d.keys && d.keys[id]; if (!k) { all = false; return; } TESTS[id].questions.forEach((q, i) => Object.assign(q, k[i] || {})); delete TESTS[id].keyless; });
+    return all;
+  } catch (e) { return false; }
+};
 window.__pp = window.__pp || (() => "/api/me/photo?v=" + Date.now());
 // SSCAspirants_Official – shared layout (side menu, top bar, reading mode, search)
 // Every page has <body data-page="..." data-title="..."> and its content in <main id="content">.
@@ -46,6 +58,7 @@ window.SSC_LABEL_DEFS = [
   ["Courses", "crs.youJoined", "✓ You have joined"], ["Courses", "crs.tabLessons", "Lessons"], ["Courses", "crs.tabLive", "Live classes"], ["Courses", "crs.tabAbout", "About"],
   ["Courses", "crs.markDone", "Mark as done"], ["Courses", "crs.done", "✓ Done"], ["Courses", "crs.next", "Next ›"], ["Courses", "crs.locked", "Join the course to open this lesson"],
   ["Courses", "crs.videoSoon", "Video coming soon"], ["Courses", "crs.readNotes", "Read notes"], ["Courses", "crs.startTest", "Start test"], ["Courses", "crs.openPdf", "Open PDF"],
+  ["Notes page", "note.en", "English"], ["Notes page", "note.hi", "हिन्दी"],
   ["Doubts & revision", "dbt.title", "💬 Ask a doubt"], ["Doubts & revision", "dbt.sub", "Stuck somewhere? Ask here – the subject teacher will answer."], ["Doubts & revision", "dbt.ph", "Write your doubt clearly…"],
   ["Doubts & revision", "dbt.btn", "Ask doubt"], ["Doubts & revision", "dbt.mine", "Your doubts here"], ["Doubts & revision", "dbt.wait", "⏳ Waiting for the teacher's answer"],
   ["Doubts & revision", "dbt.sent", "Sent! You'll see the answer here."], ["Doubts & revision", "dbt.login", "Please log in to ask a doubt."],
@@ -81,6 +94,8 @@ window.SSC_LABEL_DEFS = [
   if (FONT_OK.includes(T.font)) css += `body,button,input,select,textarea{font-family:"${T.font}",system-ui,sans-serif}`;
   if (FONT_OK.includes(T.head)) css += `h1,h2,h3,.sec-head h2{font-family:"${T.head}","${T.font || "Inter"}",sans-serif!important}`;
   if (css) { const st = document.createElement("style"); st.id = "ssc-theme"; st.textContent = css; document.head.appendChild(st); }
+  // notes page width: full (whole screen), wide, or reading (narrow). Admin → Website → Notes page
+  document.documentElement.dataset.nw = (((window.SITE || {}).notesPage || {}).width) || "full";
   window.SSC_FONTS = FONT_OK;
 })();
 (function () {
@@ -422,7 +437,7 @@ window.SSC_LABEL_DEFS = [
     const cards = [...document.querySelectorAll("[data-tcard]")]; if (!cards.length) return;
     fetch("/api/me/attempts?full=1", { credentials: "same-origin" }).then(r => r.ok ? r.json() : null).then(d => {
       if (!d || !d.attempts) return; const by = {}; d.attempts.forEach(a => (by[a.test] = by[a.test] || []).push(a));
-      cards.forEach(c => paintCard(c, by[c.dataset.tcard]));
+      window.SSCKey(Object.keys(by)).finally(() => cards.forEach(c => paintCard(c, by[c.dataset.tcard])));
     }).catch(() => {});
   }
   window.SSCTestCards = testCards;

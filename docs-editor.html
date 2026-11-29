@@ -20,7 +20,12 @@ body{display:flex;flex-direction:column;min-height:100vh;margin:0;background:var
 .dtop img{width:34px;height:34px;border-radius:50%;border:2px solid #F5C451}
 .dtop input{flex:1 1 220px;min-width:0;min-height:38px;border-radius:9px;border:1px solid #ffffff40;background:#ffffff14;color:#fff;font:600 1rem "Poppins",sans-serif;padding:0 12px}
 .eb{min-height:38px;padding:0 12px;border-radius:9px;border:1px solid #ffffff40;background:transparent;color:#fff;font:600 .86rem Inter,sans-serif;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
-.eb:hover{background:#ffffff1a}.eb.gold{background:#F5C451;color:#141B38;border-color:#F5C451}
+.eb:hover{background:#ffffff1a}
+.langsw{display:inline-flex;border:1px solid #ffffff40;border-radius:9px;overflow:hidden;flex:none}
+.langsw button{min-height:38px;padding:0 12px;border:0;background:transparent;color:#fff;font:600 .86rem Inter,"Hind",sans-serif;cursor:pointer}
+.langsw button[aria-pressed="true"]{background:#F5C451;color:#141B38}
+/* page setup (Layout → Orientation / Page size) */
+#page[data-orient="l"]{max-width:1160px}.eb.gold{background:#F5C451;color:#141B38;border-color:#F5C451}
 .dstat{font-size:.82rem;color:#C9D3FF}
 .tools{display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding:6px 12px;background:var(--surface);border-bottom:1px solid var(--line)}
 body.embed .dtop{display:none}
@@ -39,7 +44,19 @@ body.embed .page-wrap{padding:18px 14px 60px}body.embed .rg.own{display:none}
 .clr .tb span{border-bottom:4px solid var(--c,#C00);line-height:1}
 .ctx{display:none;flex-wrap:wrap;gap:4px;align-items:center;padding:6px 12px;background:var(--gold-soft);border-bottom:1px solid var(--line);font-size:.85rem}
 .ctx.show{display:flex}
-.page-wrap{flex:1;overflow:auto;padding:26px 14px 60px}
+.page-wrap{flex:1;overflow:auto;padding:26px 14px 60px;position:relative;--gap:#E4E0D6}
+[data-read="dark"] .page-wrap{--gap:#151B2E}
+/* page-by-page view: grey gaps between A4 pages, like Word / Google Docs */
+#page.paged{background:repeating-linear-gradient(to bottom,#fff 0,#fff calc(var(--ph) - 22px),var(--gap) calc(var(--ph) - 22px),var(--gap) var(--ph));box-shadow:0 0 0 1px rgba(20,27,56,.08)}
+[data-read="dark"] #page.paged{background:repeating-linear-gradient(to bottom,#2A3348 0,#2A3348 calc(var(--ph) - 22px),var(--gap) calc(var(--ph) - 22px),var(--gap) var(--ph))}
+.pgnums{position:absolute;left:0;top:0;pointer-events:none}
+.pgnums span{position:absolute;font:600 11px Inter,sans-serif;color:#8A8576;background:var(--gap);padding:2px 10px;border-radius:999px;transform:translate(-50%,-50%);white-space:nowrap}
+/* a PDF brought in page by page: every page is its own sheet */
+#page [data-pp]{margin-top:var(--pp)!important}
+#page.pdfdoc{background:transparent;box-shadow:none;padding:0}
+#page.pdfdoc p.pdfpg,#page p:has(> img[alt^="Page "]:only-child){margin:0 0 22px;text-align:center;line-height:0}
+#page.pdfdoc img[alt^="Page "]{display:block;width:100%;border-radius:2px;box-shadow:0 4px 24px rgba(20,27,56,.16)}
+#page.pdfdoc > :not(p.pdfpg):not(:has(> img[alt^="Page "])){background:#fff;padding:12px 72px;margin:0}
 #page{max-width:820px;margin:0 auto;background:#fff;color:#1E2433;min-height:1060px;padding:64px 72px;box-sizing:border-box;box-shadow:0 4px 24px rgba(20,27,56,.14);border-radius:4px;outline:none;font:400 16px/1.7 Inter,"Hind",sans-serif}
 [data-read="dark"] #page{background:#2A3348;color:#EEF1F7}
 #page:empty::before{content:"Start typing your notes here…";color:#999}
@@ -69,6 +86,7 @@ dialog select,dialog input[type=text],dialog input[type=number]{min-height:42px;
   <div class="dtop">
     <a class="eb" href="admin.html#notes">← Admin</a><img src="assets/logo.png" alt="">
     <input id="title" placeholder="Chapter title" maxlength="140" aria-label="Chapter title">
+    <div class="langsw" role="group" aria-label="Which version you are writing"><button type="button" data-lg="en" aria-pressed="true">English</button><button type="button" data-lg="hi" aria-pressed="false">हिन्दी</button></div>
     <button class="eb" type="button" id="saveTop">Save draft</button><button class="eb gold" type="button" id="pubTop">Publish</button>
     <span class="dstat" id="stat"></span>
   </div>
@@ -96,6 +114,7 @@ dialog select,dialog input[type=text],dialog input[type=number]{min-height:42px;
       <div class="rg"><div class="rgb"><button class="tb rb" type="button" data-pop="case" title="Change case"><span class="ri">Aa</span><span class="rl">Change case</span></button><button class="tb rb" type="button" data-pop="shade" title="Shading"><span class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M7 16l5-12 5 12M9 12h6"/></svg></span><span class="rl">Shading</span></button><button class="tb rb" type="button" data-c="border" title="Border box"><span class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="3 2"/></svg></span><span class="rl">Border box</span></button></div><span class="rgl">Paragraph look</span></div>
       <div class="rg"><div class="rgb"><button class="tb rb" type="button" data-pop="pagebg" title="Page colour"><span class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 14l5-4 4 3 3-2 4 3"/></svg></span><span class="rl">Page colour</span></button></div><span class="rgl">Background</span></div>
       <div class="rg"><div class="rgb"><button class="tb rb" type="button" data-pop="lh" title="Line spacing"><span class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 6h9M11 12h9M11 18h9M5 4v16M3 6l2-2 2 2M3 18l2 2 2-2"/></svg></span><span class="rl">Line spacing</span></button><button class="tb rb" type="button" data-pop="pw" title="Page width"><span class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="8" height="16" rx="1"/><rect x="13" y="4" width="8" height="16" rx="1"/></svg></span><span class="rl">Page width</span></button></div><span class="rgl">Page</span></div>
+      <div class="rg"><div class="rgb"><button class="tb rb" type="button" data-pop="orient" title="Orientation"><span class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="10" height="14" rx="1"/><rect x="3" y="12" width="14" height="9" rx="1"/></svg></span><span class="rl">Orientation</span></button><button class="tb rb" type="button" data-pop="psize" title="Page size"><span class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="1"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span><span class="rl">Page size</span></button></div><span class="rgl">Page setup</span></div>
     </div>
     <div class="rpane" data-rp="file">
       <div class="rg"><div class="rgb"><button class="tb rb" type="button" id="importBtn" title="Upload Word"><span class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13l1.5 5 2.5-5 2.5 5L16 13"/></svg></span><span class="rl">Upload Word</span></button><input type="file" id="docxFile" accept=".docx" hidden><button class="tb rb" type="button" id="pdfInBtn" title="Upload PDF"><span class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 17v-4h1.5a1.5 1.5 0 0 1 0 3H8"/></svg></span><span class="rl">Upload PDF</span></button><input type="file" id="pdfFile" accept="application/pdf" hidden></div><span class="rgl">Upload</span></div>
@@ -109,7 +128,7 @@ dialog select,dialog input[type=text],dialog input[type=number]{min-height:42px;
   <div class="ctx" id="findBar"><input id="fFind" placeholder="Find" style="height:32px;border:1px solid var(--line);border-radius:7px;padding:0 8px"><input id="fRep" placeholder="Replace with" style="height:32px;border:1px solid var(--line);border-radius:7px;padding:0 8px"><button class="tb" id="fNext">Find next</button><button class="tb" id="fOne">Replace</button><button class="tb" id="fAll">Replace all</button><span id="fMsg"></span><button class="tb" id="fClose">✕</button></div>
   <div class="banner" id="restore"><b>Unsaved writing from earlier was found on this device.</b><button class="tb" type="button" id="restoreYes" style="background:#fff">Restore it</button><button class="tb" type="button" id="restoreNo" style="background:#fff">Discard</button></div>
 </div>
-<div class="page-wrap"><article id="page" class="doc" contenteditable="true" spellcheck="true"></article></div>
+<div class="page-wrap" id="pageWrap"><article id="page" class="doc" contenteditable="true" spellcheck="true"></article><div class="pgnums" id="pgnums" aria-hidden="true"></div></div>
 <div class="wc" id="wc">0 words</div>
 
 <dialog id="pubDlg">
@@ -135,7 +154,7 @@ dialog select,dialog input[type=text],dialog input[type=number]{min-height:42px;
 const $ = id => document.getElementById(id), E = SSC.esc, page = $("page");
 const qs = new URLSearchParams(location.search);
 let cid = qs.get("ch") || "", dirty = false, NOTES = {}, SUBS = [];
-const DRAFT = () => "ssc-doc-draft:" + (cid || "new");
+const DRAFT = () => "ssc-doc-draft:" + (cid || "new") + (typeof lang !== "undefined" && lang === "hi" ? ":hi" : "");
 const EMBED = qs.get("embed") === "1";
 if (EMBED) document.body.classList.add("embed");
 const stat = t => { $("stat").textContent = t; $("rstat").textContent = t; };
@@ -218,6 +237,8 @@ document.querySelector(".tools").addEventListener("click", e => {
     const r = v === "up" ? t.toUpperCase() : v === "low" ? t.toLowerCase() : v === "title" ? t.toLowerCase().replace(/\b\w/g, m => m.toUpperCase()) : t.charAt(0).toUpperCase() + t.slice(1).toLowerCase(); exec("insertText", r); });
   if (k === "zoom") Ribbon.menu(b, [["1", "100%"], ["1.15", "115%"], ["1.3", "130%"], ["1.5", "150%"], ["1.75", "175%"]], v => { page.style.zoom = v; try { localStorage.setItem("ssc-doc-zoom", v); } catch (e) {} });
   if (k === "pagebg") Ribbon.palette(b, c => { page.dataset.bg = c || ""; page.style.background = c || ""; changed(); }, { noneLabel: "White" });
+  if (k === "orient") Ribbon.menu(b, [["p", "Portrait (tall)"], ["l", "Landscape (wide)"]], v => { setPage(page.dataset.size || "a4", v); changed(); });
+  if (k === "psize") Ribbon.menu(b, [["a4", "A4"], ["letter", "Letter"]], v => { setPage(v, page.dataset.orient || "p"); changed(); });
   if (k === "pw") Ribbon.menu(b, [["n", "Narrow page"], ["", "Normal page"], ["w", "Wide page"]], v => { page.classList.remove("w-narrow", "w-wide"); if (v) page.classList.add(v === "n" ? "w-narrow" : "w-wide"); });
 });
 
@@ -290,8 +311,65 @@ document.addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.ke
 page.addEventListener("paste", e => { const h = e.clipboardData.getData("text/html"); if (!h) return; e.preventDefault(); document.execCommand("insertHTML", false, safe(h)); changed(); });
 
 // word count + autosave on this device
-function changed() { dirty = true; stat("Not saved"); const w = (page.innerText.trim().match(/\S+/g) || []).length; $("wc").textContent = `${w} words`;
-  clearTimeout(changed.t); changed.t = setTimeout(() => { try { localStorage.setItem(DRAFT(), JSON.stringify({ at: Date.now(), title: $("title").value, html: page.innerHTML })); } catch (e) {} }, 600); }
+// ---- page setup: A4 / Letter, portrait / landscape (kept inside the document as <!--page:a4-l-->) ----
+const RATIO = { "a4-p": 297 / 210, "a4-l": 210 / 297, "letter-p": 11 / 8.5, "letter-l": 8.5 / 11 };
+function setPage(size, orient) {
+  size = size === "letter" ? "letter" : "a4"; orient = orient === "l" ? "l" : "p";
+  page.dataset.size = size; page.dataset.orient = orient;
+  let st = document.getElementById("pgsz"); if (!st) { st = document.createElement("style"); st.id = "pgsz"; document.head.appendChild(st); }
+  st.textContent = `@page{size:${size === "letter" ? "letter" : "A4"} ${orient === "l" ? "landscape" : "portrait"}}`;
+  repaginate();
+}
+const pageSetup = () => (page.dataset.size || "a4") + "-" + (page.dataset.orient || "p");
+const readSetup = h => { const m = /^\s*<!--page:(a4|letter)-(p|l)-->/.exec(h || ""); setPage(m ? m[1] : "a4", m ? m[2] : "p"); return String(h || "").replace(/^\s*<!--page:[a-z]+-[pl]-->/, ""); };
+
+// ---- two versions of the same notes: English and Hindi ----
+let lang = "en"; const store = { en: "", hi: "" };
+const hasContent = h => { const d = document.createElement("div"); d.innerHTML = h || ""; return !!(d.textContent.trim() || d.querySelector("img,table,math")); };
+document.querySelectorAll(".langsw [data-lg]").forEach(btn => btn.onclick = () => {
+  const to = btn.dataset.lg; if (to === lang) return;
+  store[lang] = plainHtml(); lang = to;
+  document.querySelectorAll(".langsw [data-lg]").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.lg === lang)));
+  page.innerHTML = safe(store[lang] || ""); page.setAttribute("lang", lang); unwrapBg();
+  try { const d = JSON.parse(localStorage.getItem(DRAFT()) || "null"); if (d && d.html && d.html !== plainHtml() && confirm("Unsaved " + (lang === "hi" ? "Hindi" : "English") + " writing from earlier was found on this device. Restore it?")) page.innerHTML = safe(d.html); } catch (e) {}
+  repaginate(); stat(lang === "hi" ? "Writing the Hindi version" : "Writing the English version"); page.focus();
+});
+
+// ---- page-by-page view: shows where each page ends, and numbers the pages ----
+function paginate() {
+  if (!page) return;
+  const imgs = page.querySelectorAll('img[alt^="Page "]'), kids = [...page.children].filter(k => k.textContent.trim() || k.querySelector("img,table,hr"));
+  const pdf = imgs.length > 0 && kids.filter(k => k.querySelector('img[alt^="Page "]')).length >= kids.length * 0.6;
+  page.classList.toggle("pdfdoc", pdf); page.classList.toggle("paged", !pdf);
+  const nums = $("pgnums"), wr = $("pageWrap").getBoundingClientRect(), pr = page.getBoundingClientRect(), top0 = pr.top - wr.top + $("pageWrap").scrollTop, cx = pr.left - wr.left + pr.width / 2;
+  let html = "";
+  if (pdf) {
+    imgs.forEach((im, i) => { const r = im.getBoundingClientRect(); html += `<span style="left:${cx}px;top:${r.bottom - wr.top + $("pageWrap").scrollTop + 11}px">Page ${i + 1} of ${imgs.length}</span>`; });
+    page.style.minHeight = "";
+  } else {
+    const H = Math.round(page.offsetWidth * (RATIO[pageSetup()] || 297 / 210)); page.style.setProperty("--ph", H + "px");
+    // move a block that would cross the end of a page down to the next page (only on screen – never saved)
+    page.querySelectorAll("[data-pp]").forEach(e => { e.removeAttribute("data-pp"); e.style.removeProperty("--pp"); if (!e.getAttribute("style")) e.removeAttribute("style"); });
+    const padT = parseFloat(getComputedStyle(page).paddingTop) || 0, room = H - 22 - padT * 2, pTop = page.getBoundingClientRect().top;
+    for (const el of page.children) {
+      const r = el.getBoundingClientRect(), top = r.top - pTop, bot = r.bottom - pTop; if (r.height <= 0 || r.height > room) continue;
+      const k = Math.floor(top / H), end = (k + 1) * H - 22 - padT;
+      if (bot > end && top < end + 22 + padT) { const push = (k + 1) * H + padT - top; el.setAttribute("data-pp", ""); el.style.setProperty("--pp", push + "px"); }
+    }
+    page.style.minHeight = "0px"; const n = Math.max(1, Math.ceil((page.scrollHeight + 22) / H)); page.style.minHeight = (n * H - 22) + "px";
+    for (let i = 1; i <= n; i++) html += `<span style="left:${cx}px;top:${top0 + i * H - 11}px">Page ${i} of ${n}</span>`;
+  }
+  nums.innerHTML = html;
+}
+// the content without the on-screen page spacing
+const plainHtml = () => { const d = page.cloneNode(true); d.querySelectorAll("[data-pp]").forEach(e => { e.removeAttribute("data-pp"); e.style.removeProperty("--pp"); if (!e.getAttribute("style")) e.removeAttribute("style"); }); return d.innerHTML; };
+let pgT; const repaginate = () => { clearTimeout(pgT); pgT = setTimeout(paginate, 120); };
+window.addEventListener("resize", repaginate);
+new MutationObserver(repaginate).observe(page, { childList: true, subtree: true, characterData: true });
+$("pageWrap").addEventListener("scroll", () => {}, { passive: true });
+document.addEventListener("load", e => { if (e.target.tagName === "IMG") repaginate(); }, true);
+function changed() { dirty = true; repaginate(); stat("Not saved"); const w = (page.innerText.trim().match(/\S+/g) || []).length; $("wc").textContent = `${w} words`;
+  clearTimeout(changed.t); changed.t = setTimeout(() => { try { localStorage.setItem(DRAFT(), JSON.stringify({ at: Date.now(), title: $("title").value, html: plainHtml(), page: pageSetup() })); } catch (e) {} }, 600); }
 page.addEventListener("input", changed); $("title").addEventListener("input", changed);
 window.addEventListener("beforeunload", e => { if (dirty && !EMBED) { e.preventDefault(); e.returnValue = ""; } });
 
@@ -310,12 +388,12 @@ $("wordOut").onclick = () => { const html = `<html><head><meta charset="utf-8"><
 $("pdfInBtn").onclick = () => $("pdfFile").click();
 $("pdfFile").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return;
   try { stat("Reading PDF…");
-    const pages = await Ribbon.pdfPages(await f.arrayBuffer(), 1.6, (i, n) => stat(`Reading PDF page ${i} of ${n}…`));
+    const pages = await Ribbon.pdfPages(await f.arrayBuffer(), { width: 1600 }, (i, n) => stat(`Reading PDF page ${i} of ${n}…`));
     let html = "";
     for (let i = 0; i < pages.length; i++) { stat(`Saving page ${i + 1} of ${pages.length}…`);
-      const data = pages[i].toDataURL("image/jpeg", 0.85), path = `assets/uploads/pdf-${Date.now().toString(36)}-${i + 1}.jpg`;
+      const data = pages[i].toDataURL("image/jpeg", 0.9), path = `assets/uploads/pdf-${Date.now().toString(36)}-${i + 1}.jpg`;
       await write(path, data.split(",")[1], "Admin: notes PDF page");
-      html += `<p style="text-align:center"><img src="${path}" alt="Page ${i + 1}" style="width:100%"></p>`; }
+      html += `<p class="pdfpg"><img class="pdfpage" src="${path}" alt="Page ${i + 1}" style="width:100%"></p>`; }
     page.focus(); document.execCommand("insertHTML", false, html + "<p><br></p>"); if (!$("title").value) $("title").value = f.name.replace(/\.pdf$/i, ""); changed(); stat(`PDF added: ${pages.length} pages`);
   } catch (er) { stat("Could not read the PDF: " + er.message); } };
 
@@ -337,26 +415,31 @@ async function open() {
   try { [NOTES, SUBS] = await Promise.all([readData("data/notes.js", "NOTES", {}), readData("data/subjects.js", "SUBJECTS", [])]); }
   catch (e) { stat(""); alert(/401|403/.test(e.message) ? "Please log in on the admin login page." : "Could not load: " + e.message); }
   const n = cid && NOTES[cid];
-  let draft = null; if (cid) { try { draft = await readRaw(`data/docs/${cid}.html`); } catch (e) {} }
-  if (n) { $("title").value = n.title || ""; page.innerHTML = safe(notesToHtml(n)); }
-  if (draft) { page.innerHTML = safe(draft); if (!$("title").value) $("title").value = cid.replace(/-/g, " "); }
-  try { const d = JSON.parse(localStorage.getItem(DRAFT()) || "null"); if (d && d.html !== page.innerHTML) { $("restore").classList.add("show");
+  let draft = null, draftHi = null; if (cid) { try { draft = await readRaw(`data/docs/${cid}.html`); } catch (e) {} try { draftHi = await readRaw(`data/docs/${cid}.hi.html`); } catch (e) {} }
+  if (n) { $("title").value = n.title || ""; page.innerHTML = safe(readSetup(notesToHtml(n))); store.hi = safe(readSetup(n.htmlHi || "")); readSetup(notesToHtml(n)); }
+  if (draft) { page.innerHTML = safe(readSetup(draft)); if (!$("title").value) $("title").value = cid.replace(/-/g, " "); }
+  if (draftHi) store.hi = safe(draftHi.replace(/^\s*<!--page:[a-z]+-[pl]-->/, ""));
+  try { const d = JSON.parse(localStorage.getItem(DRAFT()) || "null"); if (d && d.html !== plainHtml()) { $("restore").classList.add("show");
     $("restoreYes").onclick = () => { page.innerHTML = safe(d.html); $("title").value = d.title || $("title").value; $("restore").classList.remove("show"); changed(); };
     $("restoreNo").onclick = () => { localStorage.removeItem(DRAFT()); $("restore").classList.remove("show"); }; } } catch (e) {}
   unwrapBg(); try { const z = localStorage.getItem("ssc-doc-zoom"); if (z) page.style.zoom = z; } catch (e) {}
   changed(); dirty = false; stat(draft ? "Draft (not published yet)" : n ? "Published version" : "New – not saved");
 }
 // final HTML: pictures point to their saved files instead of the copy kept in memory
-const finalHtml = () => { const d = document.createElement("div"); d.innerHTML = safe(page.innerHTML); d.querySelectorAll("img[data-path]").forEach(i => { i.setAttribute("src", i.dataset.path); i.removeAttribute("data-path"); });
-  const bg = page.dataset.bg; return bg && /^#[0-9a-f]{3,8}$/i.test(bg) ? `<div class="docbg" style="background:${bg}">${d.innerHTML}</div>` : d.innerHTML; };
+const finalize = raw => { const d = document.createElement("div"); d.innerHTML = safe(raw); d.querySelectorAll("img[data-path]").forEach(i => { i.setAttribute("src", i.dataset.path); i.removeAttribute("data-path"); });
+  const bg = page.dataset.bg, body = bg && /^#[0-9a-f]{3,8}$/i.test(bg) ? `<div class="docbg" style="background:${bg}">${d.innerHTML}</div>` : d.innerHTML;
+  return (pageSetup() !== "a4-p" ? `<!--page:${pageSetup()}-->` : "") + body; };
+const finalHtml = () => finalize(lang === "en" ? plainHtml() : store.en);
+const finalHtmlHi = () => { const raw = lang === "hi" ? plainHtml() : store.hi; return hasContent(raw) ? finalize(raw) : ""; };
 // opening a document that has a page colour: take the colour off the wrapper and put it on the page
 const unwrapBg = () => { const w = page.firstElementChild; if (page.children.length === 1 && w && w.classList.contains("docbg")) { const c = (w.getAttribute("style") || "").match(/background:\s*(#[0-9a-f]{3,8})/i); page.innerHTML = w.innerHTML; if (c) { page.dataset.bg = c[1]; page.style.background = c[1]; } } };
 $("saveBtn").onclick = async () => {
   // drafts are kept in data/docs/<chapter>.html until published
   try { stat("Saving…"); const id = cid || slug($("title").value || "untitled");
     await write(`data/docs/${id}.html`, b64(new TextEncoder().encode(finalHtml())), "Admin: notes draft " + id);
+    const hi = finalHtmlHi(); if (hi) await write(`data/docs/${id}.hi.html`, b64(new TextEncoder().encode(hi)), "Admin: Hindi notes draft " + id);
     if (!cid) { cid = id; history.replaceState(null, "", "docs-editor.html?ch=" + id); }
-    try { localStorage.removeItem("ssc-doc-draft:new"); localStorage.removeItem(DRAFT()); } catch (e) {}
+    try { ["", ":hi"].forEach(x => { localStorage.removeItem("ssc-doc-draft:new" + x); localStorage.removeItem("ssc-doc-draft:" + (cid || "new") + x); }); } catch (e) {}
     dirty = false; stat("Draft saved ✓ (students don't see drafts)");
   } catch (er) { stat("Not saved"); alert("Could not save: " + er.message); }
 };
@@ -380,18 +463,19 @@ $("pGo").onclick = async () => {
     const same = s.chapters.find(c => !NOTES[c.id] && (c.id === slug(t) || c.title.toLowerCase() === t.toLowerCase())); // reuse a "coming soon" chapter
     if (same) id = same.id; else { id = slug(t); const all = SUBS.flatMap(x => x.chapters.map(c => c.id)); let k = 2; const base = id; while (all.includes(id)) id = base + "-" + k++; s.chapters.push({ id, title: t, sub: "" }); } }
   const c = s.chapters.find(x => x.id === id); title = title || c.title; c.title = title; c.sub = $("pDesc").value.trim(); c.ready = true;
-  if (!page.innerText.trim() && !page.querySelector("img,table,math")) return $("pMsg").textContent = "The document is empty.";
+  if (!hasContent(lang === "en" ? plainHtml() : store.en)) return $("pMsg").textContent = "The English version is empty. Write it first (the Hindi version is extra).";
   const old = NOTES[id] || {};
   const n = { subject: s.id, title, read: $("pRead").value.trim() || "10 min read", exams: $("pExams").value.split(",").map(x => x.trim()).filter(Boolean), intro: "", html: finalHtml() };
+  const hiHtml = finalHtmlHi(); if (hiHtml) n.htmlHi = hiHtml;
   if (old.deck) n.deck = old.deck; if (old.quiz) n.quiz = old.quiz; if ($("pPdf").checked) n.pdf = true; if (old.publishAt) n.publishAt = old.publishAt;
   NOTES[id] = n;
   try { $("pGo").disabled = true; $("pMsg").textContent = "Publishing… (1 of 2)"; await writeData("data/notes.js", "NOTES", NOTES, "All notes content.");
     $("pMsg").textContent = "Publishing… (2 of 2)"; await writeData("data/subjects.js", "SUBJECTS", SUBS, "Subjects and chapters. ready: true shows a chapter on the site.");
     // the draft copy is no longer needed
-    for (const d of new Set([cid, id].filter(Boolean))) { try { const sh = (await (await gh(`/contents/data/docs/${d}.html?ref=main&meta=1`)).json()).sha;
-      await gh(`/contents/data/docs/${d}.html`, { method: "DELETE", body: JSON.stringify({ message: "Admin: draft published", sha: sh, branch: "main" }), headers: { "Content-Type": "application/json" } }); } catch (e) {} }
+    for (const d of new Set([cid, id].filter(Boolean))) for (const f of [d + ".html", d + ".hi.html"]) { try { const r = await gh(`/contents/data/docs/${f}?ref=main&meta=1`); if (!r.ok) continue; const sh = (await r.json()).sha;
+      await gh(`/contents/data/docs/${f}`, { method: "DELETE", body: JSON.stringify({ message: "Admin: draft published", sha: sh, branch: "main" }), headers: { "Content-Type": "application/json" } }); } catch (e) {} }
     if (cid !== id) { cid = id; history.replaceState(null, "", "docs-editor.html?ch=" + id); }
-    try { localStorage.removeItem(DRAFT()); localStorage.removeItem("ssc-doc-draft:new"); } catch (e) {}
+    try { ["", ":hi"].forEach(x => { localStorage.removeItem("ssc-doc-draft:new" + x); localStorage.removeItem("ssc-doc-draft:" + cid + x); }); } catch (e) {}
     dirty = false; stat("Published ✓"); $("pMsg").textContent = `Published! Live in about a minute at note.html?id=${id}`; setTimeout(() => $("pubDlg").close(), 1600);
   } catch (er) { $("pMsg").textContent = "Could not publish: " + er.message; }
   $("pGo").disabled = false;
@@ -401,9 +485,10 @@ $("saveTop").onclick = () => $("saveBtn").click(); $("pubTop").onclick = () => $
 window.DocAPI = { page, exec, changed, write, stat, restoreSel, blockOf, wrapStyle, cell, safe, curImg: () => curImg, replaceImage };
 window.SSCEmbed = {
   html: () => finalHtml(),
-  empty: () => !page.innerText.trim() && !page.querySelector("img,table,math"),
+  htmlHi: () => finalHtmlHi(),
+  empty: () => !hasContent(lang === "en" ? plainHtml() : store.en),
   dirty: () => dirty,
-  saved: () => { dirty = false; try { localStorage.removeItem(DRAFT()); } catch (e) {} stat("Published ✓"); },
+  saved: () => { dirty = false; try { ["", ":hi"].forEach(x => localStorage.removeItem("ssc-doc-draft:" + (cid || "new") + x)); } catch (e) {} stat("Published ✓"); },
   ready: false
 };
 open().then(() => { window.SSCEmbed.ready = true; });

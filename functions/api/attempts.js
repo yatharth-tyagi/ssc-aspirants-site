@@ -9,6 +9,8 @@ const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" }
 });
 
+import { readTests, grade } from "../_lib/tests.js";
+
 let ready = false;
 async function tables(DB) {
   if (ready) return;
@@ -53,7 +55,14 @@ export async function onRequestPost({ request, env, data }) {
   let b;
   try { b = await request.json(); } catch (e) { return json({ error: "Bad request" }, 400); }
   const test = String(b.test || "").replace(/[^a-z0-9_-]/gi, "").slice(0, 80);
-  const score = Number(b.score), max = Number(b.max);
+  let score = Number(b.score), max = Number(b.max);
+  // tests made in Admin are checked HERE, from the student's answers – a score sent by the browser is ignored
+  const T = (await readTests(env, request))[test];
+  if (T) {
+    if (!Array.isArray(b.answers) || b.answers.length !== (T.questions || []).length) return json({ error: "Bad request" }, 400);
+    const g = grade(T, b.answers.map(v => (Number.isInteger(v) && v >= 0 && v <= 4 ? v : null)));
+    score = g.score; max = g.max;
+  }
   if (!test || !Number.isFinite(score) || !Number.isFinite(max) || max <= 0 || max > 1000 || score > max || score < -max)
     return json({ error: "Bad request" }, 400);
   const tm = Array.isArray(b.times) && b.times.length <= 500 ? JSON.stringify(b.times.map(v => Math.max(0, Math.min(99999, Math.round(+v) || 0)))) : null;
@@ -69,7 +78,7 @@ export async function onRequestPost({ request, env, data }) {
 
   const history = user ? ((await env.DB.prepare("SELECT n, score, max, rank, total, pct, created FROM attempts WHERE test = ?1 AND user = ?2 ORDER BY created").bind(test, user).all()).results || []) : [];
   const S = b.answers ? await stats(env.DB, test, Math.min(b.answers.length, 500)) : null;
-  return json({ attempt: n, official: n === 1, ...R, history, stats: S });
+  return json({ attempt: n, official: n === 1, score, max, ...R, history, stats: S });
 }
 
 export async function onRequestGet({ request, env, data }) {
@@ -83,6 +92,8 @@ export async function onRequestGet({ request, env, data }) {
     const r = await env.DB.prepare("SELECT COUNT(*) AS total, MAX(score) AS top, AVG(score) AS avg FROM attempts WHERE test = ?1 AND (n = 1 OR n IS NULL)").bind(test).first();
     const q = Number(new URL(request.url).searchParams.get("stats")) || 0;
     const history = user && done ? ((await env.DB.prepare("SELECT n, score, max, rank, total, pct, created FROM attempts WHERE test = ?1 AND user = ?2 ORDER BY created ASC LIMIT 50").bind(test, user).all()).results || []) : [];
-    return json({ ...r, myAttempts: done, history, stats: q > 0 ? await stats(env.DB, test, Math.min(q, 500)) : undefined });
+    // per-question stats include the topper's answers, so they are shown only after this student has submitted the test
+    const canStats = q > 0 && (done > 0 || !!(data && data.admin));
+    return json({ ...r, myAttempts: done, history, stats: canStats ? await stats(env.DB, test, Math.min(q, 500)) : undefined });
   } catch (e) { return json({ total: 0, myAttempts: 0 }); }
 }

@@ -4,9 +4,15 @@
 // - Pictures, styles and the two login pages stay open (the login pages need them).
 // If the database isn't connected yet, the site stays open and only the admin pages are closed.
 import { currentUser, currentAdmin, json, safeNext } from "./_lib/auth.js";
+import { myCourses } from "./_lib/enrol.js";
+import { stripTest, isFree } from "./_lib/tests.js";
 
 const OPEN = [/^\/login(\.html)?\/?$/, /^\/admin-login(\.html)?\/?$/, /^\/api\/auth\//, /^\/assets\/(?!uploads\/)/, /^\/favicon/, /^\/robots\.txt$/,
-  /^\/(privacy|terms|contact)(\.html)?\/?$/, /^\/data\/(site|exams)\.js$/];
+  /^\/(privacy|terms|contact)(\.html)?\/?$/, /^\/data\/(site|exams)\.js$/,
+  // Jobs Update is open to everyone (it shows Login / Create account buttons to visitors)
+  /^\/jobs(\.html)?\/?$/, /^\/data\/(jobs|instructions)\.js$/,
+  // install-as-app files
+  /^\/manifest\.webmanifest$/, /^\/sw\.js$/, /^\/offline(\.html)?\/?$/];
 // drafts of notes are only for admins
 const ADMIN_FILES = [/^\/data\/docs\//];
 // data files that can hold things scheduled for later: hidden from students until their time
@@ -42,6 +48,11 @@ export async function onRequest(context) {
   // already logged in → the login page sends you on
   if (/^\/login/.test(path) && await currentUser(request, env)) return go(url, safeNext(url.searchParams.get("next")));
   if (/^\/admin-login/.test(path) && await currentAdmin(request, env)) return go(url, safeNext(url.searchParams.get("next") || "/admin"));
+  // the main address: logged in → Home, otherwise → the login page
+  if (/^\/(index(\.html)?)?$/.test(path)) {
+    if (await currentUser(request, env) || await currentAdmin(request, env)) return go(url, "/home");
+    return go(url, "/login" + url.search);
+  }
   if (OPEN.some(r => r.test(path))) return next();
 
   const admin = await currentAdmin(request, env);
@@ -60,7 +71,12 @@ export async function onRequest(context) {
   context.data.admin = admin;
 
   const res = await next();
-  if (!admin && SCHEDULED[path] && res.ok) { try { return await hideScheduled(res.clone(), SCHEDULED[path]); } catch (e) { /* file not in the expected shape: send as it is */ } }
+  // paid courses: lesson videos, PDFs and live links only go to students who joined (free demo lessons stay open)
+  if (!admin && path === "/data/courses.js" && res.ok) { try { return await lockCourses(res.clone(), env, context.data.user); } catch (e) { return noStore(new Response("window.COURSES = [];\n", { headers: { "Content-Type": "application/javascript; charset=utf-8" } })); } }
+  if (!admin && SCHEDULED[path] && res.ok) { try { return await hideScheduled(res.clone(), SCHEDULED[path]); } catch (e) {
+    // file not in the expected shape: send as it is – except tests, which are never sent with their answers
+    if (path === "/data/tests.js") return noStore(new Response("window.TESTS = {};\n", { headers: { "Content-Type": "application/javascript; charset=utf-8" } }));
+  } }
   // logged-in pages must not be kept in shared caches
   const out = new Response(res.body, res);
   if (!/^\/assets\//.test(path)) out.headers.set("Cache-Control", "private, no-cache");
@@ -88,6 +104,7 @@ const soonTest = t => { const o = {}; for (const k in t) if (!["questions", "sec
 const preview = n => {
   const out = { subject: n.subject, title: n.title, read: n.read, exams: n.exams, intro: n.intro, locked: true };
   if (n.html) out.html = cutHtml(n.html);
+  if (n.htmlHi) out.htmlHi = cutHtml(n.htmlHi);
   else if (n.phases && n.phases.length) out.phases = [{ ...n.phases[0], items: (n.phases[0].items || []).slice(0, 2) }];
   return out;
 };
@@ -128,9 +145,25 @@ async function hideScheduled(res, name) {
   const data = JSON.parse(body), now = Date.now(), later = o => o && o.publishAt && +o.publishAt > now;
   let out = data;
   if (name === "NOTES") { out = {}; for (const k in data) if (!later(data[k])) out[k] = data[k] && data[k].soon ? soonNote(data[k]) : data[k]; }
-  if (name === "TESTS") { out = {}; for (const k in data) if (!later(data[k])) out[k] = data[k] && data[k].soon ? soonTest(data[k]) : data[k]; }
+  // tests: no answers or solutions for students (they come from /api/tests/key after submitting); Free tests stay complete
+  if (name === "TESTS") { out = {}; for (const k in data) if (!later(data[k])) { const t = data[k]; out[k] = t && t.soon ? soonTest(t) : t && !isFree(t) ? stripTest(t) : t; } }
   if (name === "LIVE_TESTS") out = data.filter(x => !later(x));
   if (name === "SUBJECTS") out = data.map(s => ({ ...s, chapters: s.chapters.map(c => later(c) ? { ...c, ready: false } : c) }));
   if (name === "DAILY") { const today = new Date(now + 5.5 * 3600e3).toISOString().slice(0, 10); out = {}; for (const d in data) if (d <= today) out[d] = data[d]; }
   return new Response(text.slice(0, i) + mark + JSON.stringify(out) + ";\n", { status: 200, headers: { "Content-Type": "application/javascript; charset=utf-8", "Cache-Control": "private, no-cache" } });
+}
+
+// Paid courses: students who haven't joined get the lesson list, but not the video id, PDF or live link
+// of lessons that aren't free demos. (Free courses are open to every logged-in student.)
+async function lockCourses(res, env, user) {
+  const text = await res.text(), { head, data } = readData(text, "COURSES");
+  const mine = user ? await myCourses(env.DB, user.id).catch(() => []) : [];
+  const out = (Array.isArray(data) ? data : []).filter(c => c && !c.hide).map(c => {
+    if (!(+c.price > 0) || mine.includes(c.id)) return c;
+    return { ...c, chapters: (c.chapters || []).map(ch => ({ ...ch, lessons: (ch.lessons || []).map(l => {
+      if (l.free) return l;
+      const o = { ...l }; delete o.vid; delete o.link; delete o.pdf; o.locked = true; return o;
+    }) })) };
+  });
+  return new Response(head + "window.COURSES = " + JSON.stringify(out) + ";\n", { status: 200, headers: { "Content-Type": "application/javascript; charset=utf-8", "Cache-Control": "private, no-cache" } });
 }

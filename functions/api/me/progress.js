@@ -18,7 +18,7 @@ export async function onRequestGet({ env, data }) {
 export async function onRequestPost({ request, env, data }) {
   if (!env.DB || !data.user) return json({ error: "Please log in" }, 401);
   let b; try { b = await request.json(); } catch (e) { return json({ error: "Bad request" }, 400); }
-  const ch = String(b.chapter || "").replace(/[^a-z0-9_-]/gi, "").slice(0, 80); if (!ch) return json({ error: "Bad request" }, 400);
+  const ch = String(b.chapter || "").replace(/[^a-z0-9_:-]/gi, "").slice(0, 120); if (!ch) return json({ error: "Bad request" }, 400);
   await table(env.DB);
   const now = Date.now();
   if (b.done === undefined) await env.DB.prepare("INSERT INTO progress (user, chapter, done, seen) VALUES (?1, ?2, 0, ?3) ON CONFLICT (user, chapter) DO UPDATE SET seen = ?3").bind(data.user.id, ch, now).run();

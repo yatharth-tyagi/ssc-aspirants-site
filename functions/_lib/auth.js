@@ -45,13 +45,23 @@ export async function ensureTables(DB) {
   ]);
   // tables made by the first login version: add the photo columns once
   for (const col of ["photo TEXT", "photo_v INTEGER"]) { try { await DB.prepare("ALTER TABLE users ADD COLUMN " + col).run(); } catch (e) {} }
+  // team roles: admin or teacher (teachers only get the subjects the owner ticked)
+  for (const col of ["role TEXT NOT NULL DEFAULT 'admin'", "subjects TEXT NOT NULL DEFAULT '[]'", "can_instr INTEGER NOT NULL DEFAULT 0"]) { try { await DB.prepare("ALTER TABLE admins ADD COLUMN " + col).run(); } catch (e) {} }
   ready = true;
 }
 
 // the site owner = ADMIN_EMAIL in Cloudflare settings; logs in with ADMIN_PASSWORD
 export const isOwner = (env, email) => !!env.ADMIN_EMAIL && String(env.ADMIN_EMAIL).trim().toLowerCase() === String(email).toLowerCase();
 export const publicUser = u => ({ id: u.id, name: u.name, email: u.email, google: !!u.google, password: !!u.pass, photo: u.photo_v || 0 });
-export const publicAdmin = (env, a) => ({ id: a.id, name: a.name, email: a.email, owner: isOwner(env, a.email) });
+const subList = v => { try { const a = Array.isArray(v) ? v : JSON.parse(v || "[]"); return Array.isArray(a) ? a.map(String).filter(x => /^[\w-]{1,40}$/.test(x)) : []; } catch (e) { return []; } };
+export const adminRole = (env, a) => isOwner(env, a.email) ? "owner" : a.role === "teacher" ? "teacher" : "admin";
+export const isTeacher = (env, a) => !!a && adminRole(env, a) === "teacher";
+export const publicAdmin = (env, a) => {
+  const role = adminRole(env, a), o = { id: a.id, name: a.name, email: a.email, owner: role === "owner", role };
+  if (role === "teacher") { o.subjects = subList(a.subjects); o.canInstr = !!a.can_instr; }
+  return o;
+};
+export const cleanSubjects = subList;
 
 export function readCookie(request, name) {
   const c = request.headers.get("Cookie") || "";

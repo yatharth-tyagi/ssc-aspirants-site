@@ -96,3 +96,20 @@ body.shield .protected{filter:blur(14px)}
 .doc math{font-size:1.1em}
 .doc h5{font-size:1rem;margin:16px 0 6px}
 .doc img[style*="float"]{max-width:50%}
+
+/* ---- notes page width (Admin → Website → Notes page) ---- */
+.protected p:has(> img){max-width:none}
+.doc p:has(> img[alt^="Page "]:only-child){margin:0 0 14px;text-align:center;line-height:0}
+.doc img[alt^="Page "]{display:block;width:100%;margin:0 auto;border-radius:4px;box-shadow:0 2px 14px rgba(20,27,56,.16)}
+html[data-nw="full"] .content:has(> #note){max-width:none;padding-left:clamp(4px,1vw,14px);padding-right:clamp(4px,1vw,14px)}
+html[data-nw="full"] #note.protected{max-width:none;padding:clamp(8px,1.2vw,16px);border-radius:12px}
+html[data-nw="full"] #note.protected p,html[data-nw="wide"] #note.protected p{max-width:none}
+html[data-nw="wide"] #note.protected{max-width:1180px;padding:clamp(12px,2vw,24px)}
+@media(max-width:640px){html[data-nw="full"] .content:has(> #note){padding-left:2px;padding-right:2px}
+  html[data-nw="full"] #note.protected{padding:6px;border-radius:8px}}
+
+/* English | हिन्दी switch on the note page */
+.nlang{display:inline-flex;margin-left:auto;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--surface)}
+.nlang button{min-height:36px;padding:6px 14px;border:0;background:transparent;color:var(--ink);font:600 .9rem Inter,"Hind",sans-serif;cursor:pointer}
+.nlang button[aria-pressed="true"]{background:var(--pri,#1F3A93);color:#fff}
+.note-meta .nlang + .pdf-btn{margin-left:8px!important}

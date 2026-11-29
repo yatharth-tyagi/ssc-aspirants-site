@@ -1,8 +1,10 @@
 // Admin: list students and reset a student's password.
 // (The middleware already checked that the person asking is logged in as an admin.)
 import { json, ensureTables, publicUser, hashPassword, sameOrigin, tempPassword } from "../../_lib/auth.js";
+import { isTeacher } from "../../_lib/auth.js";
 
-export async function onRequestGet({ request, env }) {
+export async function onRequestGet({ request, env, data }) {
+  if (isTeacher(env, data.admin)) return json({ error: "Only the owner and admins can see this." }, 403);
   await ensureTables(env.DB);
   const q = (new URL(request.url).searchParams.get("q") || "").trim().toLowerCase().slice(0, 60);
   const like = "%" + q.replace(/[%_]/g, "") + "%";
@@ -11,7 +13,8 @@ export async function onRequestGet({ request, env }) {
   return json({ total: c.n || 0, week: c.week || 0, users: rows.map(u => ({ ...publicUser(u), created: u.created, last: u.last })) });
 }
 
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost({ request, env, data }) {
+  if (isTeacher(env, data.admin)) return json({ error: "Only the owner and admins can do this." }, 403);
   if (!sameOrigin(request)) return json({ error: "Bad request" }, 403);
   let b; try { b = await request.json(); } catch (e) { return json({ error: "Bad request" }, 400); }
   const u = await env.DB.prepare("SELECT * FROM users WHERE id = ?1").bind(Number(b.id) || 0).first();

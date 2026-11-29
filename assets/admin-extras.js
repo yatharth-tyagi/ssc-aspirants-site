@@ -117,8 +117,21 @@
     };
   }
 
+  // ---------- notes page width ----------
+  function notesPage() {
+    const web = document.querySelector('section[data-p="website"]'); if (!web || $("npCard") || A().isTeacher() || !$("wmCard")) return;
+    const { D } = A(), W = (D.SITE.notesPage || {}).width || "full";
+    $("wmCard").insertAdjacentHTML("afterend", `<div class="card" id="npCard"><div class="sec-head"><h2>Notes page</h2><p>How wide notes show for students. "Full screen" fills the whole screen, with almost no empty space around the notes.</p></div>
+      <div class="form"><label class="f">Notes width<select id="npW">${[["full", "Full screen"], ["wide", "Wide"], ["reading", "Reading width (narrow)"]].map(([v, l]) => `<option value="${v}"${W === v ? " selected" : ""}>${l}</option>`).join("")}</select></label></div>
+      <div class="bar"><button class="btn btn-pri" type="button" id="npSave">Save notes width</button></div></div>`);
+    $("npSave").onclick = async () => {
+      D.SITE.notesPage = { ...(D.SITE.notesPage || {}), width: $("npW").value };
+      try { A().say("Saving…", "info", true); await A().save("SITE"); A().say("Notes width saved. Live in about a minute.", "ok"); } catch (e) { A().say("Could not save: " + e.message, "err"); }
+    };
+  }
+
   function init() {
-    notice(); labels(); theme(); wmark(); glance(); doubts();
+    notice(); labels(); theme(); wmark(); notesPage(); glance(); doubts();
     if (init.done) return; init.done = true;
     $("dbF").addEventListener("click", e => { const b = e.target.closest("[data-s]"); if (!b) return; dbStatus = b.dataset.s;
       $("dbF").querySelectorAll("button").forEach(x => x.className = "btn btn-sm " + (x === b ? "btn-pri" : "btn-out")); doubts(); });

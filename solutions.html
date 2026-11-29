@@ -218,6 +218,10 @@ async function load() {
   // saved questions kept in the account (so they show on every device)
   try { const r = await fetch("/api/me/saved?test=" + encodeURIComponent(KEY)); if (r.ok) (await r.json()).saved.forEach(x => bms.add(x.q)); } catch (e) {}
   if (!ans || ans.length !== Q.length) { $("main").innerHTML = `<div class="card"><p>We couldn't find your answers for this test. Take the test first, then the solutions open here.</p><a class="btn btn-pri" href="${KEY === "polity-ch1-4" ? "test.html" : "test.html?id=" + encodeURIComponent(KEY)}">Take the test</a></div>`; return; }
+  // secure tests: answers and solutions come from the server (only after the test was submitted)
+  if (T.keyless) { const ok = await SSCKey(KEY);
+    if (!ok) { $("main").innerHTML = `<div class="card"><p>We couldn't load the solutions. Check your internet and try again.</p><button class="btn btn-pri" type="button" onclick="location.reload()">Try again</button></div>`; return; }
+    T.questions.forEach((q, i) => { Q[i].a = q.a; Q[i].why = q.why; Q[i].whyh = q.whyh; }); }
   if (!dist) { try { const r = await fetch(`/api/attempts?test=${encodeURIComponent(KEY)}&stats=${Q.length}`); const d = await r.json(); if (d.stats) { ST = d.stats; dist = ST.dist; } } catch (e) {} }
   if (hasHindi) { $("langBtn").hidden = false; $("langBtn").textContent = lang === "hi" ? "English" : "हिन्दी"; }
   route();

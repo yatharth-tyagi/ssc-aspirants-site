@@ -76,6 +76,7 @@ async function load(){
   try{ const loc=JSON.parse(SSC.store.get("ssc-bm","{}")); Object.entries(loc).forEach(([t,list])=>(list||[]).forEach(q=>{ if(!ALL.some(x=>x.test===t&&x.q===q)) ALL.push({test:t,q,created:0}); })); }catch(e){}
   ALL=ALL.filter(x=>{const t=testOf(x.test); return t&&t.questions[x.q];});
   const tests=[...new Set(ALL.map(x=>x.test))];
+  if(window.SSCKey) await SSCKey(tests); // answers of submitted tests (secure tests)
   $("sTest").innerHTML=`<option value="">All tests (${ALL.length})</option>`+tests.map(t=>`<option value="${E(t)}">${E(testOf(t).title)} (${ALL.filter(x=>x.test===t).length})</option>`).join("");
   draw();
 }
