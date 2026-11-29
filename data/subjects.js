@@ -25,6 +25,12 @@ window.SUBJECTS = [
     "ready": true
    },
    {
+    "id": "introduction-to-polity",
+    "title": "Introduction to Polity",
+    "sub": "",
+    "ready": true
+   },
+   {
     "id": "preamble",
     "title": "Preamble",
     "sub": "Keywords, amendment and court cases",
@@ -34,12 +40,6 @@ window.SUBJECTS = [
     "id": "union-territory",
     "title": "Union and its Territory",
     "sub": "Articles 1–4 and reorganisation of states"
-   },
-   {
-    "id": "introduction-to-polity",
-    "title": "Introduction to Polity",
-    "sub": "",
-    "ready": true
    },
    {
     "id": "citizenship",
