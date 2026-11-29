@@ -1,6 +1,6 @@
 // Admin: list students and reset a student's password.
 // (The middleware already checked that the person asking is logged in as an admin.)
-import { json, ensureTables, publicUser, hashPassword, sameOrigin, tempPassword } from "../../_lib/auth.js";
+import { json, ensureTables, publicUser, hashPassword, sameOrigin, tempPassword , forgetUser } from "../../_lib/auth.js";
 import { isTeacher } from "../../_lib/auth.js";
 
 export async function onRequestGet({ request, env, data }) {
@@ -24,7 +24,7 @@ export async function onRequestPost({ request, env, data }) {
     await env.DB.batch([
       env.DB.prepare("UPDATE users SET pass = ?2, salt = ?3 WHERE id = ?1").bind(u.id, hash, salt),
       env.DB.prepare("DELETE FROM sessions WHERE user = ?1").bind(u.id)
-    ]);
+    ]); forgetUser(u.id);
     return json({ ok: true, temp });
   }
   return json({ error: "Bad request" }, 400);

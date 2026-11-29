@@ -1,6 +1,6 @@
 // Admin team: the owner adds or removes admins and resets their passwords.
 // Admin accounts are separate from student accounts.
-import { json, ensureTables, publicAdmin, isOwner, isTeacher, hashPassword, sameOrigin, cleanEmail, okEmail, cleanName, tempPassword, cleanSubjects } from "../../_lib/auth.js";
+import { json, ensureTables, publicAdmin, isOwner, isTeacher, hashPassword, sameOrigin, cleanEmail, okEmail, cleanName, tempPassword, cleanSubjects , forgetUser } from "../../_lib/auth.js";
 
 export async function onRequestGet({ env, data }) {
   if (isTeacher(env, data.admin)) return json({ error: "Only the owner can do this." }, 403);
@@ -34,16 +34,16 @@ export async function onRequestPost({ request, env, data }) {
   if (b.action === "subjects") {
     if (a.role !== "teacher") return json({ error: "Subjects are only for teachers." }, 400);
     const subs = cleanSubjects(b.subjects); if (!subs.length) return json({ error: "Tick at least one subject." }, 400);
-    await env.DB.prepare("UPDATE admins SET subjects = ?2, can_instr = ?3 WHERE id = ?1").bind(a.id, JSON.stringify(subs), b.canInstr ? 1 : 0).run();
+    await env.DB.prepare("UPDATE admins SET subjects = ?2, can_instr = ?3 WHERE id = ?1").bind(a.id, JSON.stringify(subs), b.canInstr ? 1 : 0).run(); forgetUser(a.id, "admin");
     return json({ ok: true });
   }
   if (b.action === "remove") {
-    await env.DB.batch([env.DB.prepare("DELETE FROM admin_sessions WHERE user = ?1").bind(a.id), env.DB.prepare("DELETE FROM admins WHERE id = ?1").bind(a.id)]);
+    await env.DB.batch([env.DB.prepare("DELETE FROM admin_sessions WHERE user = ?1").bind(a.id), env.DB.prepare("DELETE FROM admins WHERE id = ?1").bind(a.id)]); forgetUser(a.id, "admin");
     return json({ ok: true });
   }
   if (b.action === "reset") {
     const temp = tempPassword(), { salt, hash } = await hashPassword(temp);
-    await env.DB.batch([env.DB.prepare("UPDATE admins SET pass = ?2, salt = ?3 WHERE id = ?1").bind(a.id, hash, salt), env.DB.prepare("DELETE FROM admin_sessions WHERE user = ?1").bind(a.id)]);
+    await env.DB.batch([env.DB.prepare("UPDATE admins SET pass = ?2, salt = ?3 WHERE id = ?1").bind(a.id, hash, salt), env.DB.prepare("DELETE FROM admin_sessions WHERE user = ?1").bind(a.id)]); forgetUser(a.id, "admin");
     return json({ ok: true, temp });
   }
   return json({ error: "Bad request" }, 400);

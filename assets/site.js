@@ -355,8 +355,10 @@ window.SSC_LABEL_DEFS = [
       if (getComputedStyle(el).position === "static") el.style.position = "relative"; el.appendChild(o); } o.style.backgroundImage = bg; });
   };
   // lessons and notes redraw their content, so keep the watermark layer in place
-  new MutationObserver(() => { document.querySelectorAll("article.protected,#player").forEach(el => { if (!el.querySelector(":scope > .wm-name")) window.SSCWatermark(); }); })
-    .observe(document.documentElement, { childList: true, subtree: true });
+  // only on pages that have notes or lessons (not on tests, home, admin…), and only on that box
+  const wmBoxes = [...document.querySelectorAll("#note, #cwrap")];
+  if (wmBoxes.length) { let wmT; const mo = new MutationObserver(() => { clearTimeout(wmT); wmT = setTimeout(() => { document.querySelectorAll("article.protected,#player").forEach(el => { if (!el.querySelector(":scope > .wm-name")) window.SSCWatermark(); }); }, 150); });
+    wmBoxes.forEach(b => mo.observe(b, { childList: true, subtree: true })); }
 
   // ---- account: who is logged in (student account and/or admin account – separate logins) ----
   const logout = async () => { try { await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" }); } catch (e) {} location.href = "index.html"; };

@@ -35,8 +35,8 @@
   // English / Hindi: the student's choice is remembered on this device
   let nlang = "en"; try { nlang = localStorage.getItem("ssc-note-lang") === "hi" ? "hi" : "en"; } catch (e) {}
   const notesHtml = () => {
-    if (n.html) { const h = nlang === "hi" && n.htmlHi ? n.htmlHi : n.html;
-      return `<div class="doc"${nlang === "hi" && n.htmlHi ? ' lang="hi"' : ""}>${(window.DOMPurify ? DOMPurify.sanitize(h) : safeHtml(h)).replace(/<img /g, '<img loading="lazy" decoding="async" ')}</div>`; }
+    if (n.html) { const h = nlang === "hi" && n.htmlHi ? n.htmlHi : n.html, paged = /class="sheet[\s"]/.test(h);
+      return `<div class="doc${paged ? " sheets" : ""}"${nlang === "hi" && n.htmlHi ? ' lang="hi"' : ""}>${(window.DOMPurify ? DOMPurify.sanitize(h) : safeHtml(h)).replace(/<img /g, '<img loading="lazy" decoding="async" ')}</div>`; }
     return `${(n.phases || []).map(p => `<h2>${esc(p.h)}</h2><ol class="tl">${p.items.map(it => `
       <li><span class="yr">${esc(it.yr)}</span><div><h3>${esc(it.t)}</h3>${it.s ? `<small>${esc(it.s)}</small>` : ""}
       <ul>${it.pts.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div></li>`).join("")}</ol>`).join("")}
@@ -107,6 +107,10 @@
   }
   wirePractice();
 
+  // ---- watermark chosen in the Docs editor (drawn on every page) ----
+  const drawWm = () => { if (!window.SSCSheets || !n.html) return; const h = nlang === "hi" && n.htmlHi ? n.htmlHi : n.html;
+    SSCSheets.decorate(box.querySelector('[data-pane="notes"] .doc.sheets'), SSCSheets.readCfg(h) || SSCSheets.readCfg(n.html)); };
+  drawWm();
   // ---- English | हिन्दी (only when this chapter has a Hindi version) ----
   if (n.html && n.htmlHi) {
     const L = (k, d) => (window.SSCL ? SSCL(k) : d) || d;
@@ -115,7 +119,7 @@
     mark();
     box.querySelector(".nlang").onclick = e => { const b = e.target.closest("[data-nl]"); if (!b || b.dataset.nl === nlang) return;
       nlang = b.dataset.nl; try { localStorage.setItem("ssc-note-lang", nlang); } catch (er) {}
-      box.querySelector('[data-pane="notes"]').innerHTML = notesHtml(); mark(); };
+      box.querySelector('[data-pane="notes"]').innerHTML = notesHtml(); drawWm(); mark(); };
   }
   // ---- optional PDF download (notes or slides, whichever is open) ----
   if (n.pdf && (hasNotes || n.deck)) {

@@ -1,6 +1,6 @@
 // Google sends the student back here. We check it really came from Google, then log them in
 // (making a new account the first time).
-import { ensureTables, startSession, readCookie, cookie, safeNext, same, cleanName } from "../../_lib/auth.js";
+import { ensureTables, startSession, readCookie, cookie, safeNext, same, cleanName , forgetUser } from "../../_lib/auth.js";
 
 const fail = (origin, msg) => new Response(null, { status: 302, headers: { Location: origin + "/login?error=" + encodeURIComponent(msg), "Set-Cookie": cookie("gstate", "", 0) } });
 const b64url = s => atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4));
@@ -35,7 +35,7 @@ export async function onRequestGet({ request, env }) {
     await env.DB.batch([
       env.DB.prepare("UPDATE users SET google = ?2, pass = NULL, salt = NULL WHERE id = ?1").bind(u.id, p.sub),
       env.DB.prepare("DELETE FROM sessions WHERE user = ?1").bind(u.id)
-    ]);
+    ]); forgetUser(u.id);
   }
   if (!u) {
     const res = await env.DB.prepare("INSERT INTO users (email, name, google, role, created) VALUES (?1, ?2, ?3, 'student', ?4)")

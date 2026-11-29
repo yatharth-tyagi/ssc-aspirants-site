@@ -214,13 +214,30 @@
     const s = subs.find(x => x.id === nbSub); if (!s) { $("nbBody").innerHTML = ""; return; }
     const ready = c => !!D.NOTES[c.id], n = s.chapters.filter(ready).length;
     $("nbBody").innerHTML = `<div class="notes-wrap"><nav class="card nb-subs" aria-label="Subjects">${subs.map(x => `<button type="button" data-nbsub="${E(x.id)}" aria-pressed="${x.id === nbSub}">${E(x.name)}<span>${E(x.hi || "")}</span><span>${x.chapters.filter(ready).length} of ${x.chapters.length} ready</span></button>`).join("")}</nav>
-      <div class="nb-chaps"><div class="sec-head" style="margin:0;display:block"><h2>${E(s.name)}</h2><p style="margin:2px 0 0">${n} of ${s.chapters.length} chapters ready</p></div>
+      <div class="nb-chaps" id="nbChaps"><div class="sec-head" style="margin:0;display:block"><h2>${E(s.name)}</h2><p style="margin:2px 0 0">${n} of ${s.chapters.length} chapters ready · <span class="muted">drag ⋮⋮ or use ▲ ▼ to change the order</span></p></div>
       ${s.chapters.map((c, i) => { const r = ready(c), tags = r ? (D.NOTES[c.id].exams || []).join(", ") : "";
-        return `<div class="row"><span class="num">${String(i + 1).padStart(2, "0")}</span><span class="t"><b>${E(c.title)}</b><span>${E(c.sub || "")}</span>${tags ? `<span class="tags">For: ${E(tags)}</span>` : ""}</span>
+        return `<div class="row" draggable="true" data-nbrow="${i}"><span class="mv" title="Drag to move, or use the arrows"><button type="button" class="mvb" data-nbmv="-1" aria-label="Move up"${i ? "" : " disabled"}>▲</button><span class="grip" aria-hidden="true">⋮⋮</span><button type="button" class="mvb" data-nbmv="1" aria-label="Move down"${i < s.chapters.length - 1 ? "" : " disabled"}>▼</button></span><span class="num">${String(i + 1).padStart(2, "0")}</span><span class="t"><b>${E(c.title)}</b><span>${E(c.sub || "")}</span>${tags ? `<span class="tags">For: ${E(tags)}</span>` : ""}</span>
         <span class="act">${r ? `<span class="pill ok">Published</span><a class="btn btn-out btn-sm" href="note.html?id=${encodeURIComponent(c.id)}" target="_blank" rel="noopener">👁 Student view</a><button class="btn btn-pri btn-sm" type="button" data-nbch="${E(c.id)}">✎ Edit</button>`
           : `<span class="pill soon">Coming soon</span><button class="btn btn-pri btn-sm" type="button" data-nbch="${E(c.id)}">✎ Write notes</button>`}</span></div>`; }).join("")}
       <button type="button" class="nb-new" data-nbch="__new">＋ Add a new chapter to ${E(s.name)}</button></div></div>`;
   }
+  // ---- chapter order: ▲ ▼ or drag; saved at once (students see the new order in about a minute) ----
+  let nbSaving = Promise.resolve();
+  function nbMove(from, to) {
+    const s = D.SUBJECTS.find(x => x.id === nbSub); if (!s || to < 0 || to >= s.chapters.length || from === to) return;
+    const [c] = s.chapters.splice(from, 1); s.chapters.splice(to, 0, c); nbSubjects();
+    say(`Saving the new chapter order…`, "info", true);
+    nbSaving = nbSaving.then(() => save("SUBJECTS")).then(() => say(`Chapter order saved: "${c.title}" is now chapter ${to + 1}. Live in about a minute.`, "ok"))
+      .catch(er => say("Could not save the order: " + er.message, "err"));
+  }
+  document.addEventListener("click", e => { const b = e.target.closest("[data-nbmv]"); if (!b) return; const row = b.closest("[data-nbrow]"); if (!row) return; e.stopPropagation(); const i = +row.dataset.nbrow; nbMove(i, i + +b.dataset.nbmv); }, true);
+  let nbDrag = -1;
+  document.addEventListener("dragstart", e => { const row = e.target.closest && e.target.closest("[data-nbrow]"); if (!row) return; nbDrag = +row.dataset.nbrow; row.classList.add("dragging"); e.dataTransfer.effectAllowed = "move"; try { e.dataTransfer.setData("text/plain", String(nbDrag)); } catch (er) {} });
+  document.addEventListener("dragover", e => { const row = e.target.closest && e.target.closest("[data-nbrow]"); if (!row || nbDrag < 0) return; e.preventDefault();
+    document.querySelectorAll("[data-nbrow]").forEach(x => x.classList.remove("drop-top", "drop-bottom")); const r = row.getBoundingClientRect(); row.classList.add(e.clientY < r.top + r.height / 2 ? "drop-top" : "drop-bottom"); });
+  document.addEventListener("drop", e => { const row = e.target.closest && e.target.closest("[data-nbrow]"); if (!row || nbDrag < 0) return; e.preventDefault();
+    const r = row.getBoundingClientRect(), below = e.clientY >= r.top + r.height / 2; let to = +row.dataset.nbrow; if (below && to < nbDrag) to++; if (!below && to > nbDrag) to--; const f = nbDrag; nbDrag = -1; nbMove(f, to); });
+  document.addEventListener("dragend", () => { nbDrag = -1; document.querySelectorAll("[data-nbrow]").forEach(x => x.classList.remove("drop-top", "drop-bottom", "dragging")); });
   function nbShow(editor) {
     $("nBrowse").hidden = editor; $("nEditor").hidden = !editor;
     if (!editor) { setFs(false); if (nbExam) nbSubjects(); else nbExams(); }

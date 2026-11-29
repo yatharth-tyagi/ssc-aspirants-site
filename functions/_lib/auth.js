@@ -80,20 +80,29 @@ export async function startSession(env, id, kind = "student") {
   return cookie(k.cookie, token, DAYS[kind] * 86400);
 }
 
+// Speed: the server remembers who is logged in for 60 seconds, so every file of a page
+// doesn't wait for the database (each lookup took about half a second).
+const SESS = new Map(), TTL = 60 * 1000;
+export function forgetUser(id, kind = "student") { for (const [key, v] of SESS) if (key.startsWith(kind + ":") && v.u && v.u.id === id) SESS.delete(key); }
 export async function currentUser(request, env, kind = "student") {
   if (!env.DB) return null;
   const k = KIND[kind], token = readCookie(request, k.cookie);
   if (!token || token.length !== 64) return null;
   try {
-    return (await env.DB.prepare(`SELECT u.* FROM ${k.sessions} s JOIN ${k.table} u ON u.id = s.user WHERE s.token = ?1 AND s.expires > ?2`)
-      .bind(await sha256(token), Date.now()).first()) || null;
+    const h = await sha256(token), key = kind + ":" + h, now = Date.now(), hit = SESS.get(key);
+    if (hit && hit.t > now && (!hit.u || !hit.u.expires || hit.u.expires > now)) return hit.u;
+    const u = (await env.DB.prepare(`SELECT u.*, s.expires AS expires FROM ${k.sessions} s JOIN ${k.table} u ON u.id = s.user WHERE s.token = ?1 AND s.expires > ?2`)
+      .bind(h, now).first()) || null;
+    if (SESS.size > 5000) SESS.clear();
+    SESS.set(key, { u, t: now + (u ? TTL : 10 * 1000) });
+    return u;
   } catch (e) { return null; } // tables not made yet
 }
 export const currentAdmin = (request, env) => currentUser(request, env, "admin");
 
 export async function endSession(request, env, kind = "student") {
   const k = KIND[kind], token = readCookie(request, k.cookie);
-  if (token && env.DB) { try { await env.DB.prepare(`DELETE FROM ${k.sessions} WHERE token = ?1`).bind(await sha256(token)).run(); } catch (e) {} }
+  if (token && env.DB) { try { const h = await sha256(token); SESS.delete(kind + ":" + h); await env.DB.prepare(`DELETE FROM ${k.sessions} WHERE token = ?1`).bind(h).run(); } catch (e) {} }
   return cookie(k.cookie, "", 0);
 }
 

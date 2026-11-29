@@ -113,3 +113,23 @@ html[data-nw="wide"] #note.protected{max-width:1180px;padding:clamp(12px,2vw,24p
 .nlang button{min-height:36px;padding:6px 14px;border:0;background:transparent;color:var(--ink);font:600 .9rem Inter,"Hind",sans-serif;cursor:pointer}
 .nlang button[aria-pressed="true"]{background:var(--pri,#1F3A93);color:#fff}
 .note-meta .nlang + .pdf-btn{margin-left:8px!important}
+
+/* ---- notes made of pages (Docs editor: A4, A5, Letter, Legal…) ---- */
+.sheet{position:relative;box-sizing:border-box;background:#fff;color:#1E2433;box-shadow:0 4px 22px rgba(20,27,56,.15);border-radius:3px;counter-increment:sheet;container-type:inline-size}
+.sheet > :not(.wmk){position:relative;z-index:1}
+.sheet.pdfsheet{padding:0!important;overflow:hidden}
+.sheet.pdfsheet img{display:block;width:100%;height:auto;margin:0;border-radius:0;box-shadow:none}
+.doc.sheets{counter-reset:sheet}
+.doc.sheets .sheet{width:100%;aspect-ratio:var(--ar);padding:7% 7.5%;margin:0 0 18px}
+.doc.sheets .sheet.pdfsheet{aspect-ratio:auto}
+.pgno::after{content:counter(sheet)}
+.wmk{position:absolute;pointer-events:none;user-select:none;-webkit-user-select:none;width:var(--wmw);z-index:0;line-height:0}
+.wmk.wm-front{z-index:5}
+.wmk img{display:block;width:100%;height:auto;margin:0;border-radius:0;box-shadow:none}
+.wmk.wm-text span{display:block;font-family:Poppins,Inter,sans-serif;font-weight:800;font-size:calc(var(--wmf, 4) * 1cqw);line-height:1.1;color:#1E2A5E;text-align:center;transform:rotate(-28deg);white-space:nowrap}
+.wm-c{left:50%;top:50%;transform:translate(-50%,-50%)}
+.wm-tl{left:3%;top:2%}.wm-tr{right:3%;top:2%}.wm-bl{left:3%;bottom:2%}.wm-br{right:3%;bottom:2%}
+[data-read="dark"] .sheet{color:#1E2433}
+@media print{.doc.sheets .sheet{width:var(--sw);min-height:var(--sh);aspect-ratio:auto;margin:0;box-shadow:none;border-radius:0;break-after:page}}
+.sheet.bleed{padding:0!important;display:flex;flex-direction:column;overflow:hidden}
+.sheet.bleed > .tpl-cover{flex:1}

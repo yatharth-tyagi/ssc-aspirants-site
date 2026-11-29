@@ -1,6 +1,6 @@
 // Forgot password, step 2: check the 6-digit code and set the new password (then log in).
 // 5 wrong codes and the code stops working.
-import { json, ensureTables, cleanEmail, sameOrigin, sha256, same, hashPassword, startSession, publicUser } from "../../_lib/auth.js";
+import { json, ensureTables, cleanEmail, sameOrigin, sha256, same, hashPassword, startSession, publicUser , forgetUser } from "../../_lib/auth.js";
 
 export async function onRequestPost({ request, env }) {
   if (!env.DB) return json({ error: "Login isn't set up yet." }, 503);
@@ -25,7 +25,7 @@ export async function onRequestPost({ request, env }) {
     env.DB.prepare("DELETE FROM sessions WHERE user = ?1").bind(u.id),
     env.DB.prepare("DELETE FROM resets WHERE email = ?1").bind(email),
     env.DB.prepare("DELETE FROM fails WHERE email = ?1").bind(email)
-  ]);
+  ]); forgetUser(u.id);
   const set = await startSession(env, u.id);
   return json({ user: publicUser({ ...u, pass: hash }) }, 200, { "Set-Cookie": set });
 }
