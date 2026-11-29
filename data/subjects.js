@@ -13,6 +13,12 @@ window.SUBJECTS = [
     "ready": true
    },
    {
+    "id": "introduction-to-polity",
+    "title": "Introduction to Polity",
+    "sub": "",
+    "ready": true
+   },
+   {
     "id": "making",
     "title": "Making of the Constitution",
     "sub": "Constituent Assembly, committees, adoption",
@@ -22,12 +28,6 @@ window.SUBJECTS = [
     "id": "salient-features",
     "title": "Salient Features of the Constitution",
     "sub": "Borrowed features and their sources",
-    "ready": true
-   },
-   {
-    "id": "introduction-to-polity",
-    "title": "Introduction to Polity",
-    "sub": "",
     "ready": true
    },
    {
