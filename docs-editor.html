@@ -9,9 +9,9 @@
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#141B38"><link rel="apple-touch-icon" href="assets/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;500;600;700&family=Hind:wght@400;500;600;700&family=Merriweather:wght@400;700&display=swap">
-<link rel="stylesheet" href="assets/site.css">
-<link rel="stylesheet" href="assets/ribbon.css">
-<link rel="stylesheet" href="assets/reader.css">
+<link rel="stylesheet" href="assets/site.css?v=2611292156">
+<link rel="stylesheet" href="assets/ribbon.css?v=2611292156">
+<link rel="stylesheet" href="assets/reader.css?v=2611292156">
 <script>try{document.documentElement.dataset.read=localStorage.getItem("ssc-read")==="dark"?"dark":"light"}catch(e){}</script>
 <style>
 body{display:flex;flex-direction:column;min-height:100vh;margin:0;background:var(--bg)}
@@ -24,12 +24,11 @@ body{display:flex;flex-direction:column;min-height:100vh;margin:0;background:var
 .langsw{display:inline-flex;border:1px solid #ffffff40;border-radius:9px;overflow:hidden;flex:none}
 .langsw button{min-height:38px;padding:0 12px;border:0;background:transparent;color:#fff;font:600 .86rem Inter,"Hind",sans-serif;cursor:pointer}
 .langsw button[aria-pressed="true"]{background:#F5C451;color:#141B38}
-/* page setup (Layout → Orientation / Page size) */
-#page[data-orient="l"]{max-width:1160px}.eb.gold{background:#F5C451;color:#141B38;border-color:#F5C451}
+.eb.gold{background:#F5C451;color:#141B38;border-color:#F5C451}
 .dstat{font-size:.82rem;color:#C9D3FF}
 .tools{display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding:6px 12px;background:var(--surface);border-bottom:1px solid var(--line)}
 body.embed .dtop{display:none}
-body.embed #page{max-width:980px;font-size:18px}
+body.embed #page{font-size:17px}
 body.embed .page-wrap{padding:18px 14px 60px}body.embed .rg.own{display:none}
 #page.w-narrow{max-width:640px}#page.w-wide{max-width:1040px}
 #page .bordered{border:2px solid #1F3A93;border-radius:10px;padding:10px 14px}
@@ -44,22 +43,39 @@ body.embed .page-wrap{padding:18px 14px 60px}body.embed .rg.own{display:none}
 .clr .tb span{border-bottom:4px solid var(--c,#C00);line-height:1}
 .ctx{display:none;flex-wrap:wrap;gap:4px;align-items:center;padding:6px 12px;background:var(--gold-soft);border-bottom:1px solid var(--line);font-size:.85rem}
 .ctx.show{display:flex}
-.page-wrap{flex:1;overflow:auto;padding:26px 14px 60px;position:relative;--gap:#E4E0D6}
-[data-read="dark"] .page-wrap{--gap:#151B2E}
-/* page-by-page view: grey gaps between A4 pages, like Word / Google Docs */
-#page.paged{background:repeating-linear-gradient(to bottom,#fff 0,#fff calc(var(--ph) - 22px),var(--gap) calc(var(--ph) - 22px),var(--gap) var(--ph));box-shadow:0 0 0 1px rgba(20,27,56,.08)}
-[data-read="dark"] #page.paged{background:repeating-linear-gradient(to bottom,#2A3348 0,#2A3348 calc(var(--ph) - 22px),var(--gap) calc(var(--ph) - 22px),var(--gap) var(--ph))}
-.pgnums{position:absolute;left:0;top:0;pointer-events:none}
-.pgnums span{position:absolute;font:600 11px Inter,sans-serif;color:#8A8576;background:var(--gap);padding:2px 10px;border-radius:999px;transform:translate(-50%,-50%);white-space:nowrap}
-/* a PDF brought in page by page: every page is its own sheet */
-#page [data-pp]{margin-top:var(--pp)!important}
-#page.pdfdoc{background:transparent;box-shadow:none;padding:0}
-#page.pdfdoc p.pdfpg,#page p:has(> img[alt^="Page "]:only-child){margin:0 0 22px;text-align:center;line-height:0}
-#page.pdfdoc img[alt^="Page "]{display:block;width:100%;border-radius:2px;box-shadow:0 4px 24px rgba(20,27,56,.16)}
-#page.pdfdoc > :not(p.pdfpg):not(:has(> img[alt^="Page "])){background:#fff;padding:12px 72px;margin:0}
-#page{max-width:820px;margin:0 auto;background:#fff;color:#1E2433;min-height:1060px;padding:64px 72px;box-sizing:border-box;box-shadow:0 4px 24px rgba(20,27,56,.14);border-radius:4px;outline:none;font:400 16px/1.7 Inter,"Hind",sans-serif}
-[data-read="dark"] #page{background:#2A3348;color:#EEF1F7}
-#page:empty::before{content:"Start typing your notes here…";color:#999}
+#page{margin:0 auto;outline:none;counter-reset:sheet;width:max-content;max-width:none;font:400 16px/1.7 Inter,"Hind",sans-serif}
+/* ---- pages (sheets) ---- */
+.ed-body{flex:1;display:flex;min-height:0;align-items:flex-start}
+.page-wrap{flex:1;min-width:0;overflow:auto;padding:26px 14px 60px;position:relative}
+#page .sheet{width:var(--sw);min-height:var(--sh);padding:calc(var(--sw) * .085) calc(var(--sw) * .09);margin:0 auto 28px;outline:none}
+#page .sheet.cur{box-shadow:0 0 0 2px #F5C451,0 4px 22px rgba(20,27,56,.15)}
+#page .sheet.over::after{content:"⚠ This page is full – text below the red line goes past the page end. Use Layout → Fit text into pages, or move it to the next page.";position:absolute;left:0;right:0;top:var(--sh);border-top:2px dashed #D33;color:#D33;font:600 11px Inter,sans-serif;padding:3px 10px;z-index:6;pointer-events:none;background:#fff8}
+#page .sheet.pdfsheet{min-height:0}
+.pgpanel{position:sticky;top:var(--dbh,120px);width:176px;flex:none;height:calc(100vh - var(--dbh,120px));overflow:auto;background:var(--surface);border-right:1px solid var(--line);padding:10px 10px 70px;box-sizing:border-box}
+.pp-head{display:flex;justify-content:space-between;align-items:center;font:700 .82rem Inter,sans-serif;color:var(--muted);margin:0 0 8px}
+.pp-item{position:relative;margin:0 0 12px;cursor:pointer;border-radius:6px;padding:4px;border:2px solid transparent}
+.pp-item.on{border-color:#F5C451;background:var(--gold-soft)}
+.pp-item.dragover-top{border-top:3px solid #2F6BFF}.pp-item.dragover-bottom{border-bottom:3px solid #2F6BFF}
+.pp-thumb{position:relative;overflow:hidden;background:#fff;box-shadow:0 1px 6px rgba(20,27,56,.2);margin:0 auto;pointer-events:none}
+.pp-scale{position:absolute;left:0;top:0;transform-origin:0 0}
+.pp-scale .sheet{margin:0!important;box-shadow:none!important;width:var(--sw);min-height:var(--sh);padding:calc(var(--sw) * .085) calc(var(--sw) * .09)}
+.pp-bar{display:flex;align-items:center;gap:4px;margin-top:4px;font:600 .78rem Inter,sans-serif;color:var(--muted)}
+.pp-num{font:600 .76rem Inter,sans-serif;color:var(--muted);margin-top:5px;text-align:center}
+.pp-bar{justify-content:center}
+.pp-bar button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;min-width:26px;height:24px;font-size:.8rem;cursor:pointer;padding:0 5px}
+.pp-add{width:100%;min-height:36px;border:1px dashed var(--pri,#1F3A93);border-radius:8px;background:transparent;color:var(--pri,#1F3A93);font:700 .85rem Inter,sans-serif;cursor:pointer}
+/* full screen: only the pages; the arrow brings the tools back */
+#fsArrow{display:none;position:fixed;left:50%;top:0;transform:translateX(-50%);z-index:60;border:0;border-radius:0 0 12px 12px;background:var(--side,#141B38);color:#F5C451;width:56px;height:24px;font-size:14px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+body.focus #fsArrow{display:block}
+body.focus .pgpanel,body.focus .wc{display:none}
+body.focus .dbar{position:fixed;left:0;right:0;top:0;transform:translateY(-100%);transition:transform .2s}
+body.focus.tools .dbar{transform:none}
+body.focus.tools #fsArrow{top:var(--dbh,120px)}
+body.focus .page-wrap{padding-top:34px}
+.wmrow{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 12px}.wmrow label{flex-direction:row!important;align-items:center;gap:6px!important;font-weight:500;margin:0}
+@media(max-width:800px){.pgpanel{width:112px;padding:8px 6px}.pp-bar button{min-width:22px;padding:0 3px}}
+@media print{.pgpanel,#fsArrow,.dbar,.wc{display:none!important}.page-wrap{padding:0!important;overflow:visible}#page .sheet{margin:0!important;box-shadow:none!important;break-after:page}#page .sheet.over::after{display:none}}
+#page .sheet:only-child:not(.pdfsheet) > p:only-of-type:empty::before{content:"Start typing your notes here…";color:#999}
 #page img{max-width:100%;height:auto;cursor:pointer}
 #page img.sel{outline:3px solid #2F6BFF}
 #page table{border-collapse:collapse;width:100%;margin:12px 0}
@@ -87,7 +103,7 @@ dialog select,dialog input[type=text],dialog input[type=number]{min-height:42px;
     <a class="eb" href="admin.html#notes">← Admin</a><img src="assets/logo.png" alt="">
     <input id="title" placeholder="Chapter title" maxlength="140" aria-label="Chapter title">
     <div class="langsw" role="group" aria-label="Which version you are writing"><button type="button" data-lg="en" aria-pressed="true">English</button><button type="button" data-lg="hi" aria-pressed="false">हिन्दी</button></div>
-    <button class="eb" type="button" id="saveTop">Save draft</button><button class="eb gold" type="button" id="pubTop">Publish</button>
+    <button class="eb" type="button" id="fsBtn" title="Full screen – only the pages">⛶ Full screen</button><button class="eb" type="button" id="saveTop">Save draft</button><button class="eb gold" type="button" id="pubTop">Publish</button>
     <span class="dstat" id="stat"></span>
   </div>
   <div class="ribbon" id="ribbon">
@@ -106,6 +122,7 @@ dialog select,dialog input[type=text],dialog input[type=number]{min-height:42px;
       <div class="rg"><div class="rgb"><button class="tb rb" type="button" data-pop="zoom" title="Zoom"><span class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5M8 11h6M11 8v6"/></svg></span><span class="rl">Zoom</span></button></div><span class="rgl">View</span></div>
     </div>
     <div class="rpane" data-rp="insert">
+      <div class="rg"><div class="rgb"><button class="tb rb" type="button" data-pop="blocks" title="Design blocks"><span class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="18" height="8" rx="1"/></svg></span><span class="rl">Design blocks</span></button><button class="tb rb" type="button" data-pop="newpage" title="New page"><span class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 12v6M9 15h6"/></svg></span><span class="rl">New page</span></button></div><span class="rgl">My notes design</span></div>
       <div class="rg"><div class="rgb"><button class="tb rb" type="button" data-c="image" title="Picture"><span class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg></span><span class="rl">Picture</span></button><input type="file" id="imgFile" accept="image/*" hidden><button class="tb rb" type="button" data-c="table" title="Table"><span class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16M15 4v16"/></svg></span><span class="rl">Table</span></button><button class="tb rb" type="button" data-c="link" title="Link"><span class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></span><span class="rl">Link</span></button></div><span class="rgl">Insert</span></div>
       <div class="rg"><div class="rgb"><button class="tb rb" type="button" data-pop="box" title="Special box"><span class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 10h10M7 14h6"/></svg></span><span class="rl">Special box</span></button><button class="tb rb" type="button" data-c="quote" title="Quote"><span class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h4v6H5V9a2 2 0 0 1 2-2zM15 7h4v6h-6V9a2 2 0 0 1 2-2zM5 13c0 3 2 4 4 4M13 13c0 3 2 4 4 4"/></svg></span><span class="rl">Quote</span></button><button class="tb rb" type="button" data-c="cols" title="2 columns"><span class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="8" height="16" rx="1"/><rect x="13" y="4" width="8" height="16" rx="1"/></svg></span><span class="rl">2 columns</span></button></div><span class="rgl">Boxes</span></div>
       <div class="rg"><div class="rgb"><button class="tb rb" type="button" data-pop="sym" title="Symbol"><span class="ri">Ω</span><span class="rl">Symbol</span></button><button class="tb rb" type="button" data-c="date" title="Date"><span class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg></span><span class="rl">Date</span></button><button class="tb rb" type="button" data-c="hr" title="Line"><span class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18"/></svg></span><span class="rl">Line</span></button><button class="tb rb" type="button" data-c="pb" title="Page break"><span class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v6h14V3M5 21v-6h14v6M3 12h3M9 12h2M13 12h2M18 12h3"/></svg></span><span class="rl">Page break</span></button></div><span class="rgl">Extras</span></div>
@@ -113,10 +130,12 @@ dialog select,dialog input[type=text],dialog input[type=number]{min-height:42px;
     <div class="rpane" data-rp="layout">
       <div class="rg"><div class="rgb"><button class="tb rb" type="button" data-pop="case" title="Change case"><span class="ri">Aa</span><span class="rl">Change case</span></button><button class="tb rb" type="button" data-pop="shade" title="Shading"><span class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M7 16l5-12 5 12M9 12h6"/></svg></span><span class="rl">Shading</span></button><button class="tb rb" type="button" data-c="border" title="Border box"><span class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="3 2"/></svg></span><span class="rl">Border box</span></button></div><span class="rgl">Paragraph look</span></div>
       <div class="rg"><div class="rgb"><button class="tb rb" type="button" data-pop="pagebg" title="Page colour"><span class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 14l5-4 4 3 3-2 4 3"/></svg></span><span class="rl">Page colour</span></button></div><span class="rgl">Background</span></div>
-      <div class="rg"><div class="rgb"><button class="tb rb" type="button" data-pop="lh" title="Line spacing"><span class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 6h9M11 12h9M11 18h9M5 4v16M3 6l2-2 2 2M3 18l2 2 2-2"/></svg></span><span class="rl">Line spacing</span></button><button class="tb rb" type="button" data-pop="pw" title="Page width"><span class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="8" height="16" rx="1"/><rect x="13" y="4" width="8" height="16" rx="1"/></svg></span><span class="rl">Page width</span></button></div><span class="rgl">Page</span></div>
-      <div class="rg"><div class="rgb"><button class="tb rb" type="button" data-pop="orient" title="Orientation"><span class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="10" height="14" rx="1"/><rect x="3" y="12" width="14" height="9" rx="1"/></svg></span><span class="rl">Orientation</span></button><button class="tb rb" type="button" data-pop="psize" title="Page size"><span class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="1"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span><span class="rl">Page size</span></button></div><span class="rgl">Page setup</span></div>
+      <div class="rg"><div class="rgb"><button class="tb rb" type="button" data-pop="lh" title="Line spacing"><span class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 6h9M11 12h9M11 18h9M5 4v16M3 6l2-2 2 2M3 18l2 2 2-2"/></svg></span><span class="rl">Line spacing</span></button></div><span class="rgl">Page</span></div>
+      <div class="rg"><div class="rgb"><button class="tb rb" type="button" data-pop="psize" title="Page size"><span class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="1"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span><span class="rl">Page size</span></button><button class="tb rb" type="button" data-pop="orient" title="Orientation"><span class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="10" height="14" rx="1"/><rect x="3" y="12" width="14" height="9" rx="1"/></svg></span><span class="rl">Orientation</span></button><button class="tb rb" type="button" id="fitBtn" title="Fit text into pages"><span class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="9" rx="1"/><rect x="4" y="13" width="16" height="9" rx="1"/><path d="M12 7v9M9 13l3 3 3-3"/></svg></span><span class="rl">Fit text into pages</span></button></div><span class="rgl">Page setup</span></div>
+      <div class="rg"><div class="rgb"><button class="tb rb" type="button" id="wmBtn" title="Watermark"><span class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8" stroke-dasharray="3 2"/><path d="M9 12h6"/></svg></span><span class="rl">Watermark</span></button></div><span class="rgl">Watermark</span></div>
     </div>
     <div class="rpane" data-rp="file">
+      <div class="rg"><div class="rgb"><button class="tb rb" type="button" data-pop="tplnew" title="New from template"><span class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/></svg></span><span class="rl">New from template</span></button><button class="tb rb" type="button" id="tplSave" title="Save as my template"><span class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7M9 14h6M12 11v6"/></svg></span><span class="rl">Save as template</span></button><button class="tb rb" type="button" data-pop="tpldel" title="Delete my template"><span class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></span><span class="rl">Delete template</span></button></div><span class="rgl">Templates</span></div>
       <div class="rg"><div class="rgb"><button class="tb rb" type="button" id="importBtn" title="Upload Word"><span class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13l1.5 5 2.5-5 2.5 5L16 13"/></svg></span><span class="rl">Upload Word</span></button><input type="file" id="docxFile" accept=".docx" hidden><button class="tb rb" type="button" id="pdfInBtn" title="Upload PDF"><span class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 17v-4h1.5a1.5 1.5 0 0 1 0 3H8"/></svg></span><span class="rl">Upload PDF</span></button><input type="file" id="pdfFile" accept="application/pdf" hidden></div><span class="rgl">Upload</span></div>
       <div class="rg"><div class="rgb"><button class="tb rb" type="button" id="printBtn" title="Save as PDF"><span class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M8 14h8v7H8z"/></svg></span><span class="rl">Save as PDF</span></button><button class="tb rb" type="button" id="wordOut" title="Download Word"><span class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg></span><span class="rl">Download Word</span></button></div><span class="rgl">Download</span></div>
       <div class="rg own"><div class="rgb"><button class="tb rb" type="button" id="saveBtn" title="Save draft"><span class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7M8 21v-7h8v7"/></svg></span><span class="rl">Save draft</span></button><button class="tb rb gold" type="button" id="pubBtn" title="Publish"><span class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg></span><span class="rl">Publish</span></button></div><span class="rgl">Publish</span></div>
@@ -128,7 +147,11 @@ dialog select,dialog input[type=text],dialog input[type=number]{min-height:42px;
   <div class="ctx" id="findBar"><input id="fFind" placeholder="Find" style="height:32px;border:1px solid var(--line);border-radius:7px;padding:0 8px"><input id="fRep" placeholder="Replace with" style="height:32px;border:1px solid var(--line);border-radius:7px;padding:0 8px"><button class="tb" id="fNext">Find next</button><button class="tb" id="fOne">Replace</button><button class="tb" id="fAll">Replace all</button><span id="fMsg"></span><button class="tb" id="fClose">✕</button></div>
   <div class="banner" id="restore"><b>Unsaved writing from earlier was found on this device.</b><button class="tb" type="button" id="restoreYes" style="background:#fff">Restore it</button><button class="tb" type="button" id="restoreNo" style="background:#fff">Discard</button></div>
 </div>
-<div class="page-wrap" id="pageWrap"><article id="page" class="doc" contenteditable="true" spellcheck="true"></article><div class="pgnums" id="pgnums" aria-hidden="true"></div></div>
+<button type="button" id="fsArrow" aria-label="Show or hide the tools">▼</button>
+<div class="ed-body">
+  <aside class="pgpanel" id="pgPanel" aria-label="Pages"><div class="pp-head"><span>Pages</span><span id="ppCount"></span></div><div id="ppList"></div><button type="button" class="pp-add" id="ppAdd">+ New page</button></aside>
+  <div class="page-wrap" id="pageWrap"><article id="page" class="doc" contenteditable="true" spellcheck="true"></article></div>
+</div>
 <div class="wc" id="wc">0 words</div>
 
 <dialog id="pubDlg">
@@ -143,12 +166,27 @@ dialog select,dialog input[type=text],dialog input[type=number]{min-height:42px;
   <p class="muted" id="pMsg" style="margin:0 0 10px"></p>
   <div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn btn-out" type="button" id="pCancel">Cancel</button><button class="btn btn-pri" type="button" id="pGo">Publish</button></div>
 </dialog>
+<dialog id="wmDlg"><h2 style="margin-top:0">Watermark</h2>
+  <label class="ck"><input type="checkbox" id="wmOn"> Show a watermark on every page</label>
+  <label>What to show<select id="wmKind"><option value="logo">My logo</option><option value="img">My own picture</option><option value="text">Text</option></select></label>
+  <div id="wmImgRow" hidden style="margin:-4px 0 12px"><button class="tb" type="button" id="wmPick" style="border:1px solid var(--line)">Choose picture…</button> <span id="wmImgName" class="muted" style="font-size:.85rem"></span><input type="file" id="wmFile" accept="image/*" hidden></div>
+  <label id="wmTextRow" hidden>Text<input type="text" id="wmText" maxlength="60" placeholder="SSC Aspirants Official"></label>
+  <p style="margin:0 0 6px;font-weight:600">Where on the page</p>
+  <div class="wmrow" id="wmPos"><label><input type="checkbox" value="c"> Centre</label><label><input type="checkbox" value="tl"> Top left</label><label><input type="checkbox" value="tr"> Top right</label><label><input type="checkbox" value="bl"> Bottom left</label><label><input type="checkbox" value="br"> Bottom right</label></div>
+  <p style="margin:0 0 6px;font-weight:600">Behind or in front of the text</p>
+  <div class="wmrow"><label><input type="radio" name="wmLayer" value="back" checked> Behind the text</label><label><input type="radio" name="wmLayer" value="front"> In front of the text</label></div>
+  <label>Intensity <span id="wmOpV"></span><input type="range" id="wmOp" min="2" max="60" step="1"></label>
+  <label>Size <span id="wmSizeV"></span><input type="range" id="wmSize" min="10" max="90" step="1"></label>
+  <div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn btn-pri" type="button" id="wmDone">Done</button></div>
+</dialog>
 <dialog id="tblDlg"><h2 style="margin-top:0">Insert table</h2><div class="tpick" id="tpick"></div><p id="tsz" style="margin:0 0 12px">3 × 3</p>
   <div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn btn-out" type="button" id="tCancel">Cancel</button></div></dialog>
 
-<script src="assets/site.js"></script>
-<script src="assets/ribbon.js"></script>
-<script src="assets/edit-plus.js"></script>
+<script src="assets/site.js?v=2611292156"></script>
+<script src="assets/ribbon.js?v=2611292156"></script>
+<script src="assets/doc-sheets.js?v=2611292156"></script>
+<script src="assets/doc-templates.js?v=2611292156"></script>
+<script src="assets/edit-plus.js?v=2611292156"></script>
 <script>
 (function () {
 const $ = id => document.getElementById(id), E = SSC.esc, page = $("page");
@@ -206,7 +244,11 @@ document.querySelector(".tools").addEventListener("click", e => {
   if (c === "quote") return exec("formatBlock", "<blockquote>");
   if (c === "cols") return exec("insertHTML", `<div class="cols2"><div><p>Left column</p></div><div><p>Right column</p></div></div><p><br></p>`);
   if (c === "date") return exec("insertText", new Date().toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" }));
-  if (c === "pb") return exec("insertHTML", `<hr class="pb"><p><br></p>`);
+  if (c === "pb") { // page break: everything after the cursor moves to a new page
+    const sh = caretSheet(); if (!sh) return; const blk = blockOf(); let top = blk; while (top && top.parentNode !== sh) top = top.parentNode;
+    sh.insertAdjacentHTML("afterend", sheetHtml("", sh.dataset.size, sh.dataset.orient)); const nx = sh.nextElementSibling; nx.innerHTML = "";
+    let n = top ? top.nextSibling : null; while (n) { const nn = n.nextSibling; if (!(n.nodeType === 1 && (n.classList.contains("wmk") || n.classList.contains("tpl-foot")))) nx.appendChild(n); n = nn; }
+    if (!nx.childNodes.length) nx.innerHTML = "<p><br></p>"; changed(); refresh(true); setCur(nx); nx.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
   if (c === "border") { const b = blockOf(); if (b) { b.classList.toggle("bordered"); changed(); } return; }
   exec(c);
 });
@@ -236,10 +278,19 @@ document.querySelector(".tools").addEventListener("click", e => {
   if (k === "case") Ribbon.menu(b, [["up", "UPPERCASE"], ["low", "lowercase"], ["title", "Title Case"], ["sent", "Sentence case"]], v => { page.focus(); restoreSel(); const t = getSelection().toString(); if (!t) return stat("Select some words first");
     const r = v === "up" ? t.toUpperCase() : v === "low" ? t.toLowerCase() : v === "title" ? t.toLowerCase().replace(/\b\w/g, m => m.toUpperCase()) : t.charAt(0).toUpperCase() + t.slice(1).toLowerCase(); exec("insertText", r); });
   if (k === "zoom") Ribbon.menu(b, [["1", "100%"], ["1.15", "115%"], ["1.3", "130%"], ["1.5", "150%"], ["1.75", "175%"]], v => { page.style.zoom = v; try { localStorage.setItem("ssc-doc-zoom", v); } catch (e) {} });
-  if (k === "pagebg") Ribbon.palette(b, c => { page.dataset.bg = c || ""; page.style.background = c || ""; changed(); }, { noneLabel: "White" });
-  if (k === "orient") Ribbon.menu(b, [["p", "Portrait (tall)"], ["l", "Landscape (wide)"]], v => { setPage(page.dataset.size || "a4", v); changed(); });
-  if (k === "psize") Ribbon.menu(b, [["a4", "A4"], ["letter", "Letter"]], v => { setPage(v, page.dataset.orient || "p"); changed(); });
-  if (k === "pw") Ribbon.menu(b, [["n", "Narrow page"], ["", "Normal page"], ["w", "Wide page"]], v => { page.classList.remove("w-narrow", "w-wide"); if (v) page.classList.add(v === "n" ? "w-narrow" : "w-wide"); });
+  if (k === "pagebg") Ribbon.palette(b, c => { const t = curSheet || sheets()[0]; if (t) t.style.background = c || ""; changed(); refresh(true); }, { noneLabel: "White" });
+  if (k === "orient") Ribbon.menu(b, [["p", "Portrait – this page"], ["l", "Landscape – this page"], ["p*", "Portrait – all pages"], ["l*", "Landscape – all pages"]], v => applySize("", v[0], v.endsWith("*")));
+  if (k === "psize") Ribbon.menu(b, [...Object.entries(SH.SIZES).map(([k2, v2]) => [k2, v2.name + " – this page"]), ...Object.entries(SH.SIZES).map(([k2, v2]) => [k2 + "*", v2.name + " – all pages"])], v => applySize(v.replace("*", ""), "", v.endsWith("*")));
+  if (k === "blocks") Ribbon.menu(b, Object.entries(TP.BLOCKS).map(([k2, v2]) => [k2, v2[0]]), v => exec("insertHTML", TP.BLOCKS[v][1]() + "<p><br></p>"));
+  if (k === "newpage") pageMenu(b);
+  if (k === "tplnew") myTemplates().then(mine => Ribbon.menu(b, [...TP.FULL.map(t => ["b:" + t.id, t.name]), ...mine.map(t => ["m:" + t.id, "★ " + t.name])], v => {
+    if (hasContent(plainHtml()) && !confirm("Start from this template? What is on the pages now will be replaced (it stays in your saved draft until you save).")) return;
+    if (v.startsWith("b:")) { const t = TP.FULL.find(x => "b:" + x.id === v); busy = true; page.innerHTML = t.pages().map(h => sheetHtml(h, "", "", bleed(h))).join(""); busy = false; }
+    else { const t = mine.find(x => "m:" + x.id === v); if (t) { const c = SH.readCfg(t.html); if (c) wm = c; busy = true; page.innerHTML = safe(toSheets(t.html).html); busy = false; } }
+    changed(); refresh(true); stat("Template ready – type over the sample words"); }));
+  if (k === "tpldel") myTemplates().then(mine => { if (!mine.length) return stat("You have no saved templates yet"); Ribbon.menu(b, mine.map(t => [t.id, "Delete: " + t.name]), async v => {
+    const t = mine.find(x => x.id === v); if (!t || !confirm(`Delete the template "${t.name}"?`)) return;
+    try { MYTPL = mine.filter(x => x.id !== v); await writeData("data/templates.js", "TEMPLATES", MYTPL, "Notes templates made in the Docs editor (File → Save as template)."); stat("Template deleted"); } catch (er) { stat("Could not delete: " + er.message); } }); });
 });
 
 // pictures (made smaller, saved to the website)
@@ -311,63 +362,243 @@ document.addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.ke
 page.addEventListener("paste", e => { const h = e.clipboardData.getData("text/html"); if (!h) return; e.preventDefault(); document.execCommand("insertHTML", false, safe(h)); changed(); });
 
 // word count + autosave on this device
-// ---- page setup: A4 / Letter, portrait / landscape (kept inside the document as <!--page:a4-l-->) ----
-const RATIO = { "a4-p": 297 / 210, "a4-l": 210 / 297, "letter-p": 11 / 8.5, "letter-l": 8.5 / 11 };
-function setPage(size, orient) {
-  size = size === "letter" ? "letter" : "a4"; orient = orient === "l" ? "l" : "p";
-  page.dataset.size = size; page.dataset.orient = orient;
-  let st = document.getElementById("pgsz"); if (!st) { st = document.createElement("style"); st.id = "pgsz"; document.head.appendChild(st); }
-  st.textContent = `@page{size:${size === "letter" ? "letter" : "A4"} ${orient === "l" ? "landscape" : "portrait"}}`;
-  repaginate();
-}
-const pageSetup = () => (page.dataset.size || "a4") + "-" + (page.dataset.orient || "p");
-const readSetup = h => { const m = /^\s*<!--page:(a4|letter)-(p|l)-->/.exec(h || ""); setPage(m ? m[1] : "a4", m ? m[2] : "p"); return String(h || "").replace(/^\s*<!--page:[a-z]+-[pl]-->/, ""); };
+// =====================================================================
+// PAGES ("sheets"): every page is its own block – A4, A5, B5, Letter, Legal or Tabloid,
+// portrait or landscape. The Pages panel on the left shows them: drag to reorder, duplicate, delete, add.
+// =====================================================================
+const SH = window.SSCSheets, TP = window.SSCTemplates;
+let defSize = "a4", defOrient = "p", wm = { ...SH.WM_DEFAULT }, busy = false;
+const sheetHtml = (inner, size, orient, cls = "") => `<div class="sheet${cls ? " " + cls : ""}" data-size="${size || defSize}" data-orient="${orient || defOrient}">${inner || "<p><br></p>"}</div>`;
+const bleed = h => /class="tpl-cover"/.test(h || "") ? "bleed" : "";
+const sheets = () => [...page.children].filter(x => x.classList && x.classList.contains("sheet"));
+const dimsOf = sh => SH.dims(sh.dataset.size || "a4", sh.dataset.orient || "p");
+let curSheet = null;
+const caretSheet = () => { const s = getSelection(); let n = s.anchorNode; while (n && n !== page) { if (n.nodeType === 1 && n.classList.contains("sheet")) return n; n = n.parentNode; } return null; };
 
-// ---- two versions of the same notes: English and Hindi ----
+// any note (old single-page notes, PDF pages, Word files) → pages
+function toSheets(html) {
+  html = SH.stripCfg(html || "");
+  const m = /<!--page:([a-z0-9]+)-([pl])-->/.exec(html); if (m) { defSize = SH.SIZES[m[1]] ? m[1] : "a4"; defOrient = m[2]; }
+  html = html.replace(/<!--page:[^>]*-->/g, "");
+  const d = document.createElement("div"); d.innerHTML = html;
+  // an old page colour wrapper: its colour goes on every page
+  let bg = ""; const w = d.firstElementChild;
+  if (d.children.length === 1 && w && w.classList.contains("docbg")) { const c = (w.getAttribute("style") || "").match(/background:\s*(#[0-9a-f]{3,8})/i); if (c) bg = c[1]; d.innerHTML = w.innerHTML; }
+  if (d.querySelector(":scope > .sheet")) return { html: d.innerHTML, fit: false };
+  let out = "", buf = "";
+  const flush = () => { if (buf.replace(/<p><br><\/p>/g, "").trim()) out += sheetHtml(buf, "", "", "").replace('class="sheet"', bg ? `class="sheet" style="background:${bg}"` : 'class="sheet"'); buf = ""; };
+  [...d.childNodes].forEach(n => {
+    const img = n.nodeType === 1 ? (n.matches('img[alt^="Page "]') ? n : (n.querySelectorAll("img").length === 1 && !n.textContent.trim() ? n.querySelector('img[alt^="Page "]') : null)) : null;
+    if (img) { flush(); img.removeAttribute("style"); img.classList.add("pdfpage"); out += sheetHtml(img.outerHTML, "a4", "p", "pdfsheet"); return; }
+    if (n.nodeType === 3) { if (n.nodeValue.trim()) buf += `<p>${E(n.nodeValue)}</p>`; return; }
+    if (n.nodeType === 1) buf += n.outerHTML;
+  });
+  flush();
+  return { html: out || sheetHtml(""), fit: true };
+}
+// put a document into the editor
+function loadDoc(html, isMain = true) {
+  if (isMain) { const c = SH.readCfg(html); wm = c ? c : { ...SH.WM_DEFAULT }; }
+  const r = toSheets(html);
+  busy = true; page.innerHTML = safe(r.html); busy = false;
+  if (r.fit) requestAnimationFrame(() => fitPages(true));
+  refresh(true);
+}
+
+// keep everything inside pages (typing, pasting or inserting can leave things outside)
+function normalize() {
+  const kids = [...page.childNodes];
+  kids.forEach(n => {
+    if (n.nodeType === 1 && n.classList.contains("sheet")) return;
+    if (n.nodeType === 3 && !n.nodeValue.trim()) { n.remove(); return; }
+    let host = n.previousElementSibling; while (host && !host.classList.contains("sheet")) host = host.previousElementSibling;
+    if (!host) { host = n.nextElementSibling; while (host && !host.classList.contains("sheet")) host = host.nextElementSibling; }
+    if (!host) { page.insertAdjacentHTML("beforeend", sheetHtml("")); host = page.lastElementChild; host.innerHTML = ""; }
+    const el = n.nodeType === 3 ? Object.assign(document.createElement("p"), { textContent: n.nodeValue }) : n;
+    if (host.compareDocumentPosition(n) & Node.DOCUMENT_POSITION_FOLLOWING) host.appendChild(el); else host.insertBefore(el, host.firstChild);
+    if (el !== n) n.remove();
+  });
+  if (!sheets().length) page.innerHTML = sheetHtml("");
+  sheets().forEach(sh => { if (!sh.dataset.size) sh.dataset.size = defSize; if (!sh.dataset.orient) sh.dataset.orient = defOrient; if (!sh.childElementCount && !sh.textContent.trim()) sh.innerHTML = "<p><br></p>"; });
+}
+// a PDF page takes the size of the picture (A4, Letter…)
+function sizePdfSheets() {
+  page.querySelectorAll(".sheet.pdfsheet").forEach(sh => { const im = sh.querySelector("img"); if (!im || !im.naturalWidth || sh.dataset.fixed) return;
+    const n = SH.nearestSize(im.naturalWidth, im.naturalHeight); sh.dataset.size = n.size; sh.dataset.orient = n.orient; sh.dataset.fixed = "1"; });
+}
+// red line on pages whose text goes past the page end
+function markOverflow() {
+  sheets().forEach(sh => { if (sh.classList.contains("pdfsheet")) { sh.classList.remove("over"); return; }
+    const last = [...sh.children].filter(c => !c.classList.contains("wmk")).pop(), pad = parseFloat(getComputedStyle(sh).paddingBottom) || 0;
+    const end = last ? last.offsetTop + last.offsetHeight : 0; sh.classList.toggle("over", end > dimsOf(sh).h - pad + 2); });
+}
+// move text that does not fit onto the next page (like Word)
+function fitPages(quiet) {
+  let moved = 0, guard = 0;
+  for (let i = 0; i < sheets().length && guard < 400; i++, guard++) {
+    const sh = sheets()[i]; if (sh.classList.contains("pdfsheet")) continue;
+    const pad = parseFloat(getComputedStyle(sh).paddingBottom) || 0, limit = dimsOf(sh).h - pad;
+    const kids = [...sh.children].filter(c => !c.classList.contains("wmk"));
+    let k = kids.findIndex(c => c.offsetTop + c.offsetHeight > limit + 1);
+    if (k < 0) continue; if (k === 0) k = 1; if (k >= kids.length) continue;
+    // a footer stays on its page
+    const move = kids.slice(k).filter(c => !c.classList.contains("tpl-foot")); if (!move.length) continue;
+    let next = sh.nextElementSibling;
+    if (!next || !next.classList.contains("sheet") || next.classList.contains("pdfsheet")) { sh.insertAdjacentHTML("afterend", sheetHtml("", sh.dataset.size, sh.dataset.orient)); next = sh.nextElementSibling; next.innerHTML = ""; }
+    const head = next.firstElementChild && next.firstElementChild.classList.contains("tpl-head") ? next.firstElementChild : null;
+    const ref = head ? head.nextSibling : next.firstChild; move.forEach(c => next.insertBefore(c, ref));
+    moved += move.length;
+  }
+  refresh(); if (moved) { changed(); if (!quiet) stat("Text fitted into pages ✓"); } else if (!quiet) stat("Every page already fits");
+}
+$("fitBtn").onclick = () => fitPages(false);
+
+// Backspace / Delete must not join two pages together
+page.addEventListener("keydown", e => {
+  if (e.key !== "Backspace" && e.key !== "Delete") return;
+  const s = getSelection(); if (!s.rangeCount || !s.isCollapsed) return;
+  const sh = caretSheet(); if (!sh) return;
+  const r = s.getRangeAt(0), probe = document.createRange();
+  if (e.key === "Backspace") { probe.setStart(sh, 0); probe.setEnd(r.startContainer, r.startOffset); if (!probe.toString().length && !probe.cloneContents().querySelector("img,table,hr,math")) e.preventDefault(); }
+  else { probe.setStart(r.endContainer, r.endOffset); probe.setEnd(sh, sh.childNodes.length); if (!probe.toString().length && !probe.cloneContents().querySelector("img,table,hr,math")) e.preventDefault(); }
+});
+
+// ---------- Pages panel ----------
+const PPW = 150;
+function thumbs() {
+  const list = $("ppList"), all = sheets(); $("ppCount").textContent = all.length;
+  list.innerHTML = all.map((sh, i) => { const d = dimsOf(sh), k = PPW / d.w, h = Math.round(Math.max(d.h, sh.offsetHeight) * k);
+    return `<div class="pp-item${sh === curSheet ? " on" : ""}" draggable="true" data-i="${i}"><div class="pp-thumb" style="width:${PPW}px;height:${Math.round(d.h * k)}px"><div class="pp-scale" style="width:${d.w}px;transform:scale(${k})"></div></div>
+      <div class="pp-num">Page ${i + 1} · ${SH.SIZES[sh.dataset.size] ? SH.SIZES[sh.dataset.size].name : "A4"}${sh.dataset.orient === "l" ? " (wide)" : ""}</div><div class="pp-bar"><button type="button" data-a="up" title="Move up">↑</button><button type="button" data-a="down" title="Move down">↓</button><button type="button" data-a="dup" title="Duplicate page">⧉</button><button type="button" data-a="del" title="Delete page">🗑</button></div></div>`; }).join("");
+  list.querySelectorAll(".pp-scale").forEach((box, i) => { const c = all[i].cloneNode(true); c.removeAttribute("contenteditable"); c.classList.remove("cur", "over"); c.querySelectorAll("[id]").forEach(x => x.removeAttribute("id")); box.appendChild(c); });
+}
+let thT; const reThumbs = () => { clearTimeout(thT); thT = setTimeout(thumbs, 350); };
+function movePage(from, to) { const all = sheets(); if (to < 0 || to >= all.length || from === to) return; const sh = all[from];
+  if (to > from) all[to].after(sh); else all[to].before(sh); changed(); refresh(); stat(`Page moved to ${to + 1}`); }
+$("ppList").addEventListener("click", e => {
+  const it = e.target.closest(".pp-item"); if (!it) return; const i = +it.dataset.i, sh = sheets()[i]; if (!sh) return;
+  const a = e.target.closest("[data-a]") && e.target.closest("[data-a]").dataset.a;
+  if (a === "up") return movePage(i, i - 1);
+  if (a === "down") return movePage(i, i + 1);
+  if (a === "dup") { const c = sh.cloneNode(true); c.classList.remove("cur", "over"); c.querySelectorAll(".wmk").forEach(x => x.remove()); sh.after(c); changed(); refresh(); return stat("Page duplicated"); }
+  if (a === "del") { if (sheets().length === 1) { sh.innerHTML = "<p><br></p>"; changed(); refresh(); return stat("Page cleared"); }
+    if ((sh.textContent.trim() || sh.querySelector("img:not(.wmk img),table")) && !confirm(`Delete page ${i + 1}? You can undo with Ctrl+Z only before saving.`)) return;
+    sh.remove(); changed(); refresh(); return stat("Page deleted"); }
+  sh.scrollIntoView({ behavior: "smooth", block: "start" }); setCur(sh);
+});
+let dragFrom = -1;
+$("ppList").addEventListener("dragstart", e => { const it = e.target.closest(".pp-item"); if (!it) return; dragFrom = +it.dataset.i; e.dataTransfer.effectAllowed = "move"; try { e.dataTransfer.setData("text/plain", String(dragFrom)); } catch (er) {} });
+$("ppList").addEventListener("dragover", e => { const it = e.target.closest(".pp-item"); if (!it || dragFrom < 0) return; e.preventDefault();
+  $("ppList").querySelectorAll(".pp-item").forEach(x => x.classList.remove("dragover-top", "dragover-bottom"));
+  const r = it.getBoundingClientRect(); it.classList.add(e.clientY < r.top + r.height / 2 ? "dragover-top" : "dragover-bottom"); });
+$("ppList").addEventListener("drop", e => { const it = e.target.closest(".pp-item"); if (!it || dragFrom < 0) return; e.preventDefault();
+  const r = it.getBoundingClientRect(), below = e.clientY >= r.top + r.height / 2; let to = +it.dataset.i;
+  if (below && to < dragFrom) to++; if (!below && to > dragFrom) to--; const f = dragFrom; dragFrom = -1; movePage(f, to); });
+$("ppList").addEventListener("dragend", () => { dragFrom = -1; $("ppList").querySelectorAll(".pp-item").forEach(x => x.classList.remove("dragover-top", "dragover-bottom")); });
+function setCur(sh) { if (sh === curSheet) return; if (curSheet) curSheet.classList.remove("cur"); curSheet = sh; if (sh) sh.classList.add("cur");
+  $("ppList").querySelectorAll(".pp-item").forEach((x, i) => x.classList.toggle("on", sheets()[i] === sh)); }
+document.addEventListener("selectionchange", () => { const sh = caretSheet(); if (sh) setCur(sh); });
+
+// new page after the current one (blank, my design pages, or my templates)
+function addPage(inner, size, orient) {
+  const after = curSheet && curSheet.isConnected ? curSheet : sheets().pop();
+  after.insertAdjacentHTML("afterend", sheetHtml(inner, size || after.dataset.size, orient || after.dataset.orient, bleed(inner)));
+  const sh = after.nextElementSibling; changed(); refresh(); setCur(sh); sh.scrollIntoView({ behavior: "smooth", block: "start" }); stat("New page added");
+  return sh;
+}
+let MYTPL = null;
+const myTemplates = async () => { if (MYTPL) return MYTPL; try { MYTPL = await readData("data/templates.js", "TEMPLATES", []); } catch (e) { MYTPL = []; } return MYTPL; };
+async function pageMenu(b) {
+  const mine = await myTemplates();
+  Ribbon.menu(b, [...Object.entries(TP.PAGES).map(([k, v]) => [k, v[0]]), ...mine.map(t => ["my:" + t.id, "★ " + t.name + " (first page)"])], v => {
+    if (v.startsWith("my:")) { const t = mine.find(x => "my:" + x.id === v); if (t) { const d = document.createElement("div"); d.innerHTML = SH.stripCfg(t.html); const f = d.querySelector(".sheet"); addPage(f ? f.innerHTML : d.innerHTML, f && f.dataset.size, f && f.dataset.orient); } return; }
+    addPage(TP.PAGES[v][1]());
+  });
+}
+$("ppAdd").onclick = e => pageMenu(e.currentTarget);
+
+// ---------- refresh after every change ----------
+function refresh(now) {
+  if (busy) return; busy = true;
+  try { normalize(); sizePdfSheets(); SH.decorate(page, wm); markOverflow();
+    if (!curSheet || !curSheet.isConnected) setCur(sheets()[0]); } finally { mo.takeRecords(); busy = false; }
+  if (now) thumbs(); else reThumbs();
+}
+let pgT; const repaginate = () => { clearTimeout(pgT); pgT = setTimeout(() => refresh(), 150); };
+const mo = new MutationObserver(recs => { if (busy) return; if (recs.every(r => [...r.addedNodes, ...r.removedNodes].every(n => n.nodeType === 1 && n.classList && n.classList.contains("wmk")) && r.type === "childList")) return; repaginate(); });
+mo.observe(page, { childList: true, subtree: true, characterData: true });
+window.addEventListener("resize", repaginate);
+document.addEventListener("load", e => { if (e.target.tagName === "IMG") repaginate(); }, true);
+
+// the saved document: pages only (no watermark drawing, no on-screen marks)
+const plainHtml = () => { const d = page.cloneNode(true); d.querySelectorAll(".wmk").forEach(x => x.remove());
+  d.querySelectorAll(".sheet").forEach(x => { x.classList.remove("cur", "over"); x.removeAttribute("data-fixed"); }); return d.innerHTML; };
+const pageSetup = () => defSize + "-" + defOrient;
+
+// ---------- page size / orientation: this page or all pages ----------
+const applySize = (size, orient, all) => { (all ? sheets() : [curSheet || sheets()[0]]).forEach(sh => { if (sh.classList.contains("pdfsheet")) return; if (size) sh.dataset.size = size; if (orient) sh.dataset.orient = orient; });
+  if (all) { if (size) defSize = size; if (orient) defOrient = orient; } changed(); refresh(true); };
+
+// ---------- two versions of the same notes: English and Hindi ----------
 let lang = "en"; const store = { en: "", hi: "" };
-const hasContent = h => { const d = document.createElement("div"); d.innerHTML = h || ""; return !!(d.textContent.trim() || d.querySelector("img,table,math")); };
+const hasContent = h => { const d = document.createElement("div"); d.innerHTML = SH.stripCfg(h || ""); d.querySelectorAll(".wmk").forEach(x => x.remove()); return !!(d.textContent.trim() || d.querySelector("img,table,math")); };
 document.querySelectorAll(".langsw [data-lg]").forEach(btn => btn.onclick = () => {
   const to = btn.dataset.lg; if (to === lang) return;
   store[lang] = plainHtml(); lang = to;
   document.querySelectorAll(".langsw [data-lg]").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.lg === lang)));
-  page.innerHTML = safe(store[lang] || ""); page.setAttribute("lang", lang); unwrapBg();
-  try { const d = JSON.parse(localStorage.getItem(DRAFT()) || "null"); if (d && d.html && d.html !== plainHtml() && confirm("Unsaved " + (lang === "hi" ? "Hindi" : "English") + " writing from earlier was found on this device. Restore it?")) page.innerHTML = safe(d.html); } catch (e) {}
-  repaginate(); stat(lang === "hi" ? "Writing the Hindi version" : "Writing the English version"); page.focus();
+  loadDoc(store[lang] || "", false); page.setAttribute("lang", lang);
+  try { const d = JSON.parse(localStorage.getItem(DRAFT()) || "null"); if (d && d.html && d.html !== plainHtml() && confirm("Unsaved " + (lang === "hi" ? "Hindi" : "English") + " writing from earlier was found on this device. Restore it?")) loadDoc(d.html, false); } catch (e) {}
+  stat(lang === "hi" ? "Writing the Hindi version" : "Writing the English version"); page.focus();
 });
 
-// ---- page-by-page view: shows where each page ends, and numbers the pages ----
-function paginate() {
-  if (!page) return;
-  const imgs = page.querySelectorAll('img[alt^="Page "]'), kids = [...page.children].filter(k => k.textContent.trim() || k.querySelector("img,table,hr"));
-  const pdf = imgs.length > 0 && kids.filter(k => k.querySelector('img[alt^="Page "]')).length >= kids.length * 0.6;
-  page.classList.toggle("pdfdoc", pdf); page.classList.toggle("paged", !pdf);
-  const nums = $("pgnums"), wr = $("pageWrap").getBoundingClientRect(), pr = page.getBoundingClientRect(), top0 = pr.top - wr.top + $("pageWrap").scrollTop, cx = pr.left - wr.left + pr.width / 2;
-  let html = "";
-  if (pdf) {
-    imgs.forEach((im, i) => { const r = im.getBoundingClientRect(); html += `<span style="left:${cx}px;top:${r.bottom - wr.top + $("pageWrap").scrollTop + 11}px">Page ${i + 1} of ${imgs.length}</span>`; });
-    page.style.minHeight = "";
-  } else {
-    const H = Math.round(page.offsetWidth * (RATIO[pageSetup()] || 297 / 210)); page.style.setProperty("--ph", H + "px");
-    // move a block that would cross the end of a page down to the next page (only on screen – never saved)
-    page.querySelectorAll("[data-pp]").forEach(e => { e.removeAttribute("data-pp"); e.style.removeProperty("--pp"); if (!e.getAttribute("style")) e.removeAttribute("style"); });
-    const padT = parseFloat(getComputedStyle(page).paddingTop) || 0, room = H - 22 - padT * 2, pTop = page.getBoundingClientRect().top;
-    for (const el of page.children) {
-      const r = el.getBoundingClientRect(), top = r.top - pTop, bot = r.bottom - pTop; if (r.height <= 0 || r.height > room) continue;
-      const k = Math.floor(top / H), end = (k + 1) * H - 22 - padT;
-      if (bot > end && top < end + 22 + padT) { const push = (k + 1) * H + padT - top; el.setAttribute("data-pp", ""); el.style.setProperty("--pp", push + "px"); }
-    }
-    page.style.minHeight = "0px"; const n = Math.max(1, Math.ceil((page.scrollHeight + 22) / H)); page.style.minHeight = (n * H - 22) + "px";
-    for (let i = 1; i <= n; i++) html += `<span style="left:${cx}px;top:${top0 + i * H - 11}px">Page ${i} of ${n}</span>`;
-  }
-  nums.innerHTML = html;
+// ---------- full screen: only the pages; ▼/▲ brings the tools back ----------
+const setDbh = () => document.documentElement.style.setProperty("--dbh", ($("ribbon").closest(".dbar") || $("ribbon")).offsetHeight + "px");
+setDbh(); window.addEventListener("resize", setDbh);
+function focusMode(on) {
+  document.body.classList.toggle("focus", on); document.body.classList.remove("tools"); $("fsArrow").textContent = "▼";
+  $("fsBtn").textContent = on ? "✕ Exit full screen" : "⛶ Full screen";
+  try { if (on && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch (e) {}
+  setDbh(); setTimeout(thumbs, 50);
 }
-// the content without the on-screen page spacing
-const plainHtml = () => { const d = page.cloneNode(true); d.querySelectorAll("[data-pp]").forEach(e => { e.removeAttribute("data-pp"); e.style.removeProperty("--pp"); if (!e.getAttribute("style")) e.removeAttribute("style"); }); return d.innerHTML; };
-let pgT; const repaginate = () => { clearTimeout(pgT); pgT = setTimeout(paginate, 120); };
-window.addEventListener("resize", repaginate);
-new MutationObserver(repaginate).observe(page, { childList: true, subtree: true, characterData: true });
-$("pageWrap").addEventListener("scroll", () => {}, { passive: true });
-document.addEventListener("load", e => { if (e.target.tagName === "IMG") repaginate(); }, true);
+$("fsBtn").onclick = () => focusMode(!document.body.classList.contains("focus"));
+$("fsArrow").onclick = () => { const t = document.body.classList.toggle("tools"); $("fsArrow").textContent = t ? "▲" : "▼"; setDbh(); };
+document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && document.body.classList.contains("focus")) focusMode(false); });
+
+// ---------- watermark ----------
+function wmForm() {
+  $("wmOn").checked = !!wm.on; $("wmKind").value = wm.kind || "logo"; $("wmText").value = wm.text || "";
+  $("wmPos").querySelectorAll("input").forEach(i => i.checked = (wm.pos || []).includes(i.value));
+  document.querySelectorAll('input[name="wmLayer"]').forEach(r => r.checked = r.value === (wm.layer || "back"));
+  $("wmOp").value = Math.round((wm.op || 0.08) * 100); $("wmSize").value = wm.size || 40;
+  $("wmImgName").textContent = wm.src ? "picture chosen ✓" : ""; wmShow();
+}
+function wmShow() { $("wmImgRow").hidden = $("wmKind").value !== "img"; $("wmTextRow").hidden = $("wmKind").value !== "text"; $("wmOpV").textContent = $("wmOp").value + "%"; $("wmSizeV").textContent = $("wmSize").value + "% of the page width"; }
+function wmRead() {
+  wm = { on: $("wmOn").checked, kind: $("wmKind").value, src: wm.src || "", text: $("wmText").value.trim(),
+    pos: [...$("wmPos").querySelectorAll("input:checked")].map(i => i.value), layer: (document.querySelector('input[name="wmLayer"]:checked') || {}).value || "back",
+    op: +$("wmOp").value / 100, size: +$("wmSize").value };
+  if (!wm.pos.length) wm.pos = ["c"]; wmShow(); refresh(true); dirty = true; stat("Not saved");
+}
+$("wmBtn").onclick = () => { wmForm(); $("wmDlg").showModal(); };
+["wmOn", "wmKind", "wmText", "wmOp", "wmSize"].forEach(id => $(id).addEventListener("input", wmRead));
+$("wmPos").addEventListener("change", wmRead); document.querySelectorAll('input[name="wmLayer"]').forEach(r => r.addEventListener("change", wmRead));
+$("wmDone").onclick = () => { wmRead(); $("wmDlg").close(); changed(); stat(wm.on ? "Watermark on every page ✓" : "Watermark off"); };
+$("wmPick").onclick = () => $("wmFile").click();
+$("wmFile").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  try { $("wmImgName").textContent = "Saving…"; const { data, path } = await pictureData(f); await write(path, data.split(",")[1], "Admin: watermark picture");
+    wm.src = path; $("wmOn").checked = true; $("wmImgName").textContent = "picture chosen ✓"; wmRead(); } catch (er) { $("wmImgName").textContent = "Could not save: " + er.message; } };
+
+// ---------- templates ----------
+async function saveTemplate() {
+  const name = (prompt("Name for this template (for example: Polity – Detailed book):", $("title").value || "My notes template") || "").trim(); if (!name) return;
+  try { stat("Saving template…"); MYTPL = null; const list = await myTemplates();
+    const id = slug(name) + "-" + Date.now().toString(36).slice(-4);
+    list.push({ id, name, html: SH.cfgComment(wm) + finalize(plainHtml()), at: Date.now() });
+    await writeData("data/templates.js", "TEMPLATES", list, "Notes templates made in the Docs editor (File → Save as template).");
+    stat(`Template "${name}" saved ✓`); } catch (er) { stat("Could not save the template: " + er.message); alert("Could not save the template: " + er.message); }
+}
+$("tplSave").onclick = saveTemplate;
+
 function changed() { dirty = true; repaginate(); stat("Not saved"); const w = (page.innerText.trim().match(/\S+/g) || []).length; $("wc").textContent = `${w} words`;
   clearTimeout(changed.t); changed.t = setTimeout(() => { try { localStorage.setItem(DRAFT(), JSON.stringify({ at: Date.now(), title: $("title").value, html: plainHtml(), page: pageSetup() })); } catch (e) {} }, 600); }
 page.addEventListener("input", changed); $("title").addEventListener("input", changed);
@@ -379,7 +610,7 @@ $("docxFile").onchange = async e => { const f = e.target.files[0]; e.target.valu
   try { stat("Reading Word file…");
     if (!window.mammoth) await new Promise((ok, no) => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"; s.onload = ok; s.onerror = () => no(new Error("Could not load the Word reader")); document.head.appendChild(s); });
     const r = await mammoth.convertToHtml({ arrayBuffer: await f.arrayBuffer() });
-    page.focus(); document.execCommand("insertHTML", false, safe(r.value)); if (!$("title").value) $("title").value = f.name.replace(/\.docx$/i, ""); changed(); stat("Word file added");
+    page.focus(); document.execCommand("insertHTML", false, safe(r.value)); if (!$("title").value) $("title").value = f.name.replace(/\.docx$/i, ""); changed(); refresh(true); fitPages(true); stat("Word file added and fitted into pages (only text, tables and pictures come from Word – upload the PDF to keep the full design)");
   } catch (er) { stat("Could not read the file: " + er.message); } };
 $("printBtn").onclick = () => window.print();
 $("wordOut").onclick = () => { const html = `<html><head><meta charset="utf-8"><title>${E($("title").value || "Notes")}</title></head><body>${finalHtml()}</body></html>`;
@@ -393,8 +624,12 @@ $("pdfFile").onchange = async e => { const f = e.target.files[0]; e.target.value
     for (let i = 0; i < pages.length; i++) { stat(`Saving page ${i + 1} of ${pages.length}…`);
       const data = pages[i].toDataURL("image/jpeg", 0.9), path = `assets/uploads/pdf-${Date.now().toString(36)}-${i + 1}.jpg`;
       await write(path, data.split(",")[1], "Admin: notes PDF page");
-      html += `<p class="pdfpg"><img class="pdfpage" src="${path}" alt="Page ${i + 1}" style="width:100%"></p>`; }
-    page.focus(); document.execCommand("insertHTML", false, html + "<p><br></p>"); if (!$("title").value) $("title").value = f.name.replace(/\.pdf$/i, ""); changed(); stat(`PDF added: ${pages.length} pages`);
+      const n = SH.nearestSize(pages[i].width, pages[i].height);
+      html += `<div class="sheet pdfsheet" data-size="${n.size}" data-orient="${n.orient}" data-fixed="1"><img class="pdfpage" src="${data}" data-path="${path}" alt="Page ${i + 1}"></div>`; }
+    const at = curSheet && curSheet.isConnected ? curSheet : sheets().pop();
+    // an empty first page is replaced by the PDF
+    const empty = !at.classList.contains("pdfsheet") && !hasContent(at.innerHTML);
+    at.insertAdjacentHTML("afterend", html); if (empty && sheets().length > 1) at.remove(); refresh(true); if (!$("title").value) $("title").value = f.name.replace(/\.pdf$/i, ""); changed(); stat(`PDF added: ${pages.length} pages`);
   } catch (er) { stat("Could not read the PDF: " + er.message); } };
 
 // form notes (older style) → document
@@ -416,19 +651,19 @@ async function open() {
   catch (e) { stat(""); alert(/401|403/.test(e.message) ? "Please log in on the admin login page." : "Could not load: " + e.message); }
   const n = cid && NOTES[cid];
   let draft = null, draftHi = null; if (cid) { try { draft = await readRaw(`data/docs/${cid}.html`); } catch (e) {} try { draftHi = await readRaw(`data/docs/${cid}.hi.html`); } catch (e) {} }
-  if (n) { $("title").value = n.title || ""; page.innerHTML = safe(readSetup(notesToHtml(n))); store.hi = safe(readSetup(n.htmlHi || "")); readSetup(notesToHtml(n)); }
-  if (draft) { page.innerHTML = safe(readSetup(draft)); if (!$("title").value) $("title").value = cid.replace(/-/g, " "); }
-  if (draftHi) store.hi = safe(draftHi.replace(/^\s*<!--page:[a-z]+-[pl]-->/, ""));
+  if (n) { $("title").value = n.title || ""; store.hi = n.htmlHi || ""; loadDoc(notesToHtml(n)); }
+  if (draft) { loadDoc(draft); if (!$("title").value) $("title").value = cid.replace(/-/g, " "); }
+  if (draftHi) store.hi = draftHi;
+  if (!n && !draft) loadDoc("");
   try { const d = JSON.parse(localStorage.getItem(DRAFT()) || "null"); if (d && d.html !== plainHtml()) { $("restore").classList.add("show");
-    $("restoreYes").onclick = () => { page.innerHTML = safe(d.html); $("title").value = d.title || $("title").value; $("restore").classList.remove("show"); changed(); };
+    $("restoreYes").onclick = () => { loadDoc(d.html, false); $("title").value = d.title || $("title").value; $("restore").classList.remove("show"); changed(); };
     $("restoreNo").onclick = () => { localStorage.removeItem(DRAFT()); $("restore").classList.remove("show"); }; } } catch (e) {}
-  unwrapBg(); try { const z = localStorage.getItem("ssc-doc-zoom"); if (z) page.style.zoom = z; } catch (e) {}
+  try { const z = localStorage.getItem("ssc-doc-zoom"); if (z) page.style.zoom = z; } catch (e) {}
   changed(); dirty = false; stat(draft ? "Draft (not published yet)" : n ? "Published version" : "New – not saved");
 }
 // final HTML: pictures point to their saved files instead of the copy kept in memory
-const finalize = raw => { const d = document.createElement("div"); d.innerHTML = safe(raw); d.querySelectorAll("img[data-path]").forEach(i => { i.setAttribute("src", i.dataset.path); i.removeAttribute("data-path"); });
-  const bg = page.dataset.bg, body = bg && /^#[0-9a-f]{3,8}$/i.test(bg) ? `<div class="docbg" style="background:${bg}">${d.innerHTML}</div>` : d.innerHTML;
-  return (pageSetup() !== "a4-p" ? `<!--page:${pageSetup()}-->` : "") + body; };
+const finalize = raw => { const d = document.createElement("div"); d.innerHTML = safe(SH.stripCfg(raw)); d.querySelectorAll("img[data-path]").forEach(i => { i.setAttribute("src", i.dataset.path); i.removeAttribute("data-path"); });
+  d.querySelectorAll(".wmk").forEach(x => x.remove()); return SH.cfgComment(wm) + d.innerHTML; };
 const finalHtml = () => finalize(lang === "en" ? plainHtml() : store.en);
 const finalHtmlHi = () => { const raw = lang === "hi" ? plainHtml() : store.hi; return hasContent(raw) ? finalize(raw) : ""; };
 // opening a document that has a page colour: take the colour off the wrapper and put it on the page
@@ -494,6 +729,6 @@ window.SSCEmbed = {
 open().then(() => { window.SSCEmbed.ready = true; });
 })();
 </script>
-<script src="assets/doc-plus.js"></script>
+<script src="assets/doc-plus.js?v=2611292156"></script>
 </body>
 </html>
