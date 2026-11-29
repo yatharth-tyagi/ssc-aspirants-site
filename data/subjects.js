@@ -7,15 +7,15 @@ window.SUBJECTS = [
   "hi": "भारतीय राजव्यवस्था",
   "chapters": [
    {
-    "id": "historical-background",
-    "title": "Historical Background of the Indian Constitution",
-    "sub": "Regulating Act 1773 to Independence Act 1947",
-    "ready": true
-   },
-   {
     "id": "making",
     "title": "Making of the Constitution",
     "sub": "Constituent Assembly, committees, adoption",
+    "ready": true
+   },
+   {
+    "id": "historical-background",
+    "title": "Historical Background of the Indian Constitution",
+    "sub": "Regulating Act 1773 to Independence Act 1947",
     "ready": true
    },
    {
