@@ -10,7 +10,7 @@ window.SUBJECTS = [
     "id": "introduction-to-polity",
     "title": "Introduction to Polity",
     "sub": "",
-    "ready": true
+    "ready": false
    },
    {
     "id": "historical-background",
