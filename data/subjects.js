@@ -36,6 +36,12 @@ window.SUBJECTS = [
     "sub": "Articles 1–4 and reorganisation of states"
    },
    {
+    "id": "introduction-to-polity",
+    "title": "Introduction to Polity",
+    "sub": "",
+    "ready": true
+   },
+   {
     "id": "citizenship",
     "title": "Citizenship",
     "sub": "Articles 5–11 and the Citizenship Act 1955"
@@ -49,12 +55,6 @@ window.SUBJECTS = [
     "id": "dpsp-duties",
     "title": "DPSP and Fundamental Duties",
     "sub": "Part IV and Part IV-A"
-   },
-   {
-    "id": "introduction-to-polity",
-    "title": "Introduction to Polity",
-    "sub": "",
-    "ready": true
    }
   ]
  },
