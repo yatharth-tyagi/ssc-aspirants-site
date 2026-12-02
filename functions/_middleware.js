@@ -168,7 +168,8 @@ async function hideScheduled(res, name, locks) {
   if (name === "NOTES") { out = {}; for (const k in data) if (!later(data[k])) out[k] = data[k] && L.notes[k] ? lockNote(data[k], L.notes[k]) : data[k] && data[k].soon ? soonNote(data[k]) : data[k]; }
   // tests: no answers or solutions for students (they come from /api/tests/key after submitting); Free tests stay complete
   if (name === "TESTS") { out = {}; for (const k in data) if (!later(data[k])) { const t = data[k]; out[k] = t && L.tests[k] ? lockTest(t, L.tests[k]) : t && t.soon ? soonTest(t) : t && !isFree(t) ? stripTest(t) : t; } }
-  if (name === "LIVE_TESTS") out = data.filter(x => !later(x));
+  // scheduled live tests stay in the list as "Upcoming" (name, time and size only – the test itself opens at its time)
+  if (name === "LIVE_TESTS") out = data.map(x => later(x) ? { name: x.name, type: x.type, exams: x.exams, questions: x.questions, minutes: x.minutes, marking: x.marking, publishAt: x.publishAt, upcoming: true } : x);
   if (name === "SUBJECTS") out = data.map(s => ({ ...s, chapters: s.chapters.map(c => later(c) ? { ...c, ready: false } : c) }));
   if (name === "DAILY") { const today = new Date(now + 5.5 * 3600e3).toISOString().slice(0, 10); out = {}; for (const d in data) if (d <= today) out[d] = data[d]; }
   return new Response(text.slice(0, i) + mark + JSON.stringify(out) + ";\n", { status: 200, headers: { "Content-Type": "application/javascript; charset=utf-8", "Cache-Control": "private, no-cache" } });
