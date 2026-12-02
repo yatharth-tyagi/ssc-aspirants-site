@@ -32,7 +32,10 @@
   const H = (extra = {}) => ({ Accept: "application/vnd.github+json", ...extra });
   async function gh(path, opt = {}) {
     const r = await fetch(api(path), { cache: "no-store", credentials: "same-origin", ...opt, headers: H(opt.headers) });
-    if (!r.ok) { const t = await r.text(); let m = t; try { m = JSON.parse(t || "{}").message || JSON.parse(t).error || t; } catch (x) {} const e = new Error(r.status + " " + m); e.status = r.status; throw e; }
+    if (!r.ok) { const t = await r.text(); let m = t; try { m = JSON.parse(t || "{}").message || JSON.parse(t).error || t; } catch (x) {}
+      // GitHub itself refused (the token in Cloudflare can't write) – say so plainly instead of a teacher message
+      if (r.status === 403 && /resource not accessible|personal access token|permission|write access/i.test(m)) { const e = new Error("GitHub refused the save: the GITHUB_TOKEN in Cloudflare needs 'Contents: Read and write' for this repository (manual Part 9)."); e.status = 403; e.token = true; throw e; }
+      const e = new Error(r.status + " " + m); e.status = r.status; throw e; }
     return r;
   }
   const b64FromBytes = bytes => { let s = ""; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s); };
@@ -135,7 +138,7 @@
       if (!$("atabs").querySelector('[aria-selected="true"]:not([data-t="connect"])')) openTab(isTeacher() ? "notes" : "dash");
     } catch (e) {
       $("connInfo").textContent = "";
-      say(e.status === 401 || e.status === 403 ? "Please log in on the admin login page." : "Could not load: " + e.message, "err");
+      say(e.token ? e.message : e.status === 401 || e.status === 403 ? "Please log in on the admin login page." : "Could not load: " + e.message, "err");
     }
   }
   $("connectBtn").addEventListener("click", connect);
@@ -286,7 +289,7 @@
     const h = cleanI($("iEdit").innerHTML).trim();
     if (iKey === "general") D.INSTR.general = h; else if (h) D.INSTR.exams[iKey] = h; else delete D.INSTR.exams[iKey];
     try { say("Saving instructions…", "info", true); await save("INSTR"); say("Instructions saved. Students see them in about a minute.", "ok"); }
-    catch (e) { say(e.status === 403 ? "Not allowed: ask the owner to let you edit test instructions." : "Could not save: " + e.message, "err"); }
+    catch (e) { say(e.status === 403 && isTeacher() && !e.token ? "Not allowed: ask the owner to let you edit test instructions." : "Could not save: " + e.message, "err"); }
   });
 
   // ---------- chapter picker ----------
@@ -428,7 +431,7 @@
       fillChapters(cid); if (wasDoc) openNt("doc"); if (wasPpt) openNt("ppt"); openNt(keepTab);
       { const ex = exOf(nbExam); $("nbCrumb2").innerHTML = crumb([["Notes", "exams"], [ex ? ex.name : "Exam", "subs"], [s.name, "subs"], [title]]); }
       say(`Published "${title}". Live in about a minute at note.html?id=${cid}`, "ok");
-    } catch (e) { say(e.status === 403 ? "Not allowed: you can only change notes of your own subject." : e.status === 409 ? "Someone else changed the notes just now. Press Reload data on Status, then publish again." : "Could not publish: " + e.message, "err"); }
+    } catch (e) { say(e.status === 403 && isTeacher() && !e.token ? "Not allowed: you can only change notes of your own subject." : e.status === 409 ? "Someone else changed the notes just now. Press Reload data on Status, then publish again." : "Could not publish: " + e.message, "err"); }
   });
 
   $("nDel").addEventListener("click", async () => {

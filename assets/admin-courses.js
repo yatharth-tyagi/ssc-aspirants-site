@@ -141,7 +141,7 @@
         if (edit === "__new") { let id = A().slug(c.title), k = 2; const base = id; while (D.COURSES.some(x => x.id === id)) id = base + "-" + k++; c.id = id; D.COURSES.push(c); }
         else { const i = D.COURSES.findIndex(x => x.id === edit); D.COURSES[i] = c; }
         try { say("Saving course…", "info", true); await A().save("COURSES"); edit = c.id; work = JSON.parse(JSON.stringify(c)); editor(); say("Course saved. Students see it in about a minute.", "ok"); }
-        catch (er) { if (edit === "__new") D.COURSES = D.COURSES.filter(x => x !== c); say(er.status === 403 ? "Not allowed: you can only change your own subject's chapters." : "Could not save: " + er.message, "err"); }
+        catch (er) { if (edit === "__new") D.COURSES = D.COURSES.filter(x => x !== c); say(er.status === 403 && AdminAPI.isTeacher() && !er.token ? "Not allowed: you can only change your own subject's chapters." : "Could not save: " + er.message, "err"); }
       }
     });
   }
