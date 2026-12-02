@@ -160,13 +160,18 @@
       if (tg && !/^https:\/\/(t\.me|telegram\.me)\//i.test(tg)) return A().say("The Telegram link should start with https://t.me/…", "err");
       D.SITE.join = { whatsapp: wa || undefined, telegram: tg || undefined, text: $("jnTx").value.trim() || undefined };
       try { A().say("Saving…", "info", true); await A().save("SITE"); A().say("Join buttons saved. Live in about a minute.", "ok"); } catch (e) { A().say("Could not save: " + e.message, "err"); } };
+    $("joinCard").insertAdjacentHTML("afterend", `<div class="card" id="goalCard"><div class="sec-head"><h2>Practice target</h2><p>How many questions a student should practise every day (Practice → Daily target and My progress).</p></div>
+      <div class="form"><label class="f">Questions per day<input id="pgN" type="number" min="5" max="100" value="${+D.SITE.practiceGoal || 10}"></label></div><div class="bar"><button class="btn btn-pri" type="button" id="pgSave">Save target</button></div></div>`);
+    $("pgSave").onclick = async () => { const n = Math.round(+$("pgN").value); if (!(n >= 5 && n <= 100)) return A().say("Choose a number from 5 to 100.", "err");
+      D.SITE.practiceGoal = n === 10 ? undefined : n;
+      try { A().say("Saving…", "info", true); await A().save("SITE"); A().say("Daily practice target saved.", "ok"); } catch (e) { A().say("Could not save: " + e.message, "err"); } };
   }
 
   // ---------- Website tab: small sub-tabs instead of one long page ----------
   function webTabs() {
     const web = document.querySelector('section[data-p="website"]'); if (!web) return;
     const G = [["look", "🎨 Look", /Colours|watermark|Notes page/i], ["texts", "✏️ Texts & notice", /Notice bar|Texts & labels/i], ["menu", "🧭 Menu & pages", /Menu, name|Edit any page/i],
-      ["exams", "📚 Exams & subjects", /^Exams$|Subjects and chapters|Topic lists/i], ["students", "👥 Students & alerts", /Student accounts|Join \/ notify/i]];
+      ["exams", "📚 Exams & subjects", /^Exams$|Subjects and chapters|Topic lists/i], ["students", "👥 Students & alerts", /Student accounts|Join \/ notify|Practice target/i]];
     const cards = [...web.children].filter(c => c.classList.contains("card"));
     cards.forEach(c => { const h = (c.querySelector(".sec-head h2") || {}).textContent || ""; const g = G.find(x => x[2].test(h.trim())); c.dataset.wg = g ? g[0] : "menu"; });
     let bar = web.querySelector(".wtabs");

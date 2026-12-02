@@ -12,6 +12,8 @@
 //       data/tests.js                    -> only subject-wise / chapter tests whose subject is theirs
 //       data/courses.js                  -> only chapters of their own subjects (course details stay as the owner set them)
 //       assets/uploads/*.pdf             -> lesson PDFs (same rule as pictures)
+//       data/series.js                   -> only test series whose subject is theirs; they can't make a
+//                                           series Paid (they ask: approval "paid"), only add their own tests/notes
 //   - Nothing else: no tests, website settings, team, students or reports.
 //
 // Used by api/gh/[[path]].js (the GitHub proxy) before every save a teacher makes.
@@ -92,6 +94,32 @@ function checkSubjects(oldS, newS, mine) {
   return ok;
 }
 
+// test series: teachers own series with subject = one of theirs. Paid needs the owner's approval.
+const TEACHER_ITEM = new Set(["series", "free", "trial", "soon", "hidden"]);
+function checkSeries(oldS, newS, mine, tests, notes) {
+  oldS = oldS || { list: [] }; newS = newS || {};
+  if (!newS || !Array.isArray(newS.list)) return no("Test series file is not in the right format.", 400);
+  const ol = Array.isArray(oldS.list) ? oldS.list : [];
+  if (!!oldS.openPaid !== !!newS.openPaid) return no("Only the owner can open paid items.");
+  const others = l => l.filter(x => !mine.has(x && x.subject)).map(canon);
+  if (!same(others(ol), others(newS.list))) return no("You can only change test series of your own subject.");
+  const byId = new Map(ol.map(x => [x.id, x]));
+  for (const n of newS.list) {
+    if (!mine.has(n.subject)) continue;
+    const o = byId.get(n.id);
+    if (o && !mine.has(o.subject)) return no("This test series belongs to another subject.");
+    if (o && same(o, n)) continue;
+    if (n.status === "paid" && !(o && o.status === "paid" && o.price === n.price && o.mrp === n.mrp)) return no("Paid series need the owner's approval. Save it as \"Paid (needs approval)\".");
+    for (const it of n.items || []) {
+      const was = o && (o.items || []).find(x => x.kind === it.kind && x.ref === it.ref && x.status === it.status);
+      if (!was && !TEACHER_ITEM.has(it.status || "series")) return no("Teachers can't mark single items Paid. Ask the owner.");
+      if (it.ref && it.kind === "test" && !(tests[it.ref] && mine.has(tests[it.ref].subject))) return no("Add only your own subject's tests to your series.");
+      if (it.ref && it.kind === "note" && !(notes[it.ref] && mine.has(notes[it.ref].subject))) return no("Add only your own subject's notes to your series.");
+    }
+  }
+  return ok;
+}
+
 function checkSlidesIndex(oldI, newI, mine) {
   oldI = oldI || []; newI = newI || [];
   if (!Array.isArray(newI)) return no("Slides list is not in the right format.", 400);
@@ -129,6 +157,12 @@ export async function checkTeacherRequest({ admin, method, path, bodyText, readC
     return ok;
   }
 
+  if (path === "data/series.js") {
+    const o = parseData(await readCurrent(path)), n = parseData(newText), t = parseData(await readCurrent("data/tests.js")), nn = parseData(await readCurrent("data/notes.js"));
+    if (!n.ok) return no("File is not in the right format.", 400);
+    if (!o.ok || !t.ok || !nn.ok) return no("Not allowed.");
+    return checkSeries(o.value, n.value, mine, t.value || {}, nn.value || {});
+  }
   const rules = { "data/notes.js": checkNotes, "data/subjects.js": checkSubjects, "data/slides/index.json": checkSlidesIndex, "data/tests.js": checkTests, "data/courses.js": checkCourses };
   const rule = rules[path];
   if (!rule) return no("Not allowed for teachers.");

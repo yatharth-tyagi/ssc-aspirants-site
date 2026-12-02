@@ -24,7 +24,9 @@
   const sub = (window.SUBJECTS || []).find(s => s.chapters.some(c => c.id === id)) || { id: "polity", name: "Notes", chapters: [] };
   const list = sub.chapters.filter(c => window.NOTES[c.id]);
   const i = list.findIndex(c => c.id === id), prev = list[i - 1], next = list[i + 1];
-  const chNo = sub.chapters.findIndex(c => c.id === id) + 1;
+  // number within its sub-subject (History → Ancient History → Chapter 2), or within the subject
+  const grpOf = window.SSCGroups ? SSCGroups(sub).find(x => x.chapters.some(c => c.id === id)) : null, grpName = grpOf && grpOf.g ? grpOf.g.name : "";
+  const chNo = (grpOf ? grpOf.chapters : sub.chapters).findIndex(c => c.id === id) + 1;
   document.title = n.title + " – SSCAspirants_Official";
   document.getElementById("crumb").textContent = "Chapter " + chNo;
   const cs = document.getElementById("crumbSub"); cs.textContent = sub.name; cs.href = "notes.html#" + sub.id;
@@ -57,7 +59,7 @@
       ${q.opts.map((o, oi) => `<button type="button" data-o="${oi}">${String.fromCharCode(65 + oi)}. ${esc(o)}</button>`).join("")}<div class="why" hidden></div></div>`).join("") +
       `<div class="pbar"><button class="btn btn-out" type="button" id="pAgain">↻ Reattempt all questions</button></div>`
   };
-  box.innerHTML = `<div class="note-meta"><span class="pill">${esc(sub.name)} · Chapter ${chNo}</span>${n.read ? `<span class="pill ok">${esc(n.read)}</span>` : ""}${(n.exams || []).map(e => `<span class="pill soon">${esc(e)}</span>`).join("")}</div>
+  box.innerHTML = `<div class="note-meta"><span class="pill">${esc(sub.name)}${grpName ? " · " + esc(grpName) : ""} · Chapter ${chNo}</span>${n.read ? `<span class="pill ok">${esc(n.read)}</span>` : ""}${(n.exams || []).map(e => `<span class="pill soon">${esc(e)}</span>`).join("")}</div>
     <h1>${esc(n.title)}</h1>${n.intro ? `<p>${esc(n.intro)}</p>` : ""}
     ${tabs.length > 1 ? `<div class="ntabs" role="tablist" aria-label="Chapter">${tabs.map(([id, ic, l]) => `<button type="button" role="tab" data-v="${id}"><span aria-hidden="true">${ic}</span>${l}</button>`).join("")}</div>` : ""}
     ${tabs.map(([id]) => `<section class="npane" data-pane="${id}"${id === "notes" ? "" : ' data-dyn="1"'}>${panes[id]()}</section>`).join("")}

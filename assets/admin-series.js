@@ -25,16 +25,20 @@
 
   async function load() { const v = await A().readData(FILE, "SERIES", null); S = v && Array.isArray(v.list) ? v : { openPaid: false, list: [] }; }
   const save = () => A().writeData(FILE, "SERIES", S, NOTE);
-  const exName = id => ((A().D.EXAMS || []).find(x => x.id === id) || {}).name || id || "–";
-  const tests = () => Object.entries(A().D.TESTS || {}).map(([id, t]) => ({ id, title: (t && t.title) || id, exam: t && t.exam, qs: ((t && t.questions) || []).length, min: t && t.minutes }));
-  const notes = () => Object.entries(A().D.NOTES || {}).map(([id, n]) => ({ id, title: (n && n.title) || id }));
+  const exName = id => ((A().D.EXAMS || []).find(x => x.id === id) || {}).name || id || "All exams";
+  const T = () => A().isTeacher(), MY = () => A().mySubs() || [];
+  const mineS = s => !T() || MY().includes(s.subject);
+  const subName = id => ((A().D.SUBJECTS || []).find(x => x.id === id) || {}).name || id;
+  const tests = () => Object.entries(A().D.TESTS || {}).filter(([, t]) => !T() || (t && MY().includes(t.subject))).map(([id, t]) => ({ id, title: (t && t.title) || id, exam: t && t.exam, qs: ((t && t.questions) || []).length, min: t && t.minutes }));
+  const notes = () => Object.entries(A().D.NOTES || {}).filter(([, n]) => !T() || (n && MY().includes(n.subject))).map(([id, n]) => ({ id, title: (n && n.title) || id }));
 
   function list() {
     const { E } = A();
-    $("srBody").innerHTML = `<div class="sr-set"><label><input type="checkbox" id="srOpen" ${S.openPaid ? "checked" : ""}> Open paid items free for now</label><span class="muted" style="font-size:.86rem">Online payment isn't added yet. Ticked = everything marked Paid opens for everyone (shows "Free for now"). Not ticked = Paid items stay locked and show "Buy now – coming soon".</span></div>
+    const ask = S.list.filter(s => s.approval === "paid");
+    $("srBody").innerHTML = (T() ? `<p class="muted" style="margin:0 0 12px">Make test series for ${E(MY().map(subName).join(", ") || "your subject")}. Free and Coming soon go live at once; Paid goes live after the owner approves the price.</p>` : `<div class="sr-set"><label><input type="checkbox" id="srOpen" ${S.openPaid ? "checked" : ""}> Open paid items free for now</label><span class="muted" style="font-size:.86rem">Online payment isn't added yet. Ticked = everything marked Paid opens for everyone (shows "Free for now"). Not ticked = Paid items stay locked and show "Buy now – coming soon".</span></div>`) + (!T() && ask.length ? `<div class="sr-set" style="border-color:var(--gold)"><b>⏳ Waiting for your approval</b>${ask.map(s => `<span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;width:100%">${E(s.title)} · ${E(subName(s.subject))} · asks ₹${E(s.price || 0)}<button class="btn btn-pri btn-sm" type="button" data-sr="approve" data-i="${S.list.indexOf(s)}">Approve as Paid</button><button class="btn btn-out btn-sm" type="button" data-sr="reject" data-i="${S.list.indexOf(s)}">Keep Coming soon</button></span>`).join("")}</div>` : "") + `
       <div class="bar" style="margin-bottom:14px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-pri" type="button" data-sr="new">＋ New test series</button><a class="btn btn-out" href="series.html" target="_blank" rel="noopener">👁 Open Test Series page</a></div>
-      <div class="list">${S.list.map((s, i) => `<div class="item"><span class="t"><b>${E(s.title)} ${s.hide ? '<span class="pill soon">Hidden</span>' : ""}<span class="pill">${E((SST.find(x => x[0] === s.status) || SST[0])[1])}${s.status === "paid" ? " · ₹" + E(s.price || 0) : ""}</span></b><span>${E(exName(s.exam))} · ${(s.items || []).length} items</span></span>
-        <button class="btn btn-out btn-sm" type="button" data-sr="up" data-i="${i}" aria-label="Move up">↑</button><button class="btn btn-out btn-sm" type="button" data-sr="down" data-i="${i}" aria-label="Move down">↓</button>
+      <div class="list">${S.list.map((s, i) => !mineS(s) ? "" : `<div class="item"><span class="t"><b>${E(s.title)} ${s.hide ? '<span class="pill soon">Hidden</span>' : ""}<span class="pill">${E((SST.find(x => x[0] === s.status) || SST[0])[1])}${s.status === "paid" ? " · ₹" + E(s.price || 0) : ""}</span>${s.approval === "paid" ? '<span class="pill soon">Paid ₹' + E(s.price || 0) + ' – waiting for approval</span>' : ""}</b><span>${E(exName(s.exam))}${s.subject ? " · " + E(subName(s.subject)) : ""} · ${(s.items || []).length} items</span></span>
+        ${T() ? "" : `<button class="btn btn-out btn-sm" type="button" data-sr="up" data-i="${i}" aria-label="Move up">↑</button><button class="btn btn-out btn-sm" type="button" data-sr="down" data-i="${i}" aria-label="Move down">↓</button>`}
         <a class="btn btn-out btn-sm" href="series.html?s=${encodeURIComponent(s.id)}" target="_blank" rel="noopener">Open</a><button class="btn btn-out btn-sm" type="button" data-sr="copy" data-i="${i}">Copy</button><button class="btn btn-out btn-sm" type="button" data-sr="edit" data-i="${i}">Edit</button><button class="btn btn-del btn-sm" type="button" data-sr="del" data-i="${i}">Delete</button></div>`).join("") || `<div class="mt-empty">No test series yet. Press ＋ New test series.</div>`}</div>`;
   }
   const opt = (L, v) => L.map(([a, b]) => `<option value="${a}"${v === a ? " selected" : ""}>${b}</option>`).join("");
@@ -47,7 +51,7 @@
     return `<div class="sr-it"><label>Type<select data-it="${i}:kind">${opt(KINDS, it.kind)}</select></label>${pick}
       <label>Name shown<input data-it="${i}:title" value="${E(it.title || "")}" placeholder="Filled in from your test/notes"></label>
       <label>Section<input data-it="${i}:section" value="${E(it.section || "")}" list="srSecs" placeholder="Full mock tests"></label>
-      <label>Status<select data-it="${i}:status">${opt(IST, it.status || "series")}</select></label>
+      <label>Status<select data-it="${i}:status">${opt(T() ? IST.filter(x => x[0] !== "paid" || it.status === "paid") : IST, it.status || "series")}</select></label>
       <label>Opens on (optional)<input type="date" data-it="${i}:date" value="${E(it.date || "")}"></label>
       <span class="b"><button type="button" data-sr="iup" data-i="${i}" aria-label="Move up">↑</button><button type="button" data-sr="idown" data-i="${i}" aria-label="Move down">↓</button><button type="button" class="x" data-sr="idel" data-i="${i}" aria-label="Delete">✕</button></span></div>`;
   }
@@ -59,7 +63,8 @@
         <label class="fp-f">Exam<select data-s="exam">${(D.EXAMS || []).map(x => `<option value="${E(x.id)}"${x.id === s.exam ? " selected" : ""}>${E(x.name)}</option>`).join("")}<option value=""${!s.exam ? " selected" : ""}>Other / all exams</option></select></label>
         <label class="fp-f wide">Title<input data-s="title" value="${E(s.title || "")}" placeholder="SSC GD Constable Test Series 2026"></label>
         <label class="fp-f wide">One line under the title<input data-s="sub" value="${E(s.sub || "")}" placeholder="Full mocks in the real exam interface"></label>
-        <label class="fp-f">Series status<select data-s="status">${opt(SST, s.status || "free")}</select></label>
+        ${T() || s.subject ? `<label class="fp-f">Subject<select data-s="subject">${T() ? "" : '<option value="">– none (owner\'s series) –</option>'}${(D.SUBJECTS || []).filter(x => !T() || MY().includes(x.id)).map(x => `<option value="${E(x.id)}"${x.id === s.subject ? " selected" : ""}>${E(x.name)}</option>`).join("")}</select></label>` : ""}
+        <label class="fp-f">Series status<select data-s="status">${T() ? opt([["free", "Free"], ["soon", "Coming soon"], ["askpaid", "Paid (needs owner's approval)"]].concat(s.status === "paid" ? [["paid", "Paid (approved)"]] : []), s.approval === "paid" ? "askpaid" : s.status || "free") : opt(SST, s.status || "free")}</select></label>
         <label class="fp-f">Price ₹ (for Paid)<input type="number" min="0" data-s="price" value="${E(s.price == null ? "" : s.price)}" placeholder="49"></label>
         <label class="fp-f">Cut price ₹ (optional)<input type="number" min="0" data-s="mrp" value="${E(s.mrp == null ? "" : s.mrp)}" placeholder="199"></label>
         <label class="fp-f">Valid for (days)<input type="number" min="0" data-s="days" value="${E(s.days == null ? "" : s.days)}" placeholder="365"></label>
@@ -103,8 +108,10 @@
       read(t); });
     $("srBody").addEventListener("click", async e => {
       const b = e.target.closest("[data-sr]"); if (!b) return; const a = b.dataset.sr, { say, slug, confirmBox } = A(), i = +b.dataset.i;
-      if (a === "new") { edit = "__new"; work = { exam: ((A().D.EXAMS || [])[0] || {}).id || "", title: "", status: "free", items: [] }; form(); return; }
-      if (a === "edit") { edit = i; work = clone(S.list[i]); work.items = work.items || []; form(); return; }
+      if (a === "new") { edit = "__new"; work = { exam: T() ? "" : ((A().D.EXAMS || [])[0] || {}).id || "", title: "", status: "free", items: [] }; if (T()) work.subject = MY()[0] || ""; form(); return; }
+      if (a === "approve" || a === "reject") { const s = S.list[i], was = clone(s); if (a === "approve") s.status = "paid"; else s.status = "soon"; delete s.approval;
+        try { await save(); say(a === "approve" ? `Approved: "${s.title}" is now Paid at ₹${s.price}.` : "Kept as Coming soon.", "ok"); } catch (er) { S.list[i] = was; say("Could not save: " + er.message, "err"); } list(); return; }
+      if (a === "edit") { edit = i; work = clone(S.list[i]); work.items = work.items || []; if (work.approval === "paid") work.status = "askpaid"; form(); return; }
       if (a === "copy") { const c = clone(S.list[i]); c.title += " (copy)"; c.hide = true; let id = c.id + "-copy", k = 2; while (S.list.some(x => x.id === id)) id = c.id + "-copy-" + k++; c.id = id; S.list.splice(i + 1, 0, c);
         try { await save(); say("Copied. The copy is hidden until you edit it.", "ok"); } catch (er) { S.list.splice(i + 1, 1); say("Could not save: " + er.message, "err"); } list(); return; }
       if (a === "back") { edit = null; work = null; list(); return; }
@@ -122,7 +129,10 @@
       if (a === "idel") { work.items.splice(i, 1); form(); return; }
       if (a === "save") {
         const s = work; s.title = (s.title || "").trim(); if (!s.title) return say("Give the series a title.", "err");
-        if (s.status === "paid" && !(+s.price > 0)) return say("A Paid series needs a price.", "err");
+        if (T() && !MY().includes(s.subject)) return say("Choose your subject.", "err");
+        if ((s.status === "paid" || s.status === "askpaid") && !(+s.price > 0)) return say("A Paid series needs a price.", "err");
+        if (s.status === "askpaid") { s.status = "soon"; s.approval = "paid"; } else if (T() || s.status === "paid") delete s.approval;
+        if (!s.subject) delete s.subject;
         const bad = s.items.findIndex(x => (x.kind === "test" || x.kind === "note") ? !x.ref && !(x.title || "").trim() : !/^(https:\/\/|assets\/uploads\/)/.test(x.url || "")); if (bad >= 0) return say(`Item ${bad + 1}: ${s.items[bad].kind === "test" || s.items[bad].kind === "note" ? "choose a test/notes, or write a name for a coming-soon item" : "give a link starting with https:// (or upload a PDF)"}.`, "err");
         ["price", "mrp", "days"].forEach(k => { if (s[k] === "" || s[k] == null) delete s[k]; else s[k] = +s[k]; });
         s.desc = toHtml(plain(s.desc)); s.points = String(Array.isArray(s.points) ? s.points.join("\n") : s.points || "").split(/\n/).map(x => x.trim()).filter(Boolean);
@@ -134,7 +144,7 @@
         s.added = s.added || new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
         if (edit === "__new") { let id = slug(s.title).slice(0, 60) || "series", k = 2; const base = id; while (S.list.some(x => x.id === id)) id = base + "-" + k++; s.id = id; S.list.push(s); }
         else S.list[edit] = s;
-        try { say("Saving…", "info", true); await save(); say("Saved. It shows on the Test Series page in about a minute.", "ok"); edit = null; work = null; list(); }
+        try { say("Saving…", "info", true); await save(); say(s.approval === "paid" ? "Saved as Coming soon. The owner will see your price and can approve it." : "Saved. It shows on the Test Series page in about a minute.", "ok"); edit = null; work = null; list(); }
         catch (er) { S = before; say("Could not save: " + er.message, "err"); }
       }
     });

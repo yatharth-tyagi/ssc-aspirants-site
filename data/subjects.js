@@ -67,17 +67,37 @@ window.SUBJECTS = [
     "id": "ancient",
     "title": "Ancient India",
     "sub": "Indus Valley to the Guptas",
-    "ready": true
+    "ready": true,
+    "group": "ancient"
    },
    {
     "id": "medieval",
     "title": "Medieval India",
-    "sub": "Delhi Sultanate and the Mughals"
+    "sub": "Delhi Sultanate and the Mughals",
+    "group": "medieval"
    },
    {
     "id": "modern",
     "title": "Modern India",
-    "sub": "1757 to 1947"
+    "sub": "1757 to 1947",
+    "group": "modern"
+   }
+  ],
+  "groups": [
+   {
+    "id": "ancient",
+    "name": "Ancient History",
+    "hi": "प्राचीन इतिहास"
+   },
+   {
+    "id": "medieval",
+    "name": "Medieval History",
+    "hi": "मध्यकालीन इतिहास"
+   },
+   {
+    "id": "modern",
+    "name": "Modern History",
+    "hi": "आधुनिक इतिहास"
    }
   ]
  },
@@ -90,12 +110,26 @@ window.SUBJECTS = [
     "id": "india-physical",
     "title": "Physical Geography of India",
     "sub": "Relief, rivers, climate",
-    "ready": true
+    "ready": true,
+    "group": "indian"
    },
    {
     "id": "world",
-    "title": "World Geography",
-    "sub": "Continents, oceans, landforms"
+    "title": "Continents, Oceans and Landforms",
+    "sub": "",
+    "group": "world"
+   }
+  ],
+  "groups": [
+   {
+    "id": "indian",
+    "name": "Indian Geography",
+    "hi": "भारत का भूगोल"
+   },
+   {
+    "id": "world",
+    "name": "World Geography",
+    "hi": "विश्व का भूगोल"
    }
   ]
  },
@@ -124,19 +158,39 @@ window.SUBJECTS = [
   "chapters": [
    {
     "id": "physics",
-    "title": "Physics",
-    "sub": "Units, motion, light",
-    "ready": true
+    "title": "Units, Motion and Light",
+    "sub": "",
+    "ready": true,
+    "group": "physics"
    },
    {
     "id": "chemistry",
-    "title": "Chemistry",
-    "sub": "Acids, bases, metals"
+    "title": "Acids, Bases and Metals",
+    "sub": "",
+    "group": "chemistry"
    },
    {
     "id": "biology",
-    "title": "Biology",
-    "sub": "Human body and diseases"
+    "title": "Human Body and Diseases",
+    "sub": "",
+    "group": "biology"
+   }
+  ],
+  "groups": [
+   {
+    "id": "physics",
+    "name": "Physics",
+    "hi": "भौतिक विज्ञान"
+   },
+   {
+    "id": "chemistry",
+    "name": "Chemistry",
+    "hi": "रसायन विज्ञान"
+   },
+   {
+    "id": "biology",
+    "name": "Biology",
+    "hi": "जीव विज्ञान"
    }
   ]
  },
@@ -149,12 +203,26 @@ window.SUBJECTS = [
     "id": "geometry",
     "title": "Geometry",
     "sub": "Triangles and circles",
-    "ready": true
+    "ready": true,
+    "group": "advanced"
    },
    {
     "id": "arithmetic",
-    "title": "Arithmetic",
-    "sub": "Percentage, profit and loss, ratio"
+    "title": "Percentage, Profit & Loss and Ratio",
+    "sub": "",
+    "group": "arithmetic"
+   }
+  ],
+  "groups": [
+   {
+    "id": "arithmetic",
+    "name": "Arithmetic",
+    "hi": "अंकगणित"
+   },
+   {
+    "id": "advanced",
+    "name": "Advanced Maths",
+    "hi": "उच्च गणित"
    }
   ]
  },

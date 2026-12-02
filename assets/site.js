@@ -1,3 +1,12 @@
+// ---- Sub-subjects (e.g. History → Ancient, Medieval, Modern). A subject may have groups: [{id, name, hi}];
+//      each chapter has group: id. Chapters without a (known) group go under "Other chapters". ----
+window.SSCGroups = function (s) {
+  const G = (s && Array.isArray(s.groups) ? s.groups : []).filter(g => g && g.id && !g.hide), ch = (s && s.chapters) || [];
+  if (!G.length) return [{ g: null, chapters: ch }];
+  const out = G.map(g => ({ g, chapters: ch.filter(c => c.group === g.id) }));
+  const rest = ch.filter(c => !G.some(g => g.id === c.group)); if (rest.length) out.push({ g: { id: "_other", name: "Other chapters", hi: "" }, chapters: rest });
+  return out;
+};
 // ---- Icons (Admin can pick one of these for an exam or subject, or upload a picture) ----
 (function () {
   const P = {
@@ -172,12 +181,14 @@ window.SSC_LABEL_DEFS = [
     ["courses.html", "Courses", "courses", '<path d="M2 8l10-5 10 5-10 5z"/><path d="M6 10v5c0 2 3 4 6 4s6-2 6-4v-5M22 8v6"/>'],
     ["series.html", "Test Series", "series", '<path d="M4 4h12v16H4zM8 4v16M16 7h4v13h-4"/>'],
     ["mock-tests.html", "Mock Tests", "tests", '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/>'],
+    ["practice.html", "Practice", "practice", '<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>'],
     ["live-tests.html", "Live Tests", "live", '<circle cx="12" cy="12" r="3"/><path d="M6.3 6.3a8 8 0 0 0 0 11.4M17.7 6.3a8 8 0 0 1 0 11.4M3.5 3.5a12 12 0 0 0 0 17M20.5 3.5a12 12 0 0 1 0 17"/>'],
     ["notes.html", "Notes", "notes", '<path d="M4 5h7v14H4zM13 5h7v14h-7z"/>'],
     ["pyq.html", "PYQ Papers", "pyq", '<path d="M6 3h9l4 4v14H6zM14 3v5h5"/>'],
     ["rank-calculator.html", "Rank Calculator", "rank", '<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8M8 11h2M14 11h2M8 15h2M14 15h2M8 19h2M14 19h2"/>'],
     ["free.html", "Free Resources", "free", '<path d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>'],
     ["daily-quiz.html", "Daily Quiz", "daily", '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M8 14l2 2 4-4"/>'],
+    ["my-progress.html", "My Progress", "progress", '<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-6"/>'],
     ["leaderboard.html", "Leaderboard", "leaderboard", '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>'],
     ["home.html#about", "About", "about", '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>']
   ];
@@ -406,31 +417,43 @@ window.SSC_LABEL_DEFS = [
   document.getElementById("smaller").addEventListener("click", () => size(-0.05));
   document.getElementById("bigger").addEventListener("click", () => size(0.05));
 
-  // ---- search across pages and chapters ----
+  // ---- search everything: pages, exams, notes, tests, test series, free pages, GK, quizzes, blog, jobs ----
+  //      (data files a page doesn't have are loaded the first time someone types in the search box)
   const q = document.getElementById("q"), res = document.getElementById("results");
+  const NEED = [["subjects", "SUBJECTS"], ["notes", "NOTES"], ["tests", "TESTS"], ["series", "SERIES"], ["jobs", "JOBS"], ["guides", "GUIDES"], ["gk", "GK"], ["quizzes", "QUIZZES"], ["formulas", "FORMULAS"], ["blog", "BLOG"], ["calendar", "CALENDAR"]];
+  let loading = null;
+  const loadAll = () => loading = loading || Promise.all(NEED.filter(([, v]) => !window[v]).map(([f]) => new Promise(ok => { const sc = document.createElement("script"); sc.src = "data/" + f + ".js"; sc.onload = sc.onerror = ok; document.head.appendChild(sc); })));
   const index = () => {
-    const items = [
-      { t: "Mock Tests", s: "Full, sectional and chapter tests", h: "mock-tests.html" },
-      { t: "PYQ Papers", s: "Previous year papers, exam-wise", h: "pyq.html" },
-      { t: "Rank calculator", s: "Marks and rank from your SSC answer key", h: "rank-calculator.html" },
-      { t: "Daily quiz", s: "A new quiz every day, keep your streak", h: "daily-quiz.html" },
-      { t: "Leaderboard", s: "Top students of each test", h: "leaderboard.html" },
-      { t: "Indian Polity – Chapter Test", s: "Demo test in the Eduquity style", h: "test.html" }
-    ];
-    (window.EXAMS || []).forEach(e => items.push({ t: e.name, s: e.full + " · pattern, mock tests, PYQs", h: e.page }));
-    (window.SUBJECTS || []).forEach(sub => sub.chapters.forEach(c => items.push({
-      t: c.title, s: sub.name + " · " + c.sub, h: (window.NOTES && window.NOTES[c.id]) || c.ready ? "note.html?id=" + c.id : "notes.html#" + sub.id
-    })));
+    const T0 = new Date(Date.now() + 19800000).toISOString().slice(0, 10), items = [];
+    navItems().forEach(n => items.push({ t: n.n, s: "Page", h: n.h, k: "Page" }));
+    [["free.html", "Free resources"], ["practice.html", "Practice questions"], ["my-progress.html", "My progress"], ["calendar.html", "Exam calendar"], ["age-calculator.html", "Age calculator"], ["salary-calculator.html", "Salary calculator"], ["typing-test.html", "Typing test"], ["study-planner.html", "Study planner"], ["current-affairs.html", "Current affairs"], ["vocab.html", "Word of the day"], ["cutoffs.html", "Cut-offs"], ["physical-test.html", "Physical test"]]
+      .forEach(([h, t]) => items.push({ t, s: "Free resource", h, k: "Page" }));
+    shownExams().forEach(e => items.push({ t: e.name, s: (e.full || "") + " · pattern, mock tests, PYQs", h: examHref(e), k: "Exam" }));
+    (window.SUBJECTS || []).forEach(sub => sub.chapters.forEach(c => items.push({ t: c.title, s: sub.name + (c.sub ? " · " + c.sub : ""), h: (window.NOTES && window.NOTES[c.id]) || c.ready ? "note.html?id=" + c.id : "notes.html#" + sub.id, k: "Notes" })));
+    Object.entries(window.TESTS || {}).forEach(([id, t]) => { if (t && t.title) items.push({ t: t.title, s: (t.type || "Test") + " · " + (t.questions || []).length + " questions", h: "test.html?id=" + encodeURIComponent(id), k: "Test" }); });
+    ((window.SERIES || {}).list || []).forEach(x => { if (x && !x.hide) items.push({ t: x.title, s: "Test series", h: "series.html?s=" + encodeURIComponent(x.id), k: "Series" }); });
+    (window.JOBS || []).forEach(j => { if (j && !j.hide) items.push({ t: j.title, s: "Jobs update", h: "jobs.html", k: "Job" }); });
+    (window.GUIDES || []).forEach(g => { if (g && !g.hide) items.push({ t: g.name + " – exam guide", s: g.intro || "", h: "exam-guide.html?e=" + encodeURIComponent(g.id), k: "Guide" }); });
+    (window.GK || []).forEach(g => { if (g && !g.hide) { items.push({ t: g.title, s: "Static GK", h: "gk.html?l=" + encodeURIComponent(g.id), k: "GK" }); ((g.table || {}).rows || []).forEach(r => items.push({ t: r[0], s: r.slice(1).join(" · ") + " — " + g.title, h: "gk.html?l=" + encodeURIComponent(g.id), k: "GK" })); } });
+    (window.QUIZZES || []).forEach(z => { if (z && !z.hide) items.push({ t: z.title, s: "Quiz · " + (z.subject || ""), h: "quizzes.html?q=" + encodeURIComponent(z.id), k: "Quiz" }); });
+    (window.FORMULAS || []).forEach(f => { if (f && !f.hide) items.push({ t: f.title, s: "Formulas · " + (f.subject || ""), h: "formulas.html?f=" + encodeURIComponent(f.id), k: "Formulas" }); });
+    (window.BLOG || []).forEach(b => { if (b && !b.hide && (b.date || "") <= T0) items.push({ t: b.title, s: "Blog", h: "blog.html?p=" + encodeURIComponent(b.id), k: "Blog" }); });
+    (((window.CALENDAR || {}).rows) || []).forEach(r => { if (r && !r.hide) items.push({ t: r.exam, s: "Exam calendar · " + (r.when || ""), h: "calendar.html", k: "Calendar" }); });
     return items;
   };
-  q.addEventListener("input", () => {
+  const doSearch = () => {
     const v = q.value.trim().toLowerCase();
     if (!v) { res.classList.remove("show"); return; }
-    const hits = index().filter(i => (i.t + " " + i.s).toLowerCase().includes(v)).slice(0, 7);
-    res.innerHTML = hits.length ? hits.map(i => `<a href="${i.h}">${esc(i.t)}<span>${esc(i.s)}</span></a>`).join("")
+    const words = v.split(/\s+/), seen = new Set();
+    const hits = index().filter(i => { const x = (i.t + " " + i.s).toLowerCase(); return words.every(w => x.includes(w)) && !seen.has(i.h + i.t) && seen.add(i.h + i.t); })
+      .sort((a, b) => (b.t.toLowerCase().startsWith(v) - a.t.toLowerCase().startsWith(v)) || (b.t.toLowerCase().includes(v) - a.t.toLowerCase().includes(v))).slice(0, 10);
+    res.innerHTML = hits.length ? hits.map(i => `<a href="${esc(i.h)}">${esc(i.t)}<span>${esc(i.k)} · ${esc(i.s).slice(0, 90)}</span></a>`).join("")
       : `<a href="notes.html">No match for "${esc(q.value)}"<span>Browse all notes</span></a>`;
     res.classList.add("show");
-  });
+  };
+  q.addEventListener("focus", loadAll, { once: true });
+  q.addEventListener("input", () => { doSearch(); if (loading) loading.then(doSearch); });
+  q.setAttribute("placeholder", "Search notes, tests, GK, jobs…");
   document.addEventListener("click", e => { if (!e.target.closest(".search") && !e.target.closest("#results")) res.classList.remove("show"); });
 
   // ---- name watermark on notes and course lessons (Admin → Website → Name watermark) ----

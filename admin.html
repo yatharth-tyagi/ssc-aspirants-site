@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1E1B6B"><link rel="apple-touch-icon" href="assets/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Mukta:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="assets/site.css?v=2612021310">
+<link rel="stylesheet" href="assets/site.css?v=2612021324">
 <script>try{document.documentElement.dataset.read=localStorage.getItem("ssc-read")==="dark"?"dark":"light"}catch(e){}</script>
 <style>
 /* admin layout: menu on the left, the chosen section on the right */
@@ -21,6 +21,15 @@
 .atabs button{flex:none;min-height:38px;padding:7px 10px;border:0;border-radius:8px;background:transparent;color:var(--ink);font-weight:600;font-size:.92rem;text-align:left}
 .atabs button:hover:not(:disabled){background:var(--pri-soft)}
 .atabs button[aria-selected="true"]{background:var(--pri);color:var(--pri-ink);box-shadow:inset 4px 0 0 var(--gold)}
+.qprev{margin:12px 0 4px;border:1px dashed var(--pri);border-radius:10px;padding:10px 12px;background:var(--pri-soft)}
+.qprev-h{font:700 .78rem var(--fb);letter-spacing:.06em;text-transform:uppercase;color:var(--pri);margin-bottom:6px}.qprev-q{white-space:pre-line;font-weight:600;margin-bottom:6px}
+.qprev-o{padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);margin:4px 0;font-size:.92rem}.qprev-o.ok{border-color:var(--ok);background:var(--ok-soft)}
+.qprev-w,.qprev-t{font-size:.86rem;color:var(--muted);margin-top:6px}
+/* focus mode while writing notes: the admin menu steps aside */
+body.nb-focus .adm{grid-template-columns:1fr}body.nb-focus .adm-nav{display:none}
+.nb-exsel{display:inline-flex;gap:6px;align-items:center;font-weight:600}.nb-exsel select{min-height:34px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;padding:0 8px}
+.nt-check{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0 0;padding:10px 12px;border:1px dashed var(--line);border-radius:10px;font-size:.88rem}
+.nt-check .ck{padding:3px 10px;border-radius:999px;font-weight:600}.nt-check .ok{background:var(--ok-soft);color:var(--ok)}.nt-check .half{background:var(--gold-soft);color:var(--acc)}.nt-check .no{background:var(--bg);color:var(--muted)}
 @media(max-width:900px){.adm{grid-template-columns:1fr}.adm-nav{position:static;max-height:none}.atabs{flex-direction:row;overflow-x:auto}.atabs button{white-space:nowrap}.adm-g{display:none}.adm-res{width:100%}}
 .atabs button:disabled{opacity:.45;cursor:not-allowed}
 .form{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
@@ -179,6 +188,7 @@ body.nt-fs .status{position:fixed;left:12px;right:12px;bottom:12px;z-index:400}
 <div class="atabs" role="tablist" aria-label="Admin sections" id="atabs">
   <span class="adm-g">Overview</span>
   <button type="button" role="tab" data-t="dash">🏠 Dashboard</button>
+  <button type="button" role="tab" data-t="studio" hidden>🏠 My Studio</button>
   <button type="button" role="tab" data-t="connect">🔌 Status</button>
   <span class="adm-g">Content</span>
   <button type="button" role="tab" data-t="notes">📘 Notes</button>
@@ -200,6 +210,8 @@ body.nt-fs .status{position:fixed;left:12px;right:12px;bottom:12px;z-index:400}
 </div>
 </aside>
 <div class="adm-main">
+<!-- TEACHER STUDIO -->
+<section class="card" data-p="studio" hidden><div id="studioBody"></div></section>
 <!-- DASHBOARD -->
 <section class="card" data-p="dash" hidden><div id="dashBody"></div></section>
 
@@ -290,6 +302,7 @@ body.nt-fs .status{position:fixed;left:12px;right:12px;bottom:12px;z-index:400}
     <div id="pList" class="qlist2"></div>
     <div class="bar" style="margin-top:10px"><button class="btn btn-pri btn-sm" type="button" id="pAdd">＋ Add question</button></div>
   </div>
+  <div class="nt-check" id="nCheck" aria-live="polite"></div>
   <div class="bar nt-pub">
     <button class="btn btn-pri" id="nSave" type="button">Publish chapter</button>
     <a class="btn btn-out" id="nView" href="notes.html" target="_blank" rel="noopener">👁 Student view</a>
@@ -446,15 +459,17 @@ body.nt-fs .status{position:fixed;left:12px;right:12px;bottom:12px;z-index:400}
 <script src="data/courses.js"></script>
 <script src="data/jobs.js"></script>
 <script src="data/site.js"></script>
-<script src="assets/site.js?v=2612021310"></script>
+<script src="assets/site.js?v=2612021324"></script>
 <script src="data/topics.js"></script>
-<script src="assets/admin.js?v=2612021310"></script>
-<script src="assets/admin-courses.js?v=2612021310"></script>
-<script src="assets/admin-extras.js?v=2612021310"></script>
-<script src="assets/admin-jobs.js?v=2612021310"></script>
-<script src="assets/admin-free.js?v=2612021310"></script>
-<script src="assets/admin-series.js?v=2612021310"></script>
-<script src="assets/admin-dash.js?v=2612021310"></script>
+<script src="assets/admin.js?v=2612021324"></script>
+<script src="assets/admin-courses.js?v=2612021324"></script>
+<script src="assets/admin-extras.js?v=2612021324"></script>
+<script src="assets/admin-jobs.js?v=2612021324"></script>
+<script src="assets/admin-free.js?v=2612021324"></script>
+<script src="assets/admin-series.js?v=2612021324"></script>
+<script src="assets/admin-dash.js?v=2612021324"></script>
+<script src="assets/admin-studio.js?v=2612021324"></script>
+<script src="assets/admin-testwiz.js?v=2612021324"></script>
 <script>if (matchMedia("(min-width:1100px)").matches) document.body.classList.add("nav-closed");</script>
 </body>
 </html>

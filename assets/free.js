@@ -76,8 +76,20 @@
   .fr-out div{background:var(--bg);border-radius:12px;padding:12px 14px}.fr-out b{display:block;font:700 1.25rem var(--fh)}.fr-out span{color:var(--muted);font-size:.85rem}
   .fr-search{min-height:44px;width:100%;max-width:420px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:16px;padding:0 12px}
   .fr-pill{display:inline-block;background:var(--pri-soft);color:var(--pri);border-radius:999px;padding:2px 10px;font:600 .78rem var(--fb)}
-  @media print{.side,.top,.fr-noprint{display:none!important}.content{padding:0!important}}
+  @media print{.side,.top,.fr-noprint,.foot,.notice-bar,.join-box,[data-join]{display:none!important}.content{padding:0!important}
+    .fr-wm{display:flex!important;position:fixed;inset:0;align-items:center;justify-content:center;pointer-events:none;z-index:9999}
+    .fr-wm span{transform:rotate(-30deg);font:800 46px var(--fh);color:rgba(30,27,107,.07);white-space:nowrap}
+    .fr-pdfhead{display:flex!important;justify-content:space-between;border-bottom:2px solid #FF8A00;padding:0 0 6px;margin:0 0 12px;font:700 13px var(--fb);color:#1E1B6B}}
+  .fr-wm,.fr-pdfhead{display:none}
   </style>`);
 
-  window.FREE = { esc, rich, table, empty, visible, param, today, fmtDate, quiz };
+  // "Download PDF": the browser's Save as PDF, with the website's name across every page (and on top)
+  function pdf() {
+    const brand = ((window.SITE || {}).shell || {}).brand || "SSCAspirants_Official", host = location.hostname || "sscaspirants-official.in";
+    if (!document.querySelector(".fr-wm")) document.body.insertAdjacentHTML("beforeend", `<div class="fr-wm" aria-hidden="true"><span>${esc(brand)} · ${esc(host)}</span></div>`);
+    const main = document.getElementById("content"); if (main && !main.querySelector(".fr-pdfhead")) main.insertAdjacentHTML("afterbegin", `<div class="fr-pdfhead" aria-hidden="true"><span>${esc(brand)}</span><span>${esc(host)}</span></div>`);
+    window.print();
+  }
+  const pdfBtn = (label) => `<button class="btn btn-out fr-noprint" type="button" onclick="FREE.pdf()">⬇ ${esc(label || "Download PDF")}</button>`;
+  window.FREE = { esc, rich, table, empty, visible, param, today, fmtDate, quiz, pdf, pdfBtn };
 })();

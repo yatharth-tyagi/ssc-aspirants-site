@@ -105,8 +105,8 @@
     document.querySelectorAll("[data-p]").forEach(p => p.hidden = p.dataset.p !== t);
   }
   tabs.forEach(b => b.addEventListener("click", () => openTab(b.dataset.t)));
-  const teacherTabs = () => ["connect", "notes", "tests", "courses", "doubts", ...(ME && ME.canInstr ? ["instr"] : [])];
-  const lockTabs = () => { tabs.forEach(b => { b.disabled = !connected && b.dataset.t !== "connect"; b.hidden = isTeacher() && !teacherTabs().includes(b.dataset.t); });
+  const teacherTabs = () => ["studio", "connect", "notes", "tests", "series", "courses", "doubts", ...(ME && ME.canInstr ? ["instr"] : [])];
+  const lockTabs = () => { tabs.forEach(b => { b.disabled = !connected && b.dataset.t !== "connect"; b.hidden = isTeacher() ? !teacherTabs().includes(b.dataset.t) : b.dataset.t === "studio"; });
     // menu group names with nothing visible under them are hidden; teachers don't get the search box
     document.querySelectorAll("#atabs .adm-g").forEach(g => { let n = g.nextElementSibling, any = false; while (n && !n.classList.contains("adm-g")) { if (!n.hidden) any = true; n = n.nextElementSibling; } g.hidden = !any; });
     const sb = document.querySelector(".adm-search"); if (sb) sb.hidden = isTeacher(); };
@@ -135,7 +135,8 @@
       if (isTeacher()) { lockTabs(); say(mySubs().length ? "Ready. You can make notes for: " + D.SUBJECTS.filter(s => mySubs().includes(s.id)).map(s => s.name).join(", ") + "." : "No subject is given to you yet. Ask the owner.", mySubs().length ? "ok" : "err", !mySubs().length); }
       else say("Ready. You can add notes and tests.", "ok");
       if (window.AdminDash && !isTeacher()) AdminDash.init();
-      if (!$("atabs").querySelector('[aria-selected="true"]:not([data-t="connect"])')) openTab(isTeacher() ? "notes" : "dash");
+      if (window.AdminStudio && isTeacher()) AdminStudio.init();
+      if (!$("atabs").querySelector('[aria-selected="true"]:not([data-t="connect"])')) openTab(isTeacher() ? "studio" : "dash");
     } catch (e) {
       $("connInfo").textContent = "";
       say(e.token ? e.message : e.status === 401 || e.status === 403 ? "Please log in on the admin login page." : "Could not load: " + e.message, "err");
@@ -206,7 +207,10 @@
   let nbExam = null, nbSub = null;
   const crumb = (parts) => parts.map(([label, go], i) => go ? `<button type="button" data-nb="${go}">${E(label)}</button>` : `<b>${E(label)}</b>`).join(" <span>›</span> ");
   const exOf = id => D.EXAMS.find(x => x.id === id);
-  function nbExams() {
+  function nbExams(force) {
+    if (!force) { let last = ""; try { last = localStorage.getItem("ssc-admin-nbexam") || ""; } catch (e) {}
+      const okEx = D.EXAMS.filter(x => !x.hide && subsForExam(x).length), pick = okEx.find(x => x.id === last) || okEx[0];
+      if (pick) { nbExam = pick.id; return nbSubjects(); } }
     nbExam = nbSub = null;
     $("nbCrumb").innerHTML = crumb([["Notes"]]);
     const list = D.EXAMS.filter(x => !x.hide && subsForExam(x).length);
@@ -214,19 +218,23 @@
       `<button type="button" class="nb-exam" data-nbex="${E(x.id)}"><span class="ic" style="background:${E(x.color || "var(--pri)")}">${E(x.short || x.name)}</span><span><b>${E(x.name)}</b><small>${subsForExam(x).length} subjects · ${E(x.level || "")}</small></span></button>`).join("")}</div>`
       + (list.length ? "" : `<div class="mt-empty">No subject is given to you yet. Ask the owner.</div>`);
   }
+  let nbNewGroup = "";
   function nbSubjects() {
     const ex = exOf(nbExam); if (!ex) return nbExams();
     const subs = subsForExam(ex); if (!subs.some(s => s.id === nbSub)) nbSub = (subs[0] || {}).id;
-    $("nbCrumb").innerHTML = crumb([["Notes", "exams"], [ex.name]]);
+    $("nbCrumb").innerHTML = crumb([["Notes", "exams"]]) + ` <span>›</span> <label class="nb-exsel">Exam <select id="nbExSel">${D.EXAMS.filter(x => !x.hide && subsForExam(x).length).map(x => `<option value="${E(x.id)}"${x.id === ex.id ? " selected" : ""}>${E(x.name)}</option>`).join("")}</select></label>`;
+    setTimeout(() => { const sel = $("nbExSel"); if (sel) sel.onchange = () => { nbExam = sel.value; try { localStorage.setItem("ssc-admin-nbexam", nbExam); } catch (er) {} nbSub = null; nbSubjects(); }; });
     const s = subs.find(x => x.id === nbSub); if (!s) { $("nbBody").innerHTML = ""; return; }
     const ready = c => !!D.NOTES[c.id], n = s.chapters.filter(ready).length;
     $("nbBody").innerHTML = `<div class="notes-wrap"><nav class="card nb-subs" aria-label="Subjects">${subs.map(x => `<button type="button" data-nbsub="${E(x.id)}" aria-pressed="${x.id === nbSub}">${E(x.name)}<span>${E(x.hi || "")}</span><span>${x.chapters.filter(ready).length} of ${x.chapters.length} ready</span></button>`).join("")}</nav>
       <div class="nb-chaps" id="nbChaps"><div class="sec-head" style="margin:0;display:block"><h2>${E(s.name)}</h2><p style="margin:2px 0 0">${n} of ${s.chapters.length} chapters ready · <span class="muted">drag ⋮⋮ or use ▲ ▼ to change the order</span></p></div>
-      ${s.chapters.map((c, i) => { const r = ready(c), tags = r ? (D.NOTES[c.id].exams || []).join(", ") : "";
+      ${(window.SSCGroups ? SSCGroups(s) : [{ g: null, chapters: s.chapters }]).map(({ g, chapters }) => { const list = chapters.map(c => ({ c, i: s.chapters.indexOf(c) }));
+        return (g ? `<h3 style="font:700 1.02rem var(--fh);margin:14px 0 6px">${E(g.name)} <span class="muted" style="font:500 .85rem var(--fb)">${chapters.length} chapters</span></h3>` : "") + list.map(({ c, i }) => { const r = ready(c), tags = r ? (D.NOTES[c.id].exams || []).join(", ") : "";
         return `<div class="row" draggable="true" data-nbrow="${i}"><span class="mv" title="Drag to move, or use the arrows"><button type="button" class="mvb" data-nbmv="-1" aria-label="Move up"${i ? "" : " disabled"}>▲</button><span class="grip" aria-hidden="true">⋮⋮</span><button type="button" class="mvb" data-nbmv="1" aria-label="Move down"${i < s.chapters.length - 1 ? "" : " disabled"}>▼</button></span><span class="num">${String(i + 1).padStart(2, "0")}</span><span class="t"><b>${E(c.title)}</b><span>${E(c.sub || "")}</span>${tags ? `<span class="tags">For: ${E(tags)}</span>` : ""}</span>
         <span class="act">${r ? `<span class="pill ok">Published</span><a class="btn btn-out btn-sm" href="note.html?id=${encodeURIComponent(c.id)}" target="_blank" rel="noopener">👁 Student view</a><button class="btn btn-pri btn-sm" type="button" data-nbch="${E(c.id)}">✎ Edit</button>`
-          : `<span class="pill soon">Coming soon</span><button class="btn btn-pri btn-sm" type="button" data-nbch="${E(c.id)}">✎ Write notes</button>`}</span></div>`; }).join("")}
-      <button type="button" class="nb-new" data-nbch="__new">＋ Add a new chapter to ${E(s.name)}</button></div></div>`;
+          : `<span class="pill soon">Coming soon</span><button class="btn btn-pri btn-sm" type="button" data-nbch="${E(c.id)}">✎ Write notes</button>`}</span></div>`; }).join("") +
+          (g && g.id !== "_other" ? `<button type="button" class="nb-new" data-nbch="__new" data-nbgrp="${E(g.id)}">＋ Add a chapter to ${E(g.name)}</button>` : ""); }).join("")}
+      ${(s.groups || []).length ? "" : `<button type="button" class="nb-new" data-nbch="__new">＋ Add a new chapter to ${E(s.name)}</button>`}</div></div>`;
   }
   // ---- chapter order: ▲ ▼ or drag; saved at once (students see the new order in about a minute) ----
   let nbSaving = Promise.resolve();
@@ -245,9 +253,11 @@
   document.addEventListener("drop", e => { const row = e.target.closest && e.target.closest("[data-nbrow]"); if (!row || nbDrag < 0) return; e.preventDefault();
     const r = row.getBoundingClientRect(), below = e.clientY >= r.top + r.height / 2; let to = +row.dataset.nbrow; if (below && to < nbDrag) to++; if (!below && to > nbDrag) to--; const f = nbDrag; nbDrag = -1; nbMove(f, to); });
   document.addEventListener("dragend", () => { nbDrag = -1; document.querySelectorAll("[data-nbrow]").forEach(x => x.classList.remove("drop-top", "drop-bottom", "dragging")); });
-  function nbShow(editor) {
+  function nbShow(editor, quiet) {
     $("nBrowse").hidden = editor; $("nEditor").hidden = !editor;
-    if (!editor) { setFs(false); if (nbExam) nbSubjects(); else nbExams(); }
+    // focus mode while writing: the admin menu steps aside so the editor gets the whole width
+    document.body.classList.toggle("nb-focus", !!editor); if (editor) document.body.classList.add("nav-closed");
+    if (!editor) { setFs(false); if (quiet) return; if (nbExam) nbSubjects(); else nbExams(); }
   }
   function nbOpen(cid) {
     const ex = exOf(nbExam), s = D.SUBJECTS.find(x => x.id === nbSub); if (!s) return;
@@ -258,15 +268,20 @@
     nbShow(true); $("nEditor").scrollIntoView({ block: "start", behavior: "smooth" });
   }
   document.addEventListener("click", e => {
-    const go = e.target.closest("[data-nb]"); if (go) { if (go.dataset.nb === "exams") nbExam = null; nbShow(false); return; }
-    const ex = e.target.closest("[data-nbex]"); if (ex) { nbExam = ex.dataset.nbex; nbSub = null; nbSubjects(); return; }
+    const go = e.target.closest("[data-nb]"); if (go) { if (go.dataset.nb === "exams") { nbShow(false, true); nbExams(true); return; } nbShow(false); return; }
+    const ex = e.target.closest("[data-nbex]"); if (ex) { nbExam = ex.dataset.nbex; try { localStorage.setItem("ssc-admin-nbexam", nbExam); } catch (er) {} nbSub = null; nbSubjects(); return; }
     const sb = e.target.closest("[data-nbsub]"); if (sb) { nbSub = sb.dataset.nbsub; nbSubjects(); return; }
-    const ch = e.target.closest("[data-nbch]"); if (ch) nbOpen(ch.dataset.nbch);
+    const ch = e.target.closest("[data-nbch]"); if (ch) { nbNewGroup = ch.dataset.nbgrp || ""; nbOpen(ch.dataset.nbch); }
   });
 
   // shared with assets/admin-courses.js
   window.AdminAPI = { D, save, say, E, slug, isTeacher, mySubs, me: () => ME, writeB64, b64FromBytes, confirmBox: m => confirmBox(m), readData, writeData, readText, gh, openTab: t => openTab(t),
-    openNote: cid => { const s = D.SUBJECTS.find(x => x.chapters.some(c => c.id === cid)); if (!s) return; openTab("notes"); nbSub = s.id; nbOpen(cid); } };
+    openNote: cid => { const s = D.SUBJECTS.find(x => x.chapters.some(c => c.id === cid)); if (!s) return; openTab("notes"); if (!nbExam) nbExams(); nbSub = s.id; nbOpen(cid); },
+    openSubject: sid => { openTab("notes"); nbShow(false, true); if (!nbExam) nbExams(); nbSub = sid; nbSubjects(); },
+    newChapter: (sid, grp) => { openTab("notes"); if (!nbExam) nbExams(); nbSub = sid; nbNewGroup = grp || ""; nbOpen("__new"); },
+    newTest: pre => { openTab("tests"); edTo(tEdHome); resetTest(pre); openEd(); },
+    testDraft: () => ({ qs: tQs, secs: tSecs, problem: q => qProblem(q) }),
+    addTestQs: list => { const sec = tSecs.length ? tSecs[0].name : "General"; list.forEach(x => tQs.push({ section: x.section || sec, q: x.q || "", opts: x.opts && x.opts.length ? x.opts : ["", "", "", ""], a: Number.isInteger(x.a) ? x.a : -1, why: x.why || "", ...(x.topic ? { topic: x.topic } : {}) })); openQ = -1; drawQs(); } };
 
   // ---------- test instructions ----------
   const IOK = /^(H3|H4|P|UL|OL|LI|B|STRONG|I|EM|U|S|BR|MARK|SUB|SUP|DIV|SPAN)$/;
@@ -393,6 +408,14 @@
   });
 
   // ---------- publish the whole chapter ----------
+  function nbChecklist() {
+    const box = $("nCheck"); if (!box || $("nEditor").hidden) return;
+    const st = id => (($(id) || {}).textContent || "").trim(), has = id => /added|question|✓|\d/i.test(st(id)) && !/not added/i.test(st(id));
+    const content = has("stDoc") || has("stPpt") || has("stVid"), q = parseInt(st("stPra")) || 0;
+    const items = [[!!$("nTitle").value.trim(), "Chapter title"], [content, "Doc, PPT or video added"], [q >= 5, q ? `${q} practice questions` + (q < 5 ? " (5+ is better)" : "") : "Practice questions (5+ is better)", q > 0], [!!$("nExams").value.trim(), "Exam tags"]];
+    box.innerHTML = `<b>Ready to publish?</b> ${items.map(([ok, t, half]) => `<span class="ck ${ok ? "ok" : half ? "half" : "no"}">${ok ? "✓" : half ? "•" : "○"} ${E(t)}</span>`).join("")}`;
+  }
+  setInterval(nbChecklist, 1500);
   $("nSave").addEventListener("click", async () => {
     const s = D.SUBJECTS.find(x => x.id === $("nSub").value); if (!s) return;
     if (isTeacher() && !mySubs().includes(s.id)) return say("You can only publish notes for your own subject.", "err");
@@ -420,7 +443,7 @@
       else if (old.deck) note.deck = old.deck;
       if (!note.html && !(note.phases || []).length && !note.deck && !note.video && !note.quiz) return say("Add something first: a document, slides, a video or practice questions.", "err");
       let c = s.chapters.find(x => x.id === cid);
-      if (!c) { c = { id: cid, title, sub: $("nDesc").value.trim() }; s.chapters.push(c); }
+      if (!c) { c = { id: cid, title, sub: $("nDesc").value.trim() }; if (nbNewGroup && (s.groups || []).some(g => g.id === nbNewGroup)) c.group = nbNewGroup; s.chapters.push(c); }
       c.title = title; c.sub = $("nDesc").value.trim() || c.sub || ""; c.ready = true;
       if (note.publishAt) c.publishAt = note.publishAt; else delete c.publishAt;
       note.added = old.added || new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
@@ -573,7 +596,16 @@
     $("qList").innerHTML = tQs.length ? tQs.map((q, i) => `<div class="qc${i === openQ ? " open" : ""}" data-qi="${i}">
       <div class="qc-h" data-toggle><span class="qc-n">${i + 1}</span><span class="qc-t"><small>${E(q.section || "General")}</small>${E(q.q || "(empty question)")}</span>
       <span class="qc-a"><button type="button" data-mv="-1" title="Move up" ${i ? "" : "disabled"}>↑</button><button type="button" data-mv="1" title="Move down" ${i < tQs.length - 1 ? "" : "disabled"}>↓</button><button type="button" data-dup title="Copy">⧉</button><button type="button" class="del" data-qdel title="Delete">🗑</button></span></div>
-      ${i === openQ ? qBody(q, i) : ""}</div>`).join("") : `<div class="mt-empty">No questions yet. Press ＋ Add question, upload Excel/Word, or pick from the Question bank.</div>`;
+      ${i === openQ ? qBody(q, i) + `<div class="qprev" aria-live="polite"></div>` : ""}</div>`).join("") : `<div class="mt-empty">No questions yet. Press ＋ Add question, 📋 Paste questions, upload Excel/Word, or pick from the Question bank.</div>`;
+    qPreview();
+  }
+  // what the student will see, updated while typing
+  function qPreview() {
+    const box = $("qList").querySelector(".qc.open .qprev"), q = tQs[openQ]; if (!box || !q) return;
+    const hi = qLang === "hi", txt = hi ? q.qh || "" : q.q || "", opts = hi && q.optsh ? q.optsh : q.opts;
+    box.innerHTML = `<div class="qprev-h">👁 Student preview ${hi ? "(Hindi)" : ""}</div><div class="qprev-q">${E(txt) || '<span class="muted">Type the question above…</span>'}</div>
+      ${(opts || []).map((o, k) => `<div class="qprev-o${k === q.a ? " ok" : ""}">${String.fromCharCode(65 + k)}. ${E(o || "…")}${k === q.a ? " ✓" : ""}</div>`).join("")}
+      ${(hi ? q.whyh : q.why) ? `<div class="qprev-w"><b>Solution:</b> ${E(hi ? q.whyh : q.why)}</div>` : ""}${q.topic ? `<div class="qprev-t">Topic: ${E(q.topic)}</div>` : ""}`;
   }
   const blankQ = sec => ({ section: sec || (tSecs.length ? tSecs[Math.max(0, tSecs.findIndex(s => tQs.filter(q => q.section === s.name).length < (s.n || 1e9)))].name : "General"), q: "", opts: ["", "", "", ""], a: -1, why: "" });
   function addQ() { tQs.push(blankQ(openQ >= 0 && tQs[openQ] ? tQs[openQ].section : null)); openQ = tQs.length - 1; qLang = "en"; drawQs(); const c = $("qList").querySelector(".qc.open"); if (c) { c.scrollIntoView({ block: "start", behavior: "smooth" }); c.querySelector("textarea").focus(); } }
@@ -583,6 +615,7 @@
     if (t.dataset.f) { q[t.dataset.f] = t.value; if (t.dataset.f === "q") c.querySelector(".qc-t").lastChild.textContent = t.value || "(empty question)"; if (t.dataset.f === "section") { c.querySelector(".qc-t small").textContent = t.value; drawProg(); } }
     if (t.dataset.opt != null) { const k = +t.dataset.opt; if (qLang === "hi") { q.optsh = q.optsh || q.opts.map(() => ""); q.optsh[k] = t.value; } else q.opts[k] = t.value; }
     if (t.dataset.ans != null) { q.a = +t.dataset.ans; c.querySelectorAll(".opt2").forEach((o, k) => o.classList.toggle("ok", k === q.a)); }
+    qPreview();
   });
   $("qList").addEventListener("change", e => { const t = e.target; if (t.dataset.ans != null) { const c = t.closest("[data-qi]"); tQs[+c.dataset.qi].a = +t.dataset.ans; c.querySelectorAll(".opt2").forEach((o, k) => o.classList.toggle("ok", k === +t.dataset.ans)); } });
   const qProblem = q => !q.q.trim() ? "has no question text" : q.opts.filter(o => o.trim()).length < q.opts.length ? "has an empty option" : q.a < 0 ? "has no correct answer ticked" : "";
@@ -746,6 +779,7 @@
   function resetTest(pre) {
     editing = null; tQs = []; tSecs = []; openQ = -1; qLang = "en"; $("tFormTitle").textContent = "New test"; $("tOpen").hidden = true;
     let last = {}; try { last = JSON.parse(localStorage.getItem("ssc-admin-last-test") || "{}"); } catch (er) {}
+    if (!pre && isTeacher() && !last.exam) last = { exam: "all", type: "Chapter test" };
     const P = pre || { exam: $("mfExam").value || last.exam, tier: $("mfTier").value || ($("mfExam").value ? "" : last.tier), type: $("mfType").value || last.type };
     fillExamSel(); if (P.exam && [...$("tExam").options].some(o => o.value === P.exam)) $("tExam").value = P.exam; fillTierSel(P.tier || "");
     $("tType").value = P.type || "Full mock test"; typeUi();
@@ -1002,9 +1036,17 @@
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin:10px 0"><label style="display:flex;gap:6px;align-items:center;font-weight:600"><input type="checkbox" data-sk="show" ${s.hide ? "" : "checked"}> Show subject</label>
         <button class="btn btn-out btn-sm" type="button" data-sm="-1" ${si ? "" : "disabled"}>↑ Subject</button><button class="btn btn-out btn-sm" type="button" data-sm="1" ${si < D.SUBJECTS.length - 1 ? "" : "disabled"}>↓ Subject</button>
         <button class="btn btn-del btn-sm" type="button" data-sdel2>Delete subject</button></div>
+      <div class="card" style="box-shadow:none;margin:0 0 12px;padding:12px 14px"><b>Sub-subjects</b> <span class="muted" style="font-size:.86rem">– optional, e.g. History → Ancient, Medieval, Modern. Each chapter below can be put in one.</span>
+        ${(s.groups || []).map((g, gi) => `<div class="item" data-g="${gi}" style="flex-wrap:wrap;margin-top:8px"><input data-gk="name" value="${E(g.name)}" placeholder="Sub-subject name" aria-label="Sub-subject name" style="flex:1 1 160px;min-height:38px;border:1px solid var(--line);border-radius:9px;padding:0 10px">
+          <input data-gk="hi" value="${E(g.hi || "")}" placeholder="Hindi name" aria-label="Hindi name" style="flex:1 1 160px;min-height:38px;border:1px solid var(--line);border-radius:9px;padding:0 10px">
+          <span class="muted" style="font-size:.84rem">${s.chapters.filter(c => c.group === g.id).length} chapters</span>
+          <button class="btn btn-out btn-sm" type="button" data-gm="-1" ${gi ? "" : "disabled"}>↑</button><button class="btn btn-out btn-sm" type="button" data-gm="1" ${gi < (s.groups || []).length - 1 ? "" : "disabled"}>↓</button>
+          <button class="btn btn-del btn-sm" type="button" data-gdel>Delete</button></div>`).join("")}
+        <div><button class="btn btn-out btn-sm" type="button" data-gadd style="margin-top:8px">＋ Add sub-subject</button></div></div>
       ${s.chapters.map((c, ci) => `<div class="item" data-c="${ci}" style="flex-wrap:wrap"><b style="min-width:26px">${ci + 1}.</b>
         <input data-ck="title" value="${E(c.title)}" aria-label="Chapter title" style="flex:2 1 220px;min-height:38px;border:1px solid var(--line);border-radius:9px;padding:0 10px">
         <input data-ck="sub" value="${E(c.sub || "")}" placeholder="Short line" aria-label="Short line" style="flex:2 1 200px;min-height:38px;border:1px solid var(--line);border-radius:9px;padding:0 10px">
+        ${(s.groups || []).length ? `<select data-ck="group" aria-label="Sub-subject" style="min-height:38px;border:1px solid var(--line);border-radius:9px;padding:0 8px"><option value="">– no sub-subject –</option>${s.groups.map(g => `<option value="${E(g.id)}"${c.group === g.id ? " selected" : ""}>${E(g.name)}</option>`).join("")}</select>` : ""}
         <span class="pill ${D.NOTES[c.id] ? "ok" : "soon"}">${D.NOTES[c.id] ? "Has notes" : "Coming soon"}</span>
         <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-ck="show" ${c.hide ? "" : "checked"}> Show</label>
         <button class="btn btn-out btn-sm" type="button" data-cm="-1" ${ci ? "" : "disabled"}>↑</button><button class="btn btn-out btn-sm" type="button" data-cm="1" ${ci < s.chapters.length - 1 ? "" : "disabled"}>↓</button>
@@ -1017,7 +1059,9 @@
       s.name = box.querySelector('[data-sk="name"]').value.trim() || s.name; s.hi = box.querySelector('[data-sk="hi"]').value.trim();
       if (box.querySelector('[data-sk="show"]').checked) delete s.hide; else s.hide = true;
       ["icon", "icolor", "img"].forEach(k => { const el = box.querySelector(`[data-sk="${k}"]`); if (!el) return; const v = el.value.trim(); if (v && !(k === "icolor" && v.toLowerCase() === (el.dataset.dcol || "").toLowerCase())) s[k] = v; else delete s[k]; });
+      box.querySelectorAll("[data-g]").forEach(row => { const g = (s.groups || [])[+row.dataset.g]; if (!g) return; g.name = row.querySelector('[data-gk="name"]').value.trim() || g.name; g.hi = row.querySelector('[data-gk="hi"]').value.trim(); if (!g.hi) delete g.hi; });
       box.querySelectorAll("[data-c]").forEach(row => { const c = s.chapters[+row.dataset.c]; c.title = row.querySelector('[data-ck="title"]').value.trim() || c.title; c.sub = row.querySelector('[data-ck="sub"]').value.trim();
+        const gs = row.querySelector('[data-ck="group"]'); if (gs) { if (gs.value) c.group = gs.value; else delete c.group; }
         if (row.querySelector('[data-ck="show"]').checked) delete c.hide; else c.hide = true; }); });
   }
   const subPrev = box => { readSubs(); const pv = box.querySelector("[data-icprev]"); if (pv) pv.innerHTML = SSCIcons.subject(D.SUBJECTS[+box.dataset.s], 48); };
@@ -1025,13 +1069,16 @@
   $("wSubs").addEventListener("click", async e => { const bx = e.target.closest("[data-s]"); if (bx && await iconEvent(e, bx, readSubs, () => subPrev(bx))) return; });
   $("wSubs").addEventListener("click", e => {
     const box = e.target.closest("[data-s]"); if (!box) return; const si = +box.dataset.s, s = D.SUBJECTS[si], row = e.target.closest("[data-c]");
-    const b = e.target.closest("button"); if (!b) return; e.preventDefault(); readSubs();
-    const open = [...$("wSubs").querySelectorAll("details")].map(d => d.open);
+    const b = e.target.closest("button"); if (!b || b.matches("[data-icup],[data-icclr]")) return; e.preventDefault(); readSubs();
+    const open = [...$("wSubs").querySelectorAll("details")].map(d => d.open), grow = e.target.closest("[data-g]");
+    if (b.hasAttribute("data-gadd")) { const n = prompt("Sub-subject name (e.g. Ancient History)"); if (!n) return; s.groups = s.groups || []; let id = slug(n), k = 2; const base = id; while (s.groups.some(g => g.id === id)) id = base + "-" + k++; s.groups.push({ id, name: n }); }
+    if (grow && b.dataset.gm) { const gi = +grow.dataset.g, j = gi + +b.dataset.gm; [s.groups[gi], s.groups[j]] = [s.groups[j], s.groups[gi]]; }
+    if (grow && b.hasAttribute("data-gdel")) { const g = s.groups[+grow.dataset.g]; if (!confirmBox(`Delete the sub-subject "${g.name}"? Its chapters stay in ${s.name} (under "Other chapters").`)) return; s.chapters.forEach(c => { if (c.group === g.id) delete c.group; }); s.groups.splice(+grow.dataset.g, 1); if (!s.groups.length) delete s.groups; }
     if (b.dataset.sm) { const j = si + +b.dataset.sm; [D.SUBJECTS[si], D.SUBJECTS[j]] = [D.SUBJECTS[j], D.SUBJECTS[si]]; [open[si], open[j]] = [open[j], open[si]]; }
     if (b.hasAttribute("data-sdel2")) { if (!confirmBox(`Delete the subject "${s.name}" and all its chapters and notes?`)) return; s.chapters.forEach(c => goneNotes.push(c.id)); D.SUBJECTS.splice(si, 1); open.splice(si, 1); }
     if (row && b.dataset.cm) { const ci = +row.dataset.c, j = ci + +b.dataset.cm; [s.chapters[ci], s.chapters[j]] = [s.chapters[j], s.chapters[ci]]; }
     if (row && b.hasAttribute("data-cdel")) { const c = s.chapters[+row.dataset.c]; if (!confirmBox(`Delete the chapter "${c.title}"${D.NOTES[c.id] ? " and its notes" : ""}?`)) return; goneNotes.push(c.id); s.chapters.splice(+row.dataset.c, 1); }
-    if (b.hasAttribute("data-cadd")) { const t = prompt("New chapter title"); if (!t) return; let id = slug(t), k = 2; const all = D.SUBJECTS.flatMap(x => x.chapters.map(c => c.id)); const base = id; while (all.includes(id)) id = base + "-" + k++; s.chapters.push({ id, title: t, sub: "" }); }
+    if (b.hasAttribute("data-cadd")) { const t = prompt("New chapter title"); if (!t) return; let id = slug(t), k = 2; const all = D.SUBJECTS.flatMap(x => x.chapters.map(c => c.id)); const base = id; while (all.includes(id)) id = base + "-" + k++; const nc = { id, title: t, sub: "" }; if ((s.groups || []).length) { const pick = prompt("Which sub-subject? Type its number:\n" + s.groups.map((g, i) => `${i + 1}. ${g.name}`).join("\n"), "1"); const g = s.groups[(+pick || 0) - 1]; if (g) nc.group = g.id; } s.chapters.push(nc); }
     drawSubs(); $("wSubs").querySelectorAll("details").forEach((d, i) => d.open = !!open[i]); say("Press Save subjects and chapters to finish.", "info");
   });
   $("wSubAdd").onclick = () => { readSubs(); const n = prompt("New subject name (e.g. Indian History)"); if (!n) return; let id = slug(n), k = 2; const base = id; while (D.SUBJECTS.some(s => s.id === id)) id = base + "-" + k++; D.SUBJECTS.push({ id, name: n, hi: "", chapters: [] }); drawSubs(); };
