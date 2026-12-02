@@ -6,11 +6,15 @@
 import { currentUser, currentAdmin, json, safeNext } from "./_lib/auth.js";
 import { myCourses } from "./_lib/enrol.js";
 import { stripTest, isFree } from "./_lib/tests.js";
+import { seriesLocks } from "./_lib/series.js";
 
 const OPEN = [/^\/login(\.html)?\/?$/, /^\/admin-login(\.html)?\/?$/, /^\/api\/auth\//, /^\/assets\/(?!uploads\/)/, /^\/favicon/, /^\/robots\.txt$/,
   /^\/(privacy|terms|contact)(\.html)?\/?$/, /^\/data\/(site|exams)\.js$/,
   // Jobs Update is open to everyone (it shows Login / Create account buttons to visitors)
   /^\/jobs(\.html)?\/?$/, /^\/data\/(jobs|instructions)\.js$/,
+  // Free pages (Admin → Free pages) are open to everyone, with their data files and uploads
+  /^\/(free|exam-guide|cutoffs|physical-test|age-calculator|salary-calculator|current-affairs|quizzes|gk|vocab|formulas|typing-test|study-planner|blog)(\.html)?\/?$/,
+  /^\/data\/(guides|cutoffs|physical|age-rules|pay|ca|quizzes|gk|vocab|formulas|typing|planner|blog|series)\.js$/, /^\/series(\.html)?\/?$/, /^\/assets\/uploads\/free-[^/]+$/, /^\/assets\/uploads\/series-[^/]+\.(png|jpe?g|gif|webp)$/i,
   // install-as-app files
   /^\/manifest\.webmanifest$/, /^\/sw\.js$/, /^\/offline(\.html)?\/?$/];
 // drafts of notes are only for admins
@@ -45,6 +49,15 @@ export async function onRequest(context) {
     return next();
   }
 
+  // Student accounts (Admin → Website → Student accounts). While they are OFF, the whole website is open to
+  // everyone without logging in, and student log in / sign up do not exist. The admin login always works.
+  const off = await accountsOff(env, request);
+  context.data.accountsOff = off;
+  if (off) {
+    if (/^\/(index(\.html)?|login(\.html)?)?\/?$/.test(path)) return go(url, "/home");
+    if (/^\/api\/auth\/(register|login|google-start|google-callback|forgot|reset)\b/.test(path)) return json({ error: "Student accounts are closed right now – everything is free without logging in." }, 403);
+  }
+
   // already logged in → the login page sends you on
   if (/^\/login/.test(path) && await currentUser(request, env)) return go(url, safeNext(url.searchParams.get("next")));
   if (/^\/admin-login/.test(path) && await currentAdmin(request, env)) return go(url, safeNext(url.searchParams.get("next") || "/admin"));
@@ -60,12 +73,15 @@ export async function onRequest(context) {
     if (!admin) return isApi ? json({ error: "Admin login needed" }, 401) : go(url, "/admin-login?next=" + encodeURIComponent(path + url.search));
   } else {
     const user = await currentUser(request, env);
-    if (!user && !admin && !isApi) {
-      if (GUEST_DATA[path]) { const res = await next(); return guestData(res, GUEST_DATA[path]); }
+    if (!user && !admin && off) {
+      // accounts off: visitors see everything a logged-in student sees; only the answers of a test need this one API
+      if (isApi && !/^\/api\/tests\/key$/.test(path)) return json({ error: "Student accounts are off" }, 401);
+    } else if (!user && !admin && !isApi) {
+      if (GUEST_DATA[path]) { const res = await next(); return guestData(res, GUEST_DATA[path], await seriesLocks(env, request)); }
       if (/^\/data\/slides\/[\w-]+\.json$/.test(path) && await freeDeck(env, url, path)) return noStore(await next());
       if (GUEST_PAGES.some(r => r.test(path))) return noStore(await next());
     }
-    if (!user && !admin) return isApi ? json({ error: "Please log in" }, 401) : go(url, "/login?next=" + encodeURIComponent(path + url.search));
+    if (!user && !admin && !off) return isApi ? json({ error: "Please log in" }, 401) : go(url, "/login?next=" + encodeURIComponent(path + url.search));
     context.data.user = user;
   }
   context.data.admin = admin;
@@ -73,7 +89,7 @@ export async function onRequest(context) {
   const res = await next();
   // paid courses: lesson videos, PDFs and live links only go to students who joined (free demo lessons stay open)
   if (!admin && path === "/data/courses.js" && res.ok) { try { return await lockCourses(res.clone(), env, context.data.user); } catch (e) { return noStore(new Response("window.COURSES = [];\n", { headers: { "Content-Type": "application/javascript; charset=utf-8" } })); } }
-  if (!admin && SCHEDULED[path] && res.ok) { try { return await hideScheduled(res.clone(), SCHEDULED[path]); } catch (e) {
+  if (!admin && SCHEDULED[path] && res.ok) { try { return await hideScheduled(res.clone(), SCHEDULED[path], await seriesLocks(env, request)); } catch (e) {
     // file not in the expected shape: send as it is – except tests, which are never sent with their answers
     if (path === "/data/tests.js") return noStore(new Response("window.TESTS = {};\n", { headers: { "Content-Type": "application/javascript; charset=utf-8" } }));
   } }
@@ -101,6 +117,9 @@ function cutHtml(h) {
 const soonNote = n => ({ subject: n.subject, title: n.title, read: n.read, exams: n.exams, intro: n.intro, soon: true, soonLock: true });
 const soonTest = t => { const o = {}; for (const k in t) if (!["questions", "secs"].includes(k)) o[k] = t[k];
   o.questions = (t.questions || []).map(q => (q && q.section ? { section: q.section } : {})); o.soon = true; o.soonLock = true; return o; };
+// locked by a test series (Admin → Test series): only the name is sent, marked why ("paid" or "soon")
+const lockNote = (n, why) => ({ ...soonNote(n), seriesLock: why });
+const lockTest = (t, why) => ({ ...soonTest(t), seriesLock: why });
 const preview = n => {
   const out = { subject: n.subject, title: n.title, read: n.read, exams: n.exams, intro: n.intro, locked: true };
   if (n.html) out.html = cutHtml(n.html);
@@ -109,15 +128,16 @@ const preview = n => {
   return out;
 };
 // What a visitor who is not logged in gets from a data file. If anything goes wrong they get nothing (never the full file).
-async function guestData(res, name) {
+async function guestData(res, name, locks) {
+  const L = locks || { tests: {}, notes: {} };
   const now = Date.now(), later = o => o && o.publishAt && +o.publishAt > now;
   let out = name === "SUBJECTS" ? [] : {}, text = "";
   try {
     if (!res.ok) throw new Error("missing");
     text = await res.text();
     const { data } = readData(text, name);
-    if (name === "NOTES") for (const k in data) { const n = data[k]; if (!later(n)) out[k] = n.soon ? soonNote(n) : n.free ? n : preview(n); }
-    if (name === "TESTS") for (const k in data) { const t = data[k]; if (t && t.free && !t.soon && !later(t)) out[k] = t; }
+    if (name === "NOTES") for (const k in data) { const n = data[k]; if (!later(n)) out[k] = L.notes[k] ? lockNote(n, L.notes[k]) : n.soon ? soonNote(n) : n.free ? n : preview(n); }
+    if (name === "TESTS") for (const k in data) { const t = data[k]; if (t && L.tests[k]) out[k] = lockTest(t, L.tests[k]); else if (t && t.free && !t.soon && !later(t)) out[k] = t; }
     if (name === "SUBJECTS") out = data.map(s => ({ ...s, chapters: s.chapters.map(c => later(c) ? { ...c, ready: false } : c) }));
   } catch (e) {
     // the chapter list holds no notes, so if it can't be read it is sent as it is; notes and tests are never sent unread
@@ -138,15 +158,16 @@ async function freeDeck(env, url, path) {
 }
 
 // Removes anything whose publishAt time hasn't come yet (admins still see everything).
-async function hideScheduled(res, name) {
+async function hideScheduled(res, name, locks) {
+  const L = locks || { tests: {}, notes: {} };
   const text = await res.text(), mark = "window." + name + " = ", i = text.indexOf(mark);
   if (i < 0) throw new Error("shape");
   const body = text.slice(i + mark.length).trim().replace(/;\s*$/, "");
   const data = JSON.parse(body), now = Date.now(), later = o => o && o.publishAt && +o.publishAt > now;
   let out = data;
-  if (name === "NOTES") { out = {}; for (const k in data) if (!later(data[k])) out[k] = data[k] && data[k].soon ? soonNote(data[k]) : data[k]; }
+  if (name === "NOTES") { out = {}; for (const k in data) if (!later(data[k])) out[k] = data[k] && L.notes[k] ? lockNote(data[k], L.notes[k]) : data[k] && data[k].soon ? soonNote(data[k]) : data[k]; }
   // tests: no answers or solutions for students (they come from /api/tests/key after submitting); Free tests stay complete
-  if (name === "TESTS") { out = {}; for (const k in data) if (!later(data[k])) { const t = data[k]; out[k] = t && t.soon ? soonTest(t) : t && !isFree(t) ? stripTest(t) : t; } }
+  if (name === "TESTS") { out = {}; for (const k in data) if (!later(data[k])) { const t = data[k]; out[k] = t && L.tests[k] ? lockTest(t, L.tests[k]) : t && t.soon ? soonTest(t) : t && !isFree(t) ? stripTest(t) : t; } }
   if (name === "LIVE_TESTS") out = data.filter(x => !later(x));
   if (name === "SUBJECTS") out = data.map(s => ({ ...s, chapters: s.chapters.map(c => later(c) ? { ...c, ready: false } : c) }));
   if (name === "DAILY") { const today = new Date(now + 5.5 * 3600e3).toISOString().slice(0, 10); out = {}; for (const d in data) if (d <= today) out[d] = data[d]; }
@@ -166,4 +187,14 @@ async function lockCourses(res, env, user) {
     }) })) };
   });
   return new Response(head + "window.COURSES = " + JSON.stringify(out) + ";\n", { status: 200, headers: { "Content-Type": "application/javascript; charset=utf-8", "Cache-Control": "private, no-cache" } });
+}
+
+// Student accounts switch, read from data/site.js (SITE.accounts.students === true means ON). Checked every 30 seconds.
+let ACC = { t: 0, off: true };
+async function accountsOff(env, request) {
+  if (Date.now() < ACC.t) return ACC.off;
+  let off = true;
+  try { if (env.ASSETS) { const r = await env.ASSETS.fetch(new Request(new URL("/data/site.js", request.url))); if (r.ok) { const { data } = readData(await r.text(), "SITE"); off = !(data && data.accounts && data.accounts.students === true); } } } catch (e) { off = ACC.off; }
+  ACC = { t: Date.now() + 30 * 1000, off };
+  return off;
 }
