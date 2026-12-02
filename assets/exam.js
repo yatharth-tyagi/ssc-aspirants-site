@@ -5,7 +5,8 @@
 (function () {
   // same as SSCTiers in site.js (this file runs before site.js)
   const SSCTiers = window.SSCTiers || (ex => ex.tiers && ex.tiers.length ? ex.tiers : [{ id: "t1", name: ex.stage || "Tier 1", minutes: parseInt(ex.time) || 60, plus: 2, minus: 0.5, negative: ex.negative || "", pattern: ex.pattern || [] }]);
-  const ex = (window.EXAMS || []).find(e => e.id === document.body.dataset.exam);
+  const ex = (window.EXAMS || []).find(e => e.id === (document.body.dataset.exam || new URLSearchParams(location.search).get("e")));
+  if (ex && !document.body.dataset.exam) { document.body.dataset.title = ex.name; document.title = ex.name + " – Exam Pattern, Mock Tests & PYQs | SSCAspirants_Official"; }
   const box = document.getElementById("content");
   if (!ex) { box.innerHTML = '<p>Exam not found. <a href="mock-tests.html">See all exams</a></p>'; return; }
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -85,7 +86,7 @@
   box.innerHTML = `
   <style>
   .ex-hero{position:relative;overflow:hidden;border-radius:22px;padding:clamp(22px,4vw,36px);color:#fff;display:flex;flex-wrap:wrap;gap:22px;align-items:center;
-    background:radial-gradient(circle at 90% 120%,#C9962E55 0,transparent 45%),linear-gradient(135deg,#1F3A93 0%,#141B38 100%);box-shadow:var(--shadow)}
+    background:radial-gradient(circle at 90% 120%,#FF8A0040 0,transparent 45%),linear-gradient(135deg,var(--pri) 0%,var(--side) 100%);box-shadow:var(--shadow)}
   .ex-ic{flex:none;width:92px;height:92px;border-radius:24px;display:grid;place-items:center;font:700 1.25rem var(--fh);border:3px solid #F5C451}
   .ex-hero h2{color:#fff;font-size:clamp(1.8rem,4vw,2.5rem)}
   .ex-hero p{margin:4px 0 0;color:#DDE3FF}
@@ -125,7 +126,7 @@
   .empty span{color:var(--muted);font-size:.92rem}
   </style>
   <section class="ex-hero">
-    <span class="ex-ic" style="background:${ex.color}">${esc(ex.short)}</span>
+    <span class="ex-ic" data-exic="${esc(ex.id)}" data-size="92" style="background:${ex.color}">${esc(ex.short)}</span>
     <div style="flex:1 1 320px">
       <span class="pill gold">${esc(ex.level)}</span>
       <h2 style="margin-top:8px">${esc(ex.name)}</h2>
@@ -139,7 +140,7 @@
   ${TABS.map(([id]) => `<section class="panel" role="tabpanel" id="panel-${id}" aria-labelledby="tab-${id}" hidden>${PANELS[id]}</section>`).join("")}
   <section>
     <div class="sec-head"><h2>Other SSC exams</h2></div>
-    <div class="chips">${EXAMS.filter(e => e.id !== ex.id).map(e => `<a class="chip" href="${e.page}" style="text-decoration:none">${esc(e.name)}</a>`).join("")}</div>
+    <div class="chips">${EXAMS.filter(e => e.id !== ex.id).map(e => `<a class="chip" href="${esc(e.page || ("exam.html?e=" + encodeURIComponent(e.id)))}" style="text-decoration:none">${esc(e.name)}</a>`).join("")}</div>
   </section>`;
 
   // ---------- tabs ----------

@@ -1,3 +1,59 @@
+// ---- Icons (Admin can pick one of these for an exam or subject, or upload a picture) ----
+(function () {
+  const P = {
+    graduation: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 2 3 3.5 6 3.5s6-1.5 6-3.5v-5M22 9v6"/>',
+    pen: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+    briefcase: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>',
+    shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/>',
+    badge: '<circle cx="12" cy="8" r="5"/><path d="M8.5 12.5L7 22l5-3 5 3-1.5-9.5"/>',
+    keyboard: '<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',
+    clipboard: '<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/>',
+    gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+    star: '<path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/>',
+    landmark: '<path d="M3 21h18M5 21V10M9 21V10M15 21V10M19 21V10M2 10l10-7 10 7z"/>',
+    scroll: '<path d="M8 21h11a2 2 0 0 0 2-2v-1H10v1a2 2 0 0 1-2 2zM8 21a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h11a2 2 0 0 1 2 2v13"/><path d="M10 7h4M10 11h4"/>',
+    globe: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/>',
+    rupee: '<path d="M6 3h12M6 8h12M6 13h3a5 5 0 0 0 0-10M6 13l9 8"/>',
+    flask: '<path d="M9 3h6M10 3v6L4 19a2 2 0 0 0 1.7 3h12.6A2 2 0 0 0 20 19l-6-10V3"/><path d="M7 15h10"/>',
+    calculator: '<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8M8 11h2M14 11h2M8 15h2M14 15h2M8 19h2M14 19h2"/>',
+    brain: '<path d="M9 3a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3zM15 3a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-3 3 3 3 0 0 1-3-3"/>',
+    abc: '<path d="M3 17l3-10 3 10M4 14h4M12 7h3a2 2 0 0 1 0 4h-3zm0 4h3.5a2 2 0 0 1 0 4H12zM21 9a3 3 0 1 0 0 6"/>',
+    hindi: '<path d="M4 6h16M8 6v4a3 3 0 0 0 6 0M15 6v12M11 13c-2 0-3 1-3 3s2 3 4 2"/>',
+    book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
+    notes: '<path d="M4 5h7v14H4zM13 5h7v14h-7z"/>',
+    test: '<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>',
+    clock: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/>',
+    calendar: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>',
+    trophy: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
+    target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+    run: '<circle cx="14" cy="4" r="2"/><path d="M8 21l3-6 3 2v5M6 12l3-4 4 1 3 4 3 1M11 15l-2-4"/>',
+    ruler: '<path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/>',
+    chart: '<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-6"/>',
+    bulb: '<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/>',
+    map: '<path d="M1 6v16l7-4 8 4 7-4V2l-7 4-8-4z"/><path d="M8 2v16M16 6v16"/>',
+    keyboard2: '<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h12M6 14h12"/>',
+    gift: '<path d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>',
+    news: '<path d="M4 4h13v16H6a2 2 0 0 1-2-2zM17 8h3v10a2 2 0 0 1-2 2"/><path d="M8 8h5M8 12h5M8 16h3"/>',
+    police: '<path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/><path d="M12 8l1.2 2.5 2.8.4-2 2 .5 2.7L12 14.3 9.5 15.6l.5-2.7-2-2 2.8-.4z"/>',
+    train: '<rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M9 17l-2 4M15 17l2 4M9 14h.01M15 14h.01"/>'
+  };
+  const EXAM_DEF = { cgl: ["graduation", "#1E1B6B"], chsl: ["pen", "#B45309"], mts: ["briefcase", "#0F766E"], gd: ["shield", "#9F1239"], cpo: ["police", "#1D4ED8"], steno: ["keyboard", "#7C3AED"], sp: ["clipboard", "#047857"], je: ["gear", "#B91C1C"] };
+  const SUB_DEF = { polity: ["landmark", "#1E1B6B"], history: ["scroll", "#9A3412"], geography: ["globe", "#0E7490"], economy: ["rupee", "#047857"], science: ["flask", "#7C3AED"], maths: ["calculator", "#B45309"], reasoning: ["brain", "#BE185D"], english: ["abc", "#1D4ED8"], hindi: ["hindi", "#C2410C"] };
+  const svg = (n, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n] || P.book}</svg>`;
+  const okImg = u => /^(https:\/\/|assets\/uploads\/)[^"'<>\s]+$/i.test(u || "");
+  const okCol = c => /^#[0-9a-f]{6}$/i.test(c || "");
+  // badge: picture if uploaded, else the chosen (or default) icon on the chosen colour
+  function badge(o, def, size, cls) {
+    const name = (o && o.icon && P[o.icon]) ? o.icon : def[0], col = okCol(o && o.icolor) ? o.icolor : def[1];
+    if (o && okImg(o.img)) return `<span class="ic-badge ${cls || ""}" style="width:${size}px;height:${size}px;background:#fff"><img src="${o.img}" alt="" loading="lazy"></span>`;
+    return `<span class="ic-badge ${cls || ""}" style="width:${size}px;height:${size}px;background:linear-gradient(135deg,${col},${col}cc)">${svg(name, Math.round(size * .5))}</span>`;
+  }
+  window.SSCIcons = { names: Object.keys(P), svg,
+    exam: (ex, size = 54) => badge(ex, EXAM_DEF[ex && ex.id] || ["book", "#1E1B6B"], size),
+    subject: (s, size = 40) => badge(s, SUB_DEF[s && s.id] || ["book", "#1E1B6B"], size),
+    named: (name, col, size = 44) => badge({ icon: name, icolor: col }, ["book", "#1E1B6B"], size),
+    examColor: id => (EXAM_DEF[id] || [0, "#1E1B6B"])[1], subjectColor: id => (SUB_DEF[id] || [0, "#1E1B6B"])[1] };
+})();
 // ---- secure tests: answers and solutions come from the server after the student submits (GET /api/tests/key) ----
 window.SSCKey = async function (ids) {
   ids = [].concat(ids || []).filter(id => window.TESTS && TESTS[id] && TESTS[id].keyless);
@@ -110,7 +166,7 @@ window.SSC_LABEL_DEFS = [
 })();
 (function () {
   const IG = "https://www.instagram.com/sscaspirants_official/";
-  const NAV = [
+  const NAV = window.SSC_NAV_DEF = [
     ["home.html", "Home", "home", '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'],
     ["jobs.html", "Jobs Update", "jobs", '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>'],
     ["courses.html", "Courses", "courses", '<path d="M2 8l10-5 10 5-10 5z"/><path d="M6 10v5c0 2 3 4 6 4s6-2 6-4v-5M22 8v6"/>'],
@@ -229,10 +285,31 @@ window.SSC_LABEL_DEFS = [
   main.appendChild(content);
   const foot = document.createElement("footer");
   foot.className = "foot"; foot.id = "about";
-  foot.innerHTML = `<span data-shell="foot1">${SH.foot1 != null ? clean(SH.foot1) : `© ${new Date().getFullYear()} SSCAspirants_Official · Created by an idiot and created for idiots`}</span>
+  foot.innerHTML = `<span data-shell="foot1">${SH.foot1 != null ? clean(SH.foot1) : `© ${new Date().getFullYear()} SSCAspirants_Official · No excuses. Only selection.`}</span>
     <span data-shell="foot2">${SH.foot2 != null ? clean(SH.foot2) : `Notes, mock tests and PYQs for SSC exams · <a href="${IG}" target="_blank" rel="noopener">@SSCAspirants_Official</a>`}</span>`;
   foot.insertAdjacentHTML("beforeend", `<span class="foot-links"><a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms of Use</a> · <a href="contact.html">Contact</a></span>`);
   main.appendChild(foot);
+
+  // ---- exam boxes everywhere come from data/exams.js (Admin → Website → Exams), with their icons ----
+  const examSub = e => { const T = window.SSCTiers ? SSCTiers(e) : e.tiers || [], n = T.map(t => t.name);
+    const tiers = n.length > 1 ? (n.every(x => /^Tier\s*/i.test(x)) ? "Tier " + n.map(x => x.replace(/^Tier\s*/i, "")).join(" & ") : n.join(" & ")) : "";
+    return [e.card || e.level || "", tiers].filter(Boolean).join(" · "); };
+  const examHref = e => e.page || "exam.html?e=" + encodeURIComponent(e.id);
+  window.SSC_examHref = examHref;
+  document.querySelectorAll("[data-exams]").forEach(g => {
+    const T = window.TESTS || {}, withN = g.dataset.exams === "count";
+    g.innerHTML = shownExams().map(e => { const n = withN ? Object.values(T).filter(t => t && t.exam === e.id && !t.soonLock).length : 0;
+      return `<a class="exam" href="${esc(examHref(e))}">${SSCIcons.exam(e, 54)}<span><b>${esc(e.name)}</b><span>${esc(examSub(e))}</span>${withN ? `<span class="ex-count">${n ? n + (n === 1 ? " test" : " tests") : "Tests coming soon"}</span>` : ""}</span></a>`; }).join("");
+  });
+  // ---- join buttons (Admin → Website → Join / notify buttons) where a page has <div data-join> ----
+  const JN = SITE.join || {}, okJ = (u, re) => re.test(u || "");
+  document.querySelectorAll("[data-join]").forEach(el => {
+    const wa = okJ(JN.whatsapp, /^https:\/\/(chat\.whatsapp\.com|whatsapp\.com|www\.whatsapp\.com|wa\.me)\/[^\s"'<>]+$/i) ? JN.whatsapp : "", tg = okJ(JN.telegram, /^https:\/\/(t\.me|telegram\.me)\/[^\s"'<>]+$/i) ? JN.telegram : "";
+    if (!wa && !tg) { el.remove(); return; }
+    el.className = "card join-box"; el.innerHTML = `<b>🔔 ${esc(JN.text || "Get new tests, notes and job alerts first")}</b><span class="join-btns">${wa ? `<a class="btn join-wa" href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>` : ""}${tg ? `<a class="btn join-tg" href="${esc(tg)}" target="_blank" rel="noopener">Telegram</a>` : ""}</span>`;
+  });
+  document.querySelectorAll("[data-exic]").forEach(el => { const e = (window.EXAMS || []).find(x => x.id === el.dataset.exic); if (e) el.outerHTML = SSCIcons.exam(e, +el.dataset.size || 54); });
+  document.querySelectorAll("[data-subic]").forEach(el => { const x = (window.SUBJECTS || []).find(y => y.id === el.dataset.subic); el.outerHTML = SSCIcons.subject(x || { id: el.dataset.subic }, +el.dataset.size || 40); });
 
   // ---- page edits made with "✎ Edit page" (stored in data/site.js) ----
   const pageId = (location.pathname.split("/").pop() || "index").replace(/\.html$/, "") || "index";

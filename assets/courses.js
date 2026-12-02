@@ -15,7 +15,7 @@
 
   function card(c, joined) {
     const n = lessons(c).length;
-    return `<a class="ccard" href="course.html?id=${encodeURIComponent(c.id)}"><div class="ccov" style="--c:${E(c.color || "#1F3A93")};background:linear-gradient(135deg,${E(c.color || "#1F3A93")},#141B38)"><span class="tag">${c.type === "full" ? L("crs.full") : L("crs.subject")}</span><b>${E(c.title)}</b></div>
+    return `<a class="ccard" href="course.html?id=${encodeURIComponent(c.id)}"><div class="ccov" style="--c:${E(c.color || "#1E1B6B")};background:${/^(https:\/\/|assets\/uploads\/)[^"'()\s]+$/i.test(c.cover || "") ? `linear-gradient(180deg,#0000 30%,#000a),url('${E(c.cover)}') center/cover` : `linear-gradient(135deg,${E(c.color || "#1E1B6B")},#0d0b3a)`}">${window.SSCIcons ? `<span class="cico">${c.type === "full" ? SSCIcons.exam((window.EXAMS || []).find(x => x.id === (c.exams || [])[0]) || { id: (c.exams || [])[0] }, 40) : SSCIcons.subject((window.SUBJECTS || []).find(x => x.id === (c.subjects || [])[0]) || { id: (c.subjects || [])[0] }, 40)}</span>` : ""}<span class="tag">${c.type === "full" ? L("crs.full") : L("crs.subject")}</span><b>${E(c.title)}</b></div>
       <div class="cbody"><div class="cmeta"><span>${(c.exams || []).map(exName).map(E).join(", ") || "All SSC exams"}</span><span>${n} lesson${n === 1 ? "" : "s"}</span></div>
       <div class="cmeta"><span>${c.type === "full" ? "All subjects" : (c.subjects || []).map(subName).map(E).join(", ")}</span>${c.validity ? `<span>${E(c.validity)}</span>` : ""}</div>
       <div class="price">${joined ? `<span class="pill ok">${L("crs.joined")}</span>` : priceHtml(c)}</div></div></a>`;

@@ -423,6 +423,7 @@
       if (!c) { c = { id: cid, title, sub: $("nDesc").value.trim() }; s.chapters.push(c); }
       c.title = title; c.sub = $("nDesc").value.trim() || c.sub || ""; c.ready = true;
       if (note.publishAt) c.publishAt = note.publishAt; else delete c.publishAt;
+      note.added = old.added || new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
       D.NOTES[cid] = note;
       say("Publishing… (1 of 2)", "info", true); await save("NOTES");
       say("Publishing… (2 of 2)", "info", true); await save("SUBJECTS");
@@ -479,10 +480,10 @@
       const ex = examById(eid), T = eid === "all" ? [{ id: "t1", name: "All tiers" }] : tiersOf(eid);
       const inner = T.filter(tr => !ft || tr.id === ft).map(tr => {
         const tl = mine.filter(([, t]) => eid === "all" || (t.tier || "t1") === tr.id);
-        const types = TYPES.filter(y => !fy || y === fy).map(y => { const l = tl.filter(([, t]) => t.type === y); return l.length ? `<div class="mt-type"><h5>${y} · ${l.length}</h5><div class="list">${l.map(testItem).join("")}</div></div>` : ""; }).join("");
+        const types = TYPES.filter(y => !fy || y === fy).map(y => { const l = tl.filter(([, t]) => t.type === y); return l.length ? `<div class="mt-type"><h5>${y} · ${l.length} <button class="btn btn-out btn-sm" type="button" data-addhere="${E(eid)}|${E(tr.id)}|${E(y)}" style="min-height:28px;padding:2px 10px;margin-left:8px">＋ Add ${E(y.toLowerCase())} here</button></h5><div class="list">${l.map(testItem).join("")}</div></div>` : ""; }).join("");
         return types || T.length > 1 ? `<div class="mt-tier">${T.length > 1 ? `<h4>${E(tr.name)}</h4>` : ""}${types || `<div class="mt-empty">No tests here yet.</div>`}</div>` : "";
       }).join("");
-      html += `<div class="mt-ex"><h3 style="background:${ex ? ex.color : "linear-gradient(135deg,#475467,#1E2433)"}">${E(examName(eid))} <span>${mine.length} test${mine.length === 1 ? "" : "s"}</span></h3>${inner || `<div class="mt-tier"><div class="mt-empty">No tests here yet. Press ＋ New test.</div></div>`}</div>`;
+      html += `<div class="mt-ex"><h3 style="background:${ex ? ex.color : "linear-gradient(135deg,#475467,#1E2433)"}">${E(examName(eid))} <span>${mine.length} test${mine.length === 1 ? "" : "s"}</span><button class="btn btn-sm" type="button" data-addhere="${E(eid)}||" style="margin-left:auto;background:#fff;color:var(--pri);min-height:30px;padding:2px 12px">＋ Add test for ${E(examName(eid))}</button></h3>${inner || `<div class="mt-tier"><div class="mt-empty">No tests here yet. Press ＋ New test.</div></div>`}</div>`;
     });
     $("tList").innerHTML = html || `<div class="mt-empty">No tests yet. Press ＋ New test to make your first one.</div>`;
   }
@@ -490,6 +491,8 @@
       <a class="btn btn-out btn-sm" href="test.html?id=${encodeURIComponent(id)}" target="_blank" rel="noopener">Open</a>
       <button class="btn btn-out btn-sm" type="button" data-edit="${E(id)}">Edit</button><button class="btn btn-out btn-sm" type="button" data-copy="${E(id)}">Copy</button><button class="btn btn-del btn-sm" type="button" data-del="${E(id)}">Delete</button></div>`;
   $("tList").addEventListener("click", async e => {
+    const ah = e.target.closest("[data-addhere]");
+    if (ah) { const [exam, tier, type] = ah.dataset.addhere.split("|"); edTo(tEdHome); resetTest({ exam, tier, type: type || "Full mock test" }); openEd(); return; }
     const ed = e.target.closest("[data-edit]"), cp = e.target.closest("[data-copy]"), del = e.target.closest("[data-del]");
     if (ed) { edTo(tEdHome); loadTest(ed.dataset.edit); }
     if (cp) { edTo(tEdHome); loadTest(cp.dataset.copy); editing = null; $("tTitle").value += " (copy)"; $("tFormTitle").textContent = "New test (copy)"; $("tOpen").hidden = true; }
@@ -499,7 +502,7 @@
   });
 
   // ---------- step 1: where it goes ----------
-  function fillExamSel() { $("tExam").innerHTML = D.EXAMS.map(x => `<option value="${E(x.id)}">${E(x.name)}</option>`).join("") + `<option value="all">All SSC exams (common)</option>`; }
+  function fillExamSel() { $("tExam").innerHTML = D.EXAMS.map(x => `<option value="${E(x.id)}">${E(x.name)}</option>`).join("") + `<option value="all">★ All SSC exams – shows under every exam</option>`; }
   function fillTierSel(keep) {
     const T = tiersOf($("tExam").value);
     $("tTier").innerHTML = T.map(t => `<option value="${E(t.id)}">${E(t.name)}</option>`).join("");
@@ -740,14 +743,19 @@
     if (v != null && list.some(s => s.id === v)) $("tSubj").value = v;
     if (isTeacher()) { [...$("tType").options].forEach(o => o.hidden = !/^(Subject-wise test|Chapter test)$/.test(o.value)); if (!/^(Subject-wise test|Chapter test)$/.test($("tType").value)) { $("tType").value = "Subject-wise test"; typeUi(); } $("tLiveW").hidden = true; $("tLive").checked = false; }
   }
-  function resetTest() {
+  function resetTest(pre) {
     editing = null; tQs = []; tSecs = []; openQ = -1; qLang = "en"; $("tFormTitle").textContent = "New test"; $("tOpen").hidden = true;
-    fillExamSel(); const fe = $("mfExam").value; if (fe) $("tExam").value = fe; fillTierSel($("mfTier").value);
-    $("tType").value = $("mfType").value || "Full mock test"; typeUi();
+    let last = {}; try { last = JSON.parse(localStorage.getItem("ssc-admin-last-test") || "{}"); } catch (er) {}
+    const P = pre || { exam: $("mfExam").value || last.exam, tier: $("mfTier").value || ($("mfExam").value ? "" : last.tier), type: $("mfType").value || last.type };
+    fillExamSel(); if (P.exam && [...$("tExam").options].some(o => o.value === P.exam)) $("tExam").value = P.exam; fillTierSel(P.tier || "");
+    $("tType").value = P.type || "Full mock test"; typeUi();
     ["tTitle", "tYear", "tShift"].forEach(k => $(k).value = ""); $("tMin").value = 60; $("tPlus").value = 2; $("tMinus").value = 0.5;
     $("tLive").checked = true; $("tSect").checked = false; $("tStrict").checked = false; whenSet("tWhen", null);
     fillSubjSel("");
     if (curTier() && !isTeacher()) $("tPreset").click(); else { drawSecs(); drawQs(); }
+    // suggested name, e.g. "SSC GD – Full mock test 2" (change it if you like)
+    const ex0 = $("tExam").value, ty0 = $("tType").value, n0 = Object.values(D.TESTS).filter(t => t.exam === ex0 && t.type === ty0).length + 1, tr0 = curTier();
+    $("tTitle").value = `${examName(ex0)}${tr0 && ex0 !== "all" && tiersOf(ex0).length > 1 ? " " + tr0.name : ""} – ${ty0} ${n0}`;
   }
   $("tNew").addEventListener("click", () => { edTo(tEdHome); resetTest(); openEd(); });
   function loadTest(id) {
@@ -784,7 +792,11 @@
       t.sectional = true; t.sections = names.map(n => ({ name: n, minutes: ((tSecs.find(s => s.name === n) || {}).minutes) || 15 }));
       t.minutes = t.sections.reduce((s, x) => s + x.minutes, 0);
     } else if (tSecs.length > 1) t.sections = tSecs.filter(s => qs.some(q => q.section === s.name)).map(s => ({ name: s.name, minutes: s.minutes || 0 }));
+    const old = (editing && D.TESTS[editing]) || {};
+    if (old.free) t.free = true;
+    t.added = old.added || new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
     D.TESTS[id] = t;
+    try { localStorage.setItem("ssc-admin-last-test", JSON.stringify({ exam, tier: tr ? tr.id : "", type })); } catch (er) {}
     const link = "test.html?id=" + id, entry = { name: title, type, exams: examName(exam) + (tr && exam !== "all" && tiersOf(exam).length > 1 ? " · " + tr.name : ""), questions: qs.length, minutes: t.minutes, marking: `+${t.plus} / −${t.minus}`, link };
     if (t.publishAt) entry.publishAt = t.publishAt;
     const i = D.LIVE.findIndex(l => l.link === link);
@@ -865,15 +877,17 @@
   // =====================================================================
   // WEBSITE (menu, name, footer, exams, subjects, topics, page edits)
   // =====================================================================
-  const NAVD = [["home.html", "Home"], ["mock-tests.html", "Mock Tests"], ["live-tests.html", "Live Tests"], ["notes.html", "Notes"], ["pyq.html", "PYQ Papers"], ["rank-calculator.html", "Rank Calculator"], ["daily-quiz.html", "Daily Quiz"], ["leaderboard.html", "Leaderboard"], ["home.html#about", "About"]];
+  const NAVD = (window.SSC_NAV_DEF || []).map(([h, n]) => [h, n]);
   let navRows = [];
   function drawWebsite() {
-    const pages = [["home.html", "Home"], ["privacy.html", "Privacy Policy"], ["terms.html", "Terms of Use"], ["contact.html", "Contact"], ["mock-tests.html", "Mock Tests"], ["live-tests.html", "Live Tests"], ["notes.html", "Notes"], ["rank-calculator.html", "Rank Calculator"], ["pyq.html", "PYQ Papers"], ["rank-calculator.html", "Rank Calculator"], ["daily-quiz.html", "Daily quiz"], ["leaderboard.html", "Leaderboard"], ["account.html", "Account details"], ...D.EXAMS.map(x => [x.page, x.name + " page"])];
+    const FREEP = [["free.html", "Free Resources"], ["calendar.html", "Exam calendar"], ["exam-guide.html", "Exam guides"], ["cutoffs.html", "Cut-offs"], ["physical-test.html", "Physical test"], ["age-calculator.html", "Age calculator"], ["salary-calculator.html", "Salary calculator"], ["current-affairs.html", "Current affairs"], ["quizzes.html", "Topic quizzes"], ["gk.html", "Static GK"], ["vocab.html", "Word of the day"], ["formulas.html", "Formulas"], ["typing-test.html", "Typing test"], ["study-planner.html", "Study planner"], ["blog.html", "Blog"]];
+    const seen = new Set(), pages = [...NAVD.filter(([h]) => !h.includes("#")), ["privacy.html", "Privacy Policy"], ["terms.html", "Terms of Use"], ["contact.html", "Contact"], ["account.html", "Account details"], ...FREEP, ...D.EXAMS.map(x => [x.page || "exam.html?e=" + x.id, x.name + " page"])]
+      .filter(([u]) => !seen.has(u) && seen.add(u));
     const edited = (D.SITE.pages || {});
-    $("wPages").innerHTML = pages.map(([u, n]) => `<div class="item"><span class="t"><b>${E(n)}</b><span>${E(u)}${edited[u.replace(/\.html$/, "")] ? " · has your edits" : ""}</span></span><a class="btn btn-out btn-sm" href="${E(u)}?edit=1" target="_blank" rel="noopener">✎ Edit page</a></div>`).join("");
+    $("wPages").innerHTML = pages.map(([u, n]) => `<div class="item"><span class="t"><b>${E(n)}</b><span>${E(u)}${edited[u.replace(/\.html$/, "")] ? " · has your edits" : ""}</span></span><a class="btn btn-out btn-sm" href="${E(u)}${u.includes("?") ? "&" : "?"}edit=1" target="_blank" rel="noopener">✎ Edit page</a></div>`).join("");
     const sh = D.SITE.shell || {};
     $("wBrand").value = sh.brand || ""; $("wEmail").value = sh.email || ""; $("wFoot1").value = sh.foot1 ? sh.foot1.replace(/<[^>]+>/g, "") : ""; $("wFoot2").value = sh.foot2 ? sh.foot2.replace(/<[^>]+>/g, "") : "";
-    $("wFoot1").placeholder = "© SSCAspirants_Official · Created by an idiot and created for idiots"; $("wFoot2").placeholder = "Notes, mock tests and PYQs for SSC exams · @SSCAspirants_Official";
+    $("wFoot1").placeholder = "© SSCAspirants_Official · No excuses. Only selection."; $("wFoot2").placeholder = "Notes, mock tests and PYQs for SSC exams · @SSCAspirants_Official";
     const nv = sh.nav || {};
     navRows = NAVD.map(([h, n]) => ({ h, n: (nv[h] && nv[h].label) || n, def: n, hide: !!(nv[h] && nv[h].hide), own: false }))
       .concat((sh.links || []).map(l => ({ h: l.href, n: l.label, hide: !!l.hide, own: true })));
@@ -912,9 +926,27 @@
       <label class="f wide">Negative marking (shown to students)<input data-t="negative" value="${E(t.negative || "")}"></label>
       <label class="f wide">Pattern – one section per line: Section | Questions | Marks | Minutes<textarea data-t="pattern" style="min-height:120px">${E((t.pattern || []).map(r => r.join(" | ")).join("\n"))}</textarea></label></div>
       <div style="margin-top:8px"><button class="btn btn-del btn-sm" type="button" data-trdel>Remove this tier</button></div></div>`;
+  const iconPick = (o, def, attr, dcol) => { const names = (window.SSCIcons && SSCIcons.names) || [];
+    return `<div class="f wide">Icon <span class="muted" style="font-weight:400">– pick one, or upload your own picture (square works best)</span>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px"><span data-icprev>${window.SSCIcons ? def(o, 48) : ""}</span>
+        <select ${attr}="icon" style="min-height:40px;border:1px solid var(--line);border-radius:9px;padding:0 8px">${["", ...names].map(n => `<option value="${n}"${(o.icon || "") === n ? " selected" : ""}>${n || "Default"}</option>`).join("")}</select>
+        <label style="display:flex;gap:6px;align-items:center;font-weight:600">Colour <input type="color" ${attr}="icolor" value="${/^#[0-9a-f]{6}$/i.test(o.icolor || "") ? o.icolor : dcol}" data-dcol="${dcol}" style="width:44px;height:36px;padding:2px"></label>
+        <input ${attr}="img" value="${E(o.img || "")}" placeholder="Picture (upload or paste link)" style="flex:1 1 200px;min-height:40px;border:1px solid var(--line);border-radius:9px;padding:0 10px">
+        <button class="btn btn-out btn-sm" type="button" data-icup>⬆ Upload</button><button class="btn btn-out btn-sm" type="button" data-icclr>Use icon</button></div></div>`; };
+  // live preview + upload for the icon picker
+  async function iconEvent(e, box, read, prev) {
+    if (e.target.closest("[data-icup]")) { e.preventDefault(); const inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*";
+      inp.onchange = async () => { const f = inp.files[0]; if (!f) return; if (f.size > 2 * 1024 * 1024) return say("Picture is bigger than 2 MB.", "err");
+        const name = "assets/uploads/icon-" + Date.now().toString(36) + "-" + f.name.toLowerCase().replace(/[^a-z0-9.]+/g, "-").slice(-40);
+        try { say("Uploading picture…", "info", true); await writeB64(name, b64FromBytes(new Uint8Array(await f.arrayBuffer())), "Admin: upload icon"); box.querySelector('[data-k="img"],[data-sk="img"]').value = name; read(); prev(); say("Picture uploaded. Press Save.", "ok"); }
+        catch (er) { say("Could not upload: " + er.message, "err"); } }; inp.click(); return true; }
+    if (e.target.closest("[data-icclr]")) { e.preventDefault(); box.querySelector('[data-k="img"],[data-sk="img"]').value = ""; read(); prev(); return true; }
+    return false;
+  }
   function drawExams() {
     $("wExams").innerHTML = D.EXAMS.map((x, i) => `<details class="item" data-e="${i}" style="display:block"><summary style="cursor:pointer;font-weight:700">${E(x.name || "New exam")} ${x.hide ? '<span class="pill soon">Hidden</span>' : ""}</summary>
       <div class="form" style="margin-top:12px">${Object.keys(LBL).map(k => `<label class="f${k === "posts" ? " wide" : ""}">${LBL[k]}<input data-k="${k}" value="${E(x[k] || "")}" ${k === "page" ? "readonly" : ""}></label>`).join("")}
+      ${iconPick(x, (o, z) => SSCIcons.exam(o, z), "data-k", SSCIcons.examColor(x.id))}
       <div class="f wide">Tiers (Tier 1, Tier 2 … or Paper 1, Paper 2) – each has its own pattern; "⚡ Use exam pattern" in Mock tests uses these
         <div class="tiers" style="display:flex;flex-direction:column;gap:10px;margin-top:6px">${window.SSCTiers(x).map(tierBox).join("")}</div>
         <div><button class="btn btn-out btn-sm" type="button" data-tradd>＋ Add tier</button></div></div>
@@ -925,7 +957,7 @@
   }
   function readExams() {
     $("wExams").querySelectorAll("[data-e]").forEach(box => { const x = D.EXAMS[+box.dataset.e];
-      box.querySelectorAll("input[data-k]").forEach(inp => { if (inp.dataset.k === "show") { if (inp.checked) delete x.hide; else x.hide = true; } else x[inp.dataset.k] = inp.value.trim(); });
+      box.querySelectorAll("input[data-k],select[data-k]").forEach(inp => { if (inp.dataset.k === "show") { if (inp.checked) delete x.hide; else x.hide = true; } else if ((["icon", "img"].includes(inp.dataset.k) && !inp.value.trim()) || (inp.dataset.k === "icolor" && inp.value.toLowerCase() === (inp.dataset.dcol || "").toLowerCase())) delete x[inp.dataset.k]; else x[inp.dataset.k] = inp.value.trim(); });
       x.tiers = [...box.querySelectorAll("[data-tr]")].map((tb, j) => { const g = k => tb.querySelector(`[data-t="${k}"]`).value.trim();
         return { id: "t" + (j + 1), name: g("name") || "Tier " + (j + 1), minutes: +g("minutes") || 60, plus: +g("plus") || 1, minus: +g("minus") || 0, negative: g("negative"),
           pattern: g("pattern").split(/\r?\n/).map(l => l.split("|").map(c => c.trim())).filter(r => r[0]).map(r => [r[0], +r[1] || 0, +r[2] || 0, +r[3] || 0]) }; });
@@ -933,7 +965,10 @@
       box.querySelectorAll("textarea[data-j]").forEach(t => { try { x[t.dataset.j] = JSON.parse(t.value); } catch (e) { throw new Error(`"${t.dataset.j}" of ${x.name} is not written correctly.`); } }); });
   }
   let newExamPages = [], goneExamPages = [];
-  $("wExams").addEventListener("click", e => { const box = e.target.closest("[data-e]"); if (!box) return; const i = +box.dataset.e;
+  const exPrev = box => { try { readExams(); } catch (er) {} const x = D.EXAMS[+box.dataset.e], pv = box.querySelector("[data-icprev]"); if (pv) pv.innerHTML = SSCIcons.exam(x, 48); };
+  $("wExams").addEventListener("change", e => { const box = e.target.closest("[data-e]"); if (box && /^(icon|icolor|img)$/.test(e.target.dataset.k || "")) exPrev(box); });
+  $("wExams").addEventListener("click", async e => { const box = e.target.closest("[data-e]"); if (!box) return; const i = +box.dataset.e;
+    if (await iconEvent(e, box, () => { try { readExams(); } catch (er) {} }, () => exPrev(box))) return;
     if (e.target.closest("[data-tradd]")) { e.preventDefault(); const tl = box.querySelector(".tiers"), n = tl.children.length + 1; tl.insertAdjacentHTML("beforeend", tierBox({ name: "Tier " + n, minutes: 60, plus: 2, minus: 0.5, negative: "", pattern: [] }, n - 1)); return; }
     if (e.target.closest("[data-trdel]")) { e.preventDefault(); const tl = box.querySelector(".tiers"); if (tl.children.length < 2) return say("An exam needs at least one tier.", "err"); if (confirmBox("Remove this tier? Tests in it will show under the first tier.")) e.target.closest("[data-tr]").remove(); return; }
     const mv = e.target.closest("[data-em]"); if (mv) { e.preventDefault(); try { readExams(); } catch (er) { return say(er.message, "err"); } const j = i + +mv.dataset.em; [D.EXAMS[i], D.EXAMS[j]] = [D.EXAMS[j], D.EXAMS[i]]; drawExams(); }
@@ -942,20 +977,20 @@
     try { readExams(); } catch (er) { return say(er.message, "err"); }
     const name = prompt("Name of the new exam (e.g. SSC Delhi Police Constable)"); if (!name) return;
     let id = slug(name).replace(/^ssc-/, ""); const ids = D.EXAMS.map(x => x.id); let k = 2, base = id; while (ids.includes(id)) id = base + "-" + k++;
-    const x = { id, page: "ssc-" + id + ".html", short: name.replace(/^SSC\s+/i, "").split(/\s+/).map(w => w[0]).join("").toUpperCase().slice(0, 5), name, full: name, level: "", posts: "", tiers: [{ id: "t1", name: "Tier 1", minutes: 60, plus: 2, minus: 0.5, negative: "−0.50 per wrong answer", pattern: [] }], pattern: [], color: "linear-gradient(135deg,#1F3A93,#3F62D1)" };
+    const x = { id, page: "exam.html?e=" + id, short: name.replace(/^SSC\s+/i, "").split(/\s+/).map(w => w[0]).join("").toUpperCase().slice(0, 5), name, full: name, level: "", posts: "", tiers: [{ id: "t1", name: "Tier 1", minutes: 60, plus: 2, minus: 0.5, negative: "−0.50 per wrong answer", pattern: [] }], pattern: [], color: "linear-gradient(135deg,#1F3A93,#3F62D1)" };
     D.EXAMS.push(x); newExamPages.push(x); drawExams(); $("wExams").querySelector(`[data-e="${D.EXAMS.length - 1}"]`).open = true; say("Fill in the details, then Save exams.", "info");
   };
   $("wExamSave").onclick = async () => {
     try { readExams(); } catch (er) { return say(er.message, "err"); }
     try {
       say("Saving exams…", "info", true);
-      for (const x of newExamPages.filter(x => D.EXAMS.includes(x))) {
+      for (const x of newExamPages.filter(x => D.EXAMS.includes(x) && /^ssc-[\w-]+\.html$/.test(x.page))) {
         const tpl = await readText("ssc-cgl.html"); if (!tpl) throw new Error("Could not copy an exam page.");
         const html = tpl.replace(/data-exam="[^"]*"/, `data-exam="${x.id}"`).replace(/data-page="exam-[^"]*"/, `data-page="exam-${x.id}"`).replace(/data-title="[^"]*"/, `data-title="${E(x.name)}"`)
           .replace(/<title>[^<]*<\/title>/, `<title>${E(x.name)} – Exam Pattern, Mock Tests & PYQs | SSCAspirants_Official</title>`);
         await writeB64(x.page, b64FromText(html), "Admin: new exam page " + x.page);
       }
-      for (const p of goneExamPages) if (!D.EXAMS.some(x => x.page === p)) await removeFile(p, "Admin: delete exam page " + p);
+      for (const p of goneExamPages) if (/^ssc-[\w-]+\.html$/.test(p || "") && !D.EXAMS.some(x => x.page === p)) await removeFile(p, "Admin: delete exam page " + p);
       newExamPages = []; goneExamPages = [];
       await save("EXAMS"); drawExams(); say("Exams saved. Live in about a minute.", "ok");
     } catch (er) { say("Could not save: " + er.message, "err"); }
@@ -963,7 +998,7 @@
   // subjects and chapters
   function drawSubs() {
     $("wSubs").innerHTML = D.SUBJECTS.map((s, si) => `<details class="item" data-s="${si}" style="display:block"><summary style="cursor:pointer;font-weight:700">${E(s.name)} ${s.hide ? '<span class="pill soon">Hidden</span>' : ""} <span class="muted" style="font-weight:400">· ${s.chapters.length} chapters</span></summary>
-      <div class="form" style="margin-top:10px"><label class="f">Subject name<input data-sk="name" value="${E(s.name)}"></label><label class="f">Hindi name<input data-sk="hi" value="${E(s.hi || "")}"></label></div>
+      <div class="form" style="margin-top:10px"><label class="f">Subject name<input data-sk="name" value="${E(s.name)}"></label><label class="f">Hindi name<input data-sk="hi" value="${E(s.hi || "")}"></label>${iconPick(s, (o, z) => SSCIcons.subject(o, z), "data-sk", SSCIcons.subjectColor(s.id))}</div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin:10px 0"><label style="display:flex;gap:6px;align-items:center;font-weight:600"><input type="checkbox" data-sk="show" ${s.hide ? "" : "checked"}> Show subject</label>
         <button class="btn btn-out btn-sm" type="button" data-sm="-1" ${si ? "" : "disabled"}>↑ Subject</button><button class="btn btn-out btn-sm" type="button" data-sm="1" ${si < D.SUBJECTS.length - 1 ? "" : "disabled"}>↓ Subject</button>
         <button class="btn btn-del btn-sm" type="button" data-sdel2>Delete subject</button></div>
@@ -981,9 +1016,13 @@
     $("wSubs").querySelectorAll("[data-s]").forEach(box => { const s = D.SUBJECTS[+box.dataset.s];
       s.name = box.querySelector('[data-sk="name"]').value.trim() || s.name; s.hi = box.querySelector('[data-sk="hi"]').value.trim();
       if (box.querySelector('[data-sk="show"]').checked) delete s.hide; else s.hide = true;
+      ["icon", "icolor", "img"].forEach(k => { const el = box.querySelector(`[data-sk="${k}"]`); if (!el) return; const v = el.value.trim(); if (v && !(k === "icolor" && v.toLowerCase() === (el.dataset.dcol || "").toLowerCase())) s[k] = v; else delete s[k]; });
       box.querySelectorAll("[data-c]").forEach(row => { const c = s.chapters[+row.dataset.c]; c.title = row.querySelector('[data-ck="title"]').value.trim() || c.title; c.sub = row.querySelector('[data-ck="sub"]').value.trim();
         if (row.querySelector('[data-ck="show"]').checked) delete c.hide; else c.hide = true; }); });
   }
+  const subPrev = box => { readSubs(); const pv = box.querySelector("[data-icprev]"); if (pv) pv.innerHTML = SSCIcons.subject(D.SUBJECTS[+box.dataset.s], 48); };
+  $("wSubs").addEventListener("change", e => { const box = e.target.closest("[data-s]"); if (box && /^(icon|icolor|img)$/.test(e.target.dataset.sk || "")) subPrev(box); });
+  $("wSubs").addEventListener("click", async e => { const bx = e.target.closest("[data-s]"); if (bx && await iconEvent(e, bx, readSubs, () => subPrev(bx))) return; });
   $("wSubs").addEventListener("click", e => {
     const box = e.target.closest("[data-s]"); if (!box) return; const si = +box.dataset.s, s = D.SUBJECTS[si], row = e.target.closest("[data-c]");
     const b = e.target.closest("button"); if (!b) return; e.preventDefault(); readSubs();

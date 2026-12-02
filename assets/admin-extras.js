@@ -146,8 +146,42 @@
     };
   }
 
+  // ---------- join / notify buttons (WhatsApp, Telegram) ----------
+  function joinBtns() {
+    const web = document.querySelector('section[data-p="website"]'); if (!web || $("joinCard") || A().isTeacher() || !$("accCard")) return;
+    const { D, E } = A(), J0 = D.SITE.join || {};
+    $("accCard").insertAdjacentHTML("afterend", `<div class="card" id="joinCard"><div class="sec-head"><h2>Join / notify buttons</h2><p>WhatsApp and Telegram buttons on Test Series, Jobs and Free Resources so students get new tests and job alerts. Leave a link empty to hide that button.</p></div>
+      <div class="form"><label class="f">WhatsApp channel or group link<input id="jnWa" value="${E(J0.whatsapp || "")}" placeholder="https://whatsapp.com/channel/…"></label>
+      <label class="f">Telegram channel link<input id="jnTg" value="${E(J0.telegram || "")}" placeholder="https://t.me/…"></label>
+      <label class="f wide">Line above the buttons<input id="jnTx" value="${E(J0.text || "")}" placeholder="Get new tests, notes and job alerts first"></label></div>
+      <div class="bar"><button class="btn btn-pri" type="button" id="jnSave">Save join buttons</button></div></div>`);
+    $("jnSave").onclick = async () => { const wa = $("jnWa").value.trim(), tg = $("jnTg").value.trim();
+      if (wa && !/^https:\/\/(chat\.whatsapp\.com|whatsapp\.com|www\.whatsapp\.com|wa\.me)\//i.test(wa)) return A().say("The WhatsApp link should start with https://whatsapp.com/… or https://chat.whatsapp.com/…", "err");
+      if (tg && !/^https:\/\/(t\.me|telegram\.me)\//i.test(tg)) return A().say("The Telegram link should start with https://t.me/…", "err");
+      D.SITE.join = { whatsapp: wa || undefined, telegram: tg || undefined, text: $("jnTx").value.trim() || undefined };
+      try { A().say("Saving…", "info", true); await A().save("SITE"); A().say("Join buttons saved. Live in about a minute.", "ok"); } catch (e) { A().say("Could not save: " + e.message, "err"); } };
+  }
+
+  // ---------- Website tab: small sub-tabs instead of one long page ----------
+  function webTabs() {
+    const web = document.querySelector('section[data-p="website"]'); if (!web) return;
+    const G = [["look", "🎨 Look", /Colours|watermark|Notes page/i], ["texts", "✏️ Texts & notice", /Notice bar|Texts & labels/i], ["menu", "🧭 Menu & pages", /Menu, name|Edit any page/i],
+      ["exams", "📚 Exams & subjects", /^Exams$|Subjects and chapters|Topic lists/i], ["students", "👥 Students & alerts", /Student accounts|Join \/ notify/i]];
+    const cards = [...web.children].filter(c => c.classList.contains("card"));
+    cards.forEach(c => { const h = (c.querySelector(".sec-head h2") || {}).textContent || ""; const g = G.find(x => x[2].test(h.trim())); c.dataset.wg = g ? g[0] : "menu"; });
+    let bar = web.querySelector(".wtabs");
+    if (!bar) { bar = document.createElement("div"); bar.className = "wtabs fp-sec"; bar.setAttribute("role", "group"); bar.setAttribute("aria-label", "Website settings");
+      bar.innerHTML = G.map(([k, l]) => `<button type="button" data-wg="${k}">${l}</button>`).join(""); web.prepend(bar);
+      bar.addEventListener("click", e => { const b = e.target.closest("[data-wg]"); if (b) show(b.dataset.wg); }); }
+    const show = k => { try { localStorage.setItem("ssc-admin-wg", k); } catch (e) {} bar.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.wg === k));
+      [...web.children].filter(c => c.classList.contains("card")).forEach(c => { c.hidden = c.dataset.wg !== k; }); };
+    let k0 = "look"; try { k0 = localStorage.getItem("ssc-admin-wg") || "look"; } catch (e) {}
+    show(G.some(g => g[0] === k0) ? k0 : "look");
+  }
+
   function init() {
-    notice(); labels(); theme(); wmark(); notesPage(); accounts(); glance(); doubts();
+    notice(); labels(); theme(); wmark(); notesPage(); accounts(); joinBtns(); glance(); doubts();
+    webTabs();
     if (init.done) return; init.done = true;
     $("dbF").addEventListener("click", e => { const b = e.target.closest("[data-s]"); if (!b) return; dbStatus = b.dataset.s;
       $("dbF").querySelectorAll("button").forEach(x => x.className = "btn btn-sm " + (x === b ? "btn-pri" : "btn-out")); doubts(); });

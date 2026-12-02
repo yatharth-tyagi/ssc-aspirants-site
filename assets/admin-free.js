@@ -11,6 +11,12 @@
   // file / v: data file and its window name · root: key inside an object file · fields: the form
   const T = (k, l, extra) => ({ k, l, t: "text", ...extra });
   const SECTIONS = [
+    { id: "calendar", label: "Exam calendar", page: "calendar.html", file: "data/calendar.js", v: "CALENDAR", root: "rows", def: { note: "", rows: [] }, name: x => x.exam, sub: x => [x.when, x.status].filter(Boolean).join(" · "),
+      note: "Exam calendar (Admin → Free pages → Exam calendar). Rows: exam, stage, adv (notification), close (last date), when (exam month), status, link.",
+      fields: [T("exam", "Exam", { req: 1, wide: 1, ph: "Combined Graduate Level (CGL) 2027" }), T("stage", "Stage", { ph: "Tier-I (CBE)" }), T("adv", "Notification", { ph: "March 2027" }), T("close", "Last date", { ph: "April 2027" }), T("when", "Exam month / dates", { ph: "May – June 2027" }),
+        T("status", "Status", { list: ["Tentative", "Notification out", "Form open", "Admit card out", "Exam over", "Result out"] }), T("link", "Official notice link (optional)", { wide: 1, ph: "https://ssc.gov.in/…" }), { k: "hide", l: "Hide", t: "check" }] },
+    { id: "calnote", label: "Exam calendar – note", page: "calendar.html", file: "data/calendar.js", v: "CALENDAR", single: 1, def: { note: "", rows: [] },
+      fields: [{ k: "note", l: "Note under the calendar", t: "textarea" }, { k: "updated", l: "Last updated on", t: "date" }] },
     { id: "guides", label: "Exam guides", page: "exam-guide.html", file: "data/guides.js", v: "GUIDES", def: [], idFrom: "name", open: x => "exam-guide.html?e=" + x.id,
       note: "Exam guides (Admin → Free pages → Exam guides). Each guide has tabs of rich text.", sub: x => x.short || "",
       fields: [T("name", "Exam name", { req: 1, ph: "SSC GD Constable" }), T("short", "Short name", { ph: "SSC GD" }), { k: "intro", l: "One-line intro", t: "textarea" }, { k: "tabs", l: "Tabs (Overview, Exam pattern, Syllabus…)", t: "tabs" }, T("source", "Source (official notice)", { wide: 1 }), { k: "hide", l: "Hide this guide", t: "check" }] },

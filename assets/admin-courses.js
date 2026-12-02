@@ -77,6 +77,7 @@
         <label>Original price ₹ (shows a cut price)<input type="number" min="0" data-cf="mrp" value="${+c.mrp || 0}" ${dis}></label>
         <label>Valid till<input data-cf="validity" value="${E(c.validity || "")}" placeholder="Till SSC CGL 2027" ${dis}></label>
         <label>Colour<span class="sw-row">${COLORS.map(x => `<button type="button" data-col="${x}" style="background:${x}" aria-pressed="${(c.color || COLORS[0]) === x}" ${dis}></button>`).join("")}</span></label>
+        <label>Cover picture (optional, wide)<span style="display:flex;gap:6px"><input data-cf="cover" value="${E(c.cover || "")}" placeholder="Upload or paste a picture link" ${dis}><button type="button" class="mini-b" data-c="coverup" ${dis}>⬆ Upload</button></span></label>
         <textarea data-cf="desc" placeholder="About this course (shown to students)" ${dis}>${E(c.desc || "")}</textarea>
       </div>
       ${c.type !== "full" ? `<p style="margin:0;font-weight:600;font-size:.88rem">Subjects</p><div class="crs-ticks">${subsAll.map(s => `<label><input type="checkbox" data-csub="${E(s.id)}" ${(c.subjects || []).includes(s.id) ? "checked" : ""} ${dis}>${E(s.name)}</label>`).join("")}</div>` : ""}
@@ -115,6 +116,11 @@
     $("crsBody").addEventListener("click", async e => {
       const col = e.target.closest("[data-col]"); if (col && work && canEditCourse()) { work.color = col.dataset.col; editor(); return; }
       const b = e.target.closest("[data-c]"); if (!b) return; const a = b.dataset.c, { D, say } = A(), ci = +b.dataset.ci, li = +b.dataset.li;
+      if (a === "coverup") { const inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*";
+        inp.onchange = async () => { const f = inp.files[0]; if (!f) return; if (f.size > 3 * 1024 * 1024) return say("Picture is bigger than 3 MB.", "err");
+          const path = "assets/uploads/course-" + Date.now().toString(36) + "-" + f.name.toLowerCase().replace(/[^a-z0-9.]+/g, "-").slice(-40);
+          try { say("Uploading picture…", "info", true); await A().writeB64(path, A().b64FromBytes(new Uint8Array(await f.arrayBuffer())), "Admin: course cover"); const inpC = document.querySelector('[data-cf="cover"]'); if (inpC) { inpC.value = path; inpC.dispatchEvent(new Event("input", { bubbles: true })); } say("Picture uploaded. Press Save.", "ok"); }
+          catch (er) { say("Could not upload: " + er.message, "err"); } }; inp.click(); return; }
       if (a === "toggle") { if (e.target.closest("button")) return; openCh = openCh === ci ? -1 : ci; editor(); return; }
       if (a === "new") { edit = "__new"; work = { id: "", title: "", type: "subject", subjects: [], exams: [], price: 0, mrp: 0, validity: "", color: COLORS[0], desc: "", chapters: [] }; openCh = -1; editor(); return; }
       if (a === "edit") { edit = b.dataset.id; work = JSON.parse(JSON.stringify(D.COURSES.find(c => c.id === edit))); openCh = -1; editor(); return; }

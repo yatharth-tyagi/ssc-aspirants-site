@@ -131,6 +131,7 @@
           if (x.kind === "test") { const t = tests().find(y => y.id === x.ref); if (t) { o.qs = t.qs; if (t.min) o.min = +t.min; if (!o.title) o.title = t.title; } }
           if (x.kind === "note" && !o.title) { const n = notes().find(y => y.id === x.ref); if (n) o.title = n.title; } return o; });
         const before = clone(S);
+        s.added = s.added || new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
         if (edit === "__new") { let id = slug(s.title).slice(0, 60) || "series", k = 2; const base = id; while (S.list.some(x => x.id === id)) id = base + "-" + k++; s.id = id; S.list.push(s); }
         else S.list[edit] = s;
         try { say("Saving…", "info", true); await save(); say("Saved. It shows on the Test Series page in about a minute.", "ok"); edit = null; work = null; list(); }
