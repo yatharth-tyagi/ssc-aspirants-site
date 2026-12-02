@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1E1B6B"><link rel="apple-touch-icon" href="assets/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Mukta:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="assets/site.css?v=2612021248">
+<link rel="stylesheet" href="assets/site.css?v=2612021310">
 
 <script>try{document.documentElement.dataset.read=localStorage.getItem("ssc-read")==="dark"?"dark":"light";document.documentElement.style.setProperty("--scale",localStorage.getItem("ssc-scale")||1)}catch(e){}</script>
 </head>
@@ -33,10 +33,18 @@
 <script src="data/tests.js"></script>
 <script src="data/notes.js"></script>
 <script src="data/site.js"></script>
-<script src="assets/site.js?v=2612021248"></script>
+<script src="assets/site.js?v=2612021310"></script>
 <script>
 {
-const E=SSC.esc, L=window.LIVE_TESTS||[];
+const E=SSC.esc, ALL=window.LIVE_TESTS||[], now=Date.now();
+const L=ALL.filter(x=>!x.upcoming&&!(+x.publishAt>now)), UP=ALL.filter(x=>x.upcoming||+x.publishAt>now).sort((a,b)=>a.publishAt-b.publishAt);
+// upcoming live tests: date, time and a countdown; the test opens by itself at its time
+if(UP.length){const box=document.getElementById("liveTests"); box.insertAdjacentHTML("beforebegin",`<div class="sec-head" style="margin-top:0"><h2>Upcoming live tests</h2><p>Set a reminder – the test opens at this time</p></div><div class="live" id="upTests" style="margin-bottom:22px"></div><div class="sec-head"><h2>Live now</h2><p>Give these tests any time</p></div>`);
+  const up=document.getElementById("upTests"), fmt=t=>new Date(t).toLocaleString("en-IN",{weekday:"short",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"});
+  up.innerHTML=UP.map((t,i)=>`<div class="card"><span class="pill soon">⏰ Upcoming</span><b style="font-size:1.08rem">${E(t.name)}</b><div class="meta"><span>${E(t.type||"")}</span><span>${E(t.exams||"")}</span></div>
+    <div class="meta"><span>${t.questions} questions</span><span>${t.minutes} min</span><span>${E(t.marking||"")}</span></div><div class="meta"><span>Starts ${fmt(+t.publishAt)}</span></div>
+    <span class="btn off" aria-disabled="true" data-cd="${+t.publishAt}">Starts in …</span></div>`).join("");
+  const tick=()=>{let reload=false; up.querySelectorAll("[data-cd]").forEach(el=>{const ms=+el.dataset.cd-Date.now(); if(ms<=0){el.textContent="Starting now – refresh";reload=true;return;} const d=Math.floor(ms/864e5),h=Math.floor(ms/36e5)%24,m=Math.floor(ms/6e4)%60,s=Math.floor(ms/1e3)%60; el.textContent="Starts in "+(d?d+"d ":"")+String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");}); if(reload) setTimeout(()=>location.reload(),4000); else setTimeout(tick,1000);}; tick();}
 document.getElementById("liveTests").innerHTML=L.length?L.map(t=>`<div class="card" data-tcard="${E((/[?&]id=([^&]+)/.exec(t.link)||[,"polity-ch1-4"])[1])}" data-title="${E(t.name)}"><span class="pill ok"><span class="ldot"></span>Live now</span>
 <b style="font-size:1.08rem">${E(t.name)}</b><div class="meta"><span>${E(t.type)}</span><span>${E(t.exams)}</span></div>
 <div class="meta"><span>${t.questions} questions</span><span>${t.minutes} min</span><span>${E(t.marking)}</span></div>

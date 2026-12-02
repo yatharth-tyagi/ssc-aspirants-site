@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1E1B6B"><link rel="apple-touch-icon" href="assets/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Mukta:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="assets/site.css?v=2612021248">
+<link rel="stylesheet" href="assets/site.css?v=2612021310">
 
 <script>try{document.documentElement.dataset.read=localStorage.getItem("ssc-read")==="dark"?"dark":"light";document.documentElement.style.setProperty("--scale",localStorage.getItem("ssc-scale")||1)}catch(e){}</script>
 </head>
@@ -20,7 +20,9 @@
 .notes-wrap{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
 .subjects{flex:1 1 230px;max-width:280px;display:flex;flex-direction:column;gap:4px}
 .subjects button{display:grid;grid-template-columns:36px 1fr;gap:2px 10px;align-items:center;text-align:left;border:1px solid transparent;background:transparent;color:var(--ink);padding:10px 14px;border-radius:10px;min-height:44px}
-.subjects button .sb-t{display:flex;flex-direction:column;font-size:inherit;color:inherit}.subjects button .sb-t span{font-size:.85rem;color:var(--muted)}.subjects button .sb-ic{grid-row:span 2}.subjects button .sp{grid-column:2}
+.subjects button .sb-t{display:flex;flex-direction:column;font-size:inherit;color:inherit}.subjects button .sb-t span{font-size:.85rem;color:var(--muted)}.subjects button .sb-ic{grid-row:span 2}.grp-jump{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 6px}.grp-jump .chip{text-decoration:none}.grp-jump small{color:var(--muted);font-weight:600}
+.grp-h{font:700 1.08rem var(--fh);margin:16px 0 2px;display:flex;gap:8px;align-items:baseline;scroll-margin-top:90px}.grp-h span{font:500 .88rem var(--fb);color:var(--muted)}
+.subjects button .sp{grid-column:2}
 .subjects button[aria-pressed="true"]{background:var(--pri);color:var(--pri-ink)}
 .subjects button[aria-pressed="true"] .sb-t span{color:var(--pri-ink);opacity:.85}
 .chapters{flex:999 1 520px;display:flex;flex-direction:column;gap:10px}
@@ -43,7 +45,7 @@
 <script src="data/exams.js"></script>
 <script src="data/notes.js"></script>
 <script src="data/site.js"></script>
-<script src="assets/site.js?v=2612021248"></script>
+<script src="assets/site.js?v=2612021310"></script>
 <script>
 {
 const subs=document.getElementById("subs"),chaps=document.getElementById("chaps"),E=SSC.esc;
@@ -55,8 +57,11 @@ function draw(){
   subs.innerHTML=SUBJECTS.map(s=>{const r=s.chapters.filter(ready).length,d=doneIn(s);return `<button type="button" data-s="${s.id}" aria-pressed="${s.id===cur}"><span class="sb-ic">${SSCIcons.subject(s,36)}</span><span class="sb-t">${E(s.name)}<span>${E(s.hi||"")}</span></span>${r&&d?`<span class="sp">✓ ${d}/${r} done</span>`:""}</button>`;}).join("");
   const s=SUBJECTS.find(x=>x.id===cur), n=s.chapters.filter(ready).length, d=doneIn(s), pc=n?Math.round(d/n*100):0;
   chaps.innerHTML=`<div class="sec-head" style="margin:0;display:block"><h2>${E(s.name)}</h2><p style="margin:2px 0 0">${n} of ${s.chapters.length} chapters ready${n?` · <b>${d} completed (${pc}%)</b>`:""}</p>${n?`<div class="pbar2" aria-label="${pc}% completed"><i style="width:${pc}%"></i></div>`:""}</div>`+
-    s.chapters.map((c,i)=>{const dn=ready(c)&&PR[c.id]&&PR[c.id].done; return `<div class="row${dn?" dn":""}"><span class="num">${dn?"✓":String(i+1).padStart(2,"0")}</span><span class="t"><b>${E(c.title)}</b><span>${E(c.sub)}</span></span>${ready(c)
-      ?`${dn?`<span class="donepill">✓ Completed</span>`:""}<a class="btn ${dn?"btn-out":"btn-pri"}" href="note.html?id=${c.id}">${dn?"Read again":PR[c.id]?"Continue":"Read notes"}</a>`:`<span class="pill soon">Coming soon</span>`}</div>`;}).join("");
+    (()=>{const GR=SSCGroups(s), many=GR[0].g;
+      return (many?`<div class="grp-jump">${GR.map(x=>`<a class="chip" href="#g-${E(s.id)}-${E(x.g.id)}">${E(x.g.name)} <small>${x.chapters.filter(ready).length}/${x.chapters.length}</small></a>`).join("")}</div>`:"")+
+      GR.map(x=>(many?`<h3 class="grp-h" id="g-${E(s.id)}-${E(x.g.id)}">${E(x.g.name)}${x.g.hi?` <span>${E(x.g.hi)}</span>`:""}</h3>`:"")+x.chapters.map((c,i)=>row(c,i)).join("")).join("");})();
+  function row(c,i){const dn=ready(c)&&PR[c.id]&&PR[c.id].done; return `<div class="row${dn?" dn":""}"><span class="num">${dn?"✓":String(i+1).padStart(2,"0")}</span><span class="t"><b>${E(c.title)}</b><span>${E(c.sub)}</span></span>${ready(c)
+      ?`${dn?`<span class="donepill">✓ Completed</span>`:""}<a class="btn ${dn?"btn-out":"btn-pri"}" href="note.html?id=${c.id}">${dn?"Read again":PR[c.id]?"Continue":"Read notes"}</a>`:`<span class="pill soon">Coming soon</span>`}</div>`;}
 }
 // continue reading: the last chapter opened that is not completed yet
 function cont(){

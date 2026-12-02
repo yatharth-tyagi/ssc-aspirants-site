@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1E1B6B"><link rel="apple-touch-icon" href="assets/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Mukta:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="assets/site.css?v=2612021248">
+<link rel="stylesheet" href="assets/site.css?v=2612021310">
 
 <script>try{document.documentElement.dataset.read=localStorage.getItem("ssc-read")==="dark"?"dark":"light";document.documentElement.style.setProperty("--scale",localStorage.getItem("ssc-scale")||1)}catch(e){}</script>
 </head>
@@ -24,8 +24,8 @@
 <script src="data/planner.js"></script>
 <script src="data/exams.js"></script>
 <script src="data/site.js"></script>
-<script src="assets/site.js?v=2612021248"></script>
-<script src="assets/free.js?v=2612021248"></script>
+<script src="assets/site.js?v=2612021310"></script>
+<script src="assets/free.js?v=2612021310"></script>
 <script>
 {
 const F=FREE, E=F.esc, X=F.visible(window.PLANNER), $=id=>document.getElementById(id);
@@ -42,7 +42,7 @@ $("pgo").onclick=()=>{const x=X[+$("px").value]; if(!x){$("pout").innerHTML=F.em
   for(let d=0; d<study; d++){ const parts=queues.map(o=>{const n=o.sb.topics.length, idx=Math.min(n-1,Math.floor(d*n/study)); return `<b>${E(o.sb.name)}:</b> ${E(o.sb.topics[idx])}`;});
     rows.push([fmt(add(s,d)), parts.join("<br>"), (d+1)%7===0?"Full mock test + analysis":"Practice questions"]); }
   for(let d=0; d<rev; d++) rows.push([fmt(add(s,study+d)), d%2?"Full mock test + analysis":"Revision: "+subs.map(o=>E(o.name)).join(", "), "Revise mistakes, formulas, GK lists"]);
-  $("pout").innerHTML=`<section class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><h2 style="margin:0;font:700 1.2rem var(--fh)">${E(x.exam)} plan – ${total} days</h2><p class="muted" style="margin:2px 0 0">${study} study days + ${rev} revision days · ${hrs} hours a day (about ${Math.round(hrs/subs.length*10)/10} h per subject)</p></div><button class="btn btn-out fr-noprint" type="button" onclick="print()">Print / save as PDF</button></div>
+  $("pout").innerHTML=`<section class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><h2 style="margin:0;font:700 1.2rem var(--fh)">${E(x.exam)} plan – ${total} days</h2><p class="muted" style="margin:2px 0 0">${study} study days + ${rev} revision days · ${hrs} hours a day (about ${Math.round(hrs/subs.length*10)/10} h per subject)</p></div>${F.pdfBtn()}</div>
     <div class="fr-tablewrap"><table class="fr-table"><thead><tr><th>Day</th><th>Study</th><th>Also do</th></tr></thead><tbody>${rows.map(r=>`<tr><td style="white-space:nowrap">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("")}</tbody></table></div>${x.tips?`<div class="fr-rich">${F.rich(x.tips)}</div>`:""}</section>`;};
 }
 </script>

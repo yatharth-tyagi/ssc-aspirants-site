@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1E1B6B"><link rel="apple-touch-icon" href="assets/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Mukta:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="assets/site.css?v=2612021248">
+<link rel="stylesheet" href="assets/site.css?v=2612021310">
 
 <script>try{document.documentElement.dataset.read=localStorage.getItem("ssc-read")==="dark"?"dark":"light";document.documentElement.style.setProperty("--scale",localStorage.getItem("ssc-scale")||1)}catch(e){}</script>
 </head>
@@ -21,8 +21,8 @@
 <script src="data/physical.js"></script>
 <script src="data/exams.js"></script>
 <script src="data/site.js"></script>
-<script src="assets/site.js?v=2612021248"></script>
-<script src="assets/free.js?v=2612021248"></script>
+<script src="assets/site.js?v=2612021310"></script>
+<script src="assets/free.js?v=2612021310"></script>
 <script>
 {
 const F=FREE, E=F.esc, P=F.visible(window.PHYSICAL), box=document.getElementById("box");
@@ -30,7 +30,7 @@ if(!P.length) box.innerHTML=F.empty("Physical test guides are coming soon.");
 else { box.innerHTML=`<section class="card"><div class="sec-head"><h2>Physical test guide</h2><p>Height, chest and race – from the official notice</p></div>
   <div class="fr-tabs" role="tablist">${P.map((p,i)=>`<button type="button" role="tab" data-i="${i}" aria-selected="false">${E(p.exam)}</button>`).join("")}</div><div id="tab"></div></section>`;
   const show=i=>{box.querySelectorAll(".fr-tabs button").forEach((b,k)=>b.setAttribute("aria-selected",k===i)); const p=P[i];
-    document.getElementById("tab").innerHTML=`<h3 style="margin:0 0 6px;font:700 1.15rem var(--fh)">${E(p.title||p.exam)}</h3><div class="fr-rich">${F.rich(p.html)}</div>${p.source?`<p class="muted" style="font-size:.85rem">Source: ${E(p.source)}</p>`:""}`;
+    document.getElementById("tab").innerHTML=`<p class="fr-noprint" style="margin:0 0 8px">${F.pdfBtn()}</p><h3 style="margin:0 0 6px;font:700 1.15rem var(--fh)">${E(p.title||p.exam)}</h3><div class="fr-rich">${F.rich(p.html)}</div>${p.source?`<p class="muted" style="font-size:.85rem">Source: ${E(p.source)}</p>`:""}`;
     history.replaceState(null,"","#"+encodeURIComponent(p.exam));};
   box.querySelector(".fr-tabs").onclick=e=>{const b=e.target.closest("[data-i]");if(b)show(+b.dataset.i);};
   const h=decodeURIComponent(location.hash.slice(1)); show(Math.max(0,P.findIndex(p=>p.exam===h))); }

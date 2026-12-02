@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1E1B6B"><link rel="apple-touch-icon" href="assets/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Mukta:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="assets/site.css?v=2612021248">
+<link rel="stylesheet" href="assets/site.css?v=2612021310">
 
 <script>try{document.documentElement.dataset.read=localStorage.getItem("ssc-read")==="dark"?"dark":"light";document.documentElement.style.setProperty("--scale",localStorage.getItem("ssc-scale")||1)}catch(e){}</script>
 </head>
@@ -23,8 +23,8 @@
 <script src="data/ca.js"></script>
 <script src="data/exams.js"></script>
 <script src="data/site.js"></script>
-<script src="assets/site.js?v=2612021248"></script>
-<script src="assets/free.js?v=2612021248"></script>
+<script src="assets/site.js?v=2612021310"></script>
+<script src="assets/free.js?v=2612021310"></script>
 <script>
 {
 const F=FREE, E=F.esc, CA=window.CA||{}, $=id=>document.getElementById(id), T=F.today();
@@ -35,7 +35,7 @@ function daily(){const months=[...new Set(news.map(n=>(n.date||"").slice(0,7)))]
   $("cabar").innerHTML=`<label>Month<select id="cm">${months.map(m=>`<option value="${m}">${new Date(m+"-01").toLocaleDateString("en-IN",{month:"long",year:"numeric"})}</option>`).join("")}</select></label><label>Topic<select id="ct"><option value="">All topics</option>${tags.map(t=>`<option>${E(t)}</option>`).join("")}</select></label>`;
   const draw=()=>{const m=($("cm")||{}).value||"",t=$("ct").value,L=news.filter(n=>(!m||(n.date||"").startsWith(m))&&(!t||n.tag===t)); const by={}; L.forEach(n=>(by[n.date]=by[n.date]||[]).push(n));
     $("cabox").innerHTML=L.length?Object.entries(by).map(([d,l])=>`<h3 style="font:700 1.05rem var(--fh);margin:16px 0 8px">${E(F.fmtDate(d))}</h3>`+l.map(n=>`<div class="card" style="margin-bottom:10px"><b>${E(n.title)}</b> ${n.tag?`<span class="fr-pill">${E(n.tag)}</span>`:""}<div class="fr-rich" style="margin-top:4px">${F.rich(n.text)}</div></div>`).join("")).join(""):F.empty("Current affairs are coming soon.");};
-  if($("cm")) $("cm").onchange=draw; $("ct").onchange=draw; draw();}
+  if($("cm")) $("cm").onchange=draw; $("ct").onchange=draw; draw(); if(news.length) $("cabar").insertAdjacentHTML("beforeend",F.pdfBtn("Download this month (PDF)"));}
 function quiz(){$("cabar").innerHTML=quizzes.length?`<label>Quiz<select id="cq">${quizzes.map((q,i)=>`<option value="${i}">${E(q.title)}</option>`).join("")}</select></label>`:"";
   const go=()=>{const q=quizzes[+($("cq")||{}).value||0]; if(!q){$("cabox").innerHTML=F.empty("The weekly quiz is coming soon.");return;} F.quiz($("cabox"),q.questions);};
   if($("cq")) $("cq").onchange=go; go();}

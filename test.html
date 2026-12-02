@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1E1B6B"><link rel="apple-touch-icon" href="assets/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Mukta:wght@400;500;600;700&family=Hind:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="assets/site.css?v=2612021248">
+<link rel="stylesheet" href="assets/site.css?v=2612021310">
 <script>try{document.documentElement.dataset.read=localStorage.getItem("ssc-read")==="dark"?"dark":"light";document.documentElement.style.setProperty("--scale",localStorage.getItem("ssc-scale")||1)}catch(e){}</script>
 <style>
 /* Test screen in the style of SSC's Eduquity CBT, Testbook and Oliveboard */
@@ -352,7 +352,7 @@ html[data-read="dark"] #intro::before,html[data-read="dark"] #result::before,htm
 <script src="data/exams.js"></script>
 <script src="data/instructions.js"></script>
 <script src="data/site.js"></script>
-<script src="assets/site.js?v=2612021248"></script>
+<script src="assets/site.js?v=2612021310"></script>
 <script>
 main: {
 const $ = id => document.getElementById(id), E = SSC.esc;
@@ -693,6 +693,17 @@ async function finish(rec) {
   // topic-wise
   const anyTopic = Q.some(q => q.topic), TP = {}; Q.forEach((q, i) => { const k = q.topic || (anyTopic ? "" : q.section || ""); if (!k) return; const o = TP[k] = TP[k] || { n: 0, r: 0, w: 0, t: 0 }; o.n++; o.t += spent[i] || 0; if (ans[i] !== null) ans[i] === q.a ? o.r++ : o.w++; });
   const topics = Object.entries(TP);
+  // my progress (kept on this device): test history, topic results and mistakes for Practice → My mistakes
+  try {
+    const H = JSON.parse(localStorage.getItem("ssc-hist") || "[]");
+    if (!H.some(h => h.k === KEY && Math.abs(h.at - Date.now()) < 60000)) {
+      H.push({ k: KEY, t: T.title || KEY, e: T.exam || "", at: Date.now(), s: score, m: max, acc, r: R, w: W, n: Q.length, tp: Object.fromEntries(topics.map(([k, o]) => [k, [o.n, o.r]])) });
+      localStorage.setItem("ssc-hist", JSON.stringify(H.slice(-120)));
+    }
+    const MI = JSON.parse(localStorage.getItem("ssc-mist") || "{}");
+    Q.forEach((q, i) => { const id = "T|" + KEY + "|" + i; if (ans[i] !== null && ans[i] !== q.a) MI[id] = { at: Date.now(), tp: q.topic || q.section || "" }; else if (ans[i] === q.a) delete MI[id]; });
+    localStorage.setItem("ssc-mist", JSON.stringify(MI));
+  } catch (e) {}
   const r = $("result"); r.hidden = false;
   const pctScore = Math.max(0, Math.min(100, Math.round(score / max * 100)));
   const msg = pctScore >= 80 ? ["🏆 Outstanding!", "You're exam-ready. Keep this momentum."] : pctScore >= 60 ? ["🌟 Great job!", "A little more practice and you'll be at the top."] : pctScore >= 40 ? ["💪 Good effort!", "Check the solutions and fix your weak topics."] : ["📘 Keep practising!", "Every mock makes you stronger. No excuses. Only selection."];
@@ -730,7 +741,8 @@ async function finish(rec) {
       <div class="sc gold"><i>⏱</i><b>${fmtT(used)}</b><span>Time taken</span></div>
     </div>
     <div class="ractions"><a class="btn btn-pri" href="solutions.html?id=${encodeURIComponent(KEY)}${VIEWN ? "&n=" + VIEWN : ""}">📖 View solutions</a><a class="btn btn-out" id="reBtn" href="${selfUrl("again=1")}">↻ Reattempt</a>
-      <a class="btn btn-out" href="leaderboard.html?test=${encodeURIComponent(KEY)}">🏆 Leaderboard</a><button class="btn btn-out" type="button" id="shareBtn">📤 Share result</button></div>
+${W ? `<a class="btn btn-out" href="practice.html?mode=mistakes&test=${encodeURIComponent(KEY)}">🎯 Practise my ${W} mistakes</a>` : ""}
+      <a class="btn btn-out acc-only" href="leaderboard.html?test=${encodeURIComponent(KEY)}">🏆 Leaderboard</a><button class="btn btn-out" type="button" id="shareBtn">📤 Share result</button></div>
     <div class="rgrid">
       <div class="card"><h2>Answers</h2><div class="dwrap">${donut}<ul class="leg"><li><i style="background:var(--ok)"></i>Right <b>${R}</b></li><li><i style="background:var(--bad)"></i>Wrong <b>${W}</b></li><li><i style="background:var(--line)"></i>Skipped <b>${SK}</b></li></ul></div></div>
       <div class="card"><h2>Score by section</h2><div class="bars">${S.map(s => { const m = s.n * PLUS, p = Math.max(0, s.score) / m * 100; return `<div class="barrow"><span>${E(short(s.name))}</span><span class="track"><span class="fill grow" style="--w:${p}%;background:${p >= 60 ? "var(--ok)" : p >= 35 ? "var(--gold)" : "var(--bad)"}"></span></span><span style="text-align:right">${+s.score.toFixed(2)}/${m}</span></div>`; }).join("")}</div>

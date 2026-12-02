@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice questions – SSCAspirants_Official</title>
+<meta name="description" content="Practise SSC questions topic by topic with instant answers and explanations – daily target, weekly mini mock, your mistakes and bookmarks.">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1E1B6B"><link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Mukta:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/site.css?v=2612021310">
+
+<script>try{document.documentElement.dataset.read=localStorage.getItem("ssc-read")==="dark"?"dark":"light";document.documentElement.style.setProperty("--scale",localStorage.getItem("ssc-scale")||1)}catch(e){}</script>
+</head>
+<body data-page="practice" data-title="Practice">
+<main id="content" class="content">
+<style>
+.pq-modes{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}
+.pq-modes button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 14px;font:600 .9rem var(--fb);cursor:pointer}
+.pq-modes button[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:var(--pri-ink)}
+.pq-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.pq-q{font-size:1.08rem;line-height:1.6;white-space:pre-line;margin:6px 0 12px}
+.pq-src{font-size:.82rem;color:var(--muted)}
+.pq-nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.pq-stat{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;color:var(--muted)}.pq-stat b{color:var(--ink)}
+.pq-timer{font:700 1.2rem var(--fh);color:var(--pri)}
+#pqbox .fr-opt{display:block;width:100%;text-align:left;margin:8px 0}
+#pqf>span{grid-column:1/-1}
+</style>
+<section class="card"><div class="sec-head"><h2>Practice questions</h2><p>One question at a time, with the answer and explanation right away</p></div>
+<div class="pq-modes" role="group" aria-label="Practice mode">
+<button type="button" data-m="topic">🎯 Topic-wise</button><button type="button" data-m="daily">📅 Daily target</button><button type="button" data-m="weekly">🏁 Weekly mini mock</button><button type="button" data-m="mistakes">❌ My mistakes</button><button type="button" data-m="bookmarks">🔖 Bookmarks</button></div>
+<div class="fr-form" id="pqf" style="margin-top:12px"></div></section>
+<section class="card" style="margin-top:14px" id="pqbox"><p class="muted">Loading questions…</p></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script src="data/subjects.js"></script>
+<script src="data/tests.js"></script>
+<script src="data/notes.js"></script>
+<script src="data/quizzes.js"></script>
+<script src="data/daily.js"></script>
+<script src="data/series.js"></script>
+<script src="data/exams.js"></script>
+<script src="data/site.js"></script>
+<script src="assets/site.js?v=2612021310"></script>
+<script src="assets/free.js?v=2612021310"></script>
+<script>
+{
+const F=FREE, E=F.esc, $=id=>document.getElementById(id), TODAY=F.today(), now=Date.now();
+const store={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}, set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const EX=window.EXAMS||[], SUBS=window.SUBJECTS||[], exName=id=>id==="all"?"All exams":((EX.find(x=>x.id===id)||{}).name||id);
+// ---------- the question bank ----------
+const BANK=[];
+Object.entries(window.TESTS||{}).forEach(([k,t])=>{ if(!t||t.soonLock||t.seriesLock||+t.publishAt>now) return;
+  (t.questions||[]).forEach((q,i)=>{ if(!q||!(q.q||q.qh)) return; BANK.push({id:"T|"+k+"|"+i,tk:k,i,src:t.title,exam:t.exam||"all",grp:q.section||t.section||"Mixed",topic:q.topic||q.section||"",q:q.q,opts:q.opts||[],a:q.a,why:q.why,qh:q.qh,optsh:q.optsh,whyh:q.whyh,img:q.img}); }); });
+Object.entries(window.NOTES||{}).forEach(([k,n])=>{ if(!n||n.soonLock||n.seriesLock) return; const sb=SUBS.find(s=>s.id===n.subject);
+  (n.quiz||[]).forEach((q,i)=>BANK.push({id:"N|"+k+"|"+i,src:"Notes: "+n.title,exam:"all",grp:sb?sb.name:"Notes",topic:n.title,q:q.q,opts:q.opts||[],a:q.a,why:q.why})); });
+F.visible(window.QUIZZES).forEach(z=>(z.questions||[]).forEach((q,i)=>BANK.push({id:"Q|"+z.id+"|"+i,src:"Quiz: "+z.title,exam:"all",grp:z.subject||"Quizzes",topic:z.topic||z.title,q:q.q,opts:q.o||q.opts||[],a:q.a,why:q.why})));
+Object.entries(window.DAILY||{}).forEach(([d,x])=>{ if(d>TODAY||!x) return; (x.questions||[]).forEach((q,i)=>BANK.push({id:"D|"+d+"|"+i,src:"Daily quiz "+F.fmtDate(d),exam:"all",grp:"Daily quiz",topic:x.title||"Daily quiz",q:q.q,opts:q.opts||[],a:q.a,why:q.why})); });
+// answers of tests that are not open yet come from the server (sent after the test, or to everyone while accounts are off)
+async function keys(items){ const need=[...new Set(items.filter(x=>x.tk&&(x.a===undefined||x.a===null)).map(x=>x.tk))]; if(!need.length) return;
+  for(let i=0;i<need.length;i+=25){ try{ const r=await fetch("/api/tests/key?test="+need.slice(i,i+25).map(encodeURIComponent).join(",")); if(!r.ok) continue; const d=await r.json();
+    items.forEach(x=>{ const K=x.tk&&d.keys&&d.keys[x.tk]; if(K&&K[x.i]){ x.a=K[x.i].a; x.why=K[x.i].why; x.whyh=K[x.i].whyh; } }); }catch(e){} } }
+// ---------- my practice record (on this device) ----------
+const MIST=()=>store.get("ssc-mist",{}), BM=()=>store.get("ssc-bm",{}), DAY=()=>store.get("ssc-prac",{});
+function record(item,ok){ const D=DAY(); const d=D[TODAY]=D[TODAY]||{n:0,r:0}; d.n++; if(ok) d.r++; store.set("ssc-prac",D);
+  const P=store.get("ssc-ptop",{}); const t=P[item.topic||item.grp]=P[item.topic||item.grp]||[0,0]; t[0]++; if(ok) t[1]++; store.set("ssc-ptop",P);
+  const M=MIST(); if(ok) delete M[item.id]; else M[item.id]={at:Date.now(),tp:item.topic||item.grp}; store.set("ssc-mist",M); }
+const bmKey=x=>{const p=x.id.split("|"); return p[0]==="T"?[p[1],+p[2]]:["_"+p[0]+":"+p[1],+p[2]];};
+const isBm=x=>{const [k,i]=bmKey(x); return (BM()[k]||[]).includes(i);};
+function toggleBm(x){const [k,i]=bmKey(x),B=BM(),l=new Set(B[k]||[]); l.has(i)?l.delete(i):l.add(i); B[k]=[...l]; store.set("ssc-bm",B); return l.has(i);}
+// a fixed "random" order for the day / week, the same for everyone
+const seeded=(arr,seed)=>{let h=0; for(const c of seed) h=(h*31+c.charCodeAt(0))>>>0; const a=arr.slice(); for(let i=a.length-1;i>0;i--){h=(h*1103515245+12345)>>>0; const j=h%(i+1); [a[i],a[j]]=[a[j],a[i]];} return a;};
+const weekId=()=>{const d=new Date(TODAY+"T00:00:00Z"); d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7)); return d.toISOString().slice(0,10);};
+const GOAL=+((window.SITE||{}).practiceGoal)||10;
+// ---------- modes ----------
+let mode=F.param("mode")||"topic", list=[], pos=0, picked={}, lang="en", timer=null, mock=false;
+function filters(){
+  if(mode!=="topic"){ $("pqf").innerHTML=mode==="daily"?`<span class="muted">${GOAL} questions picked for today from the whole question bank. Same set for everyone – come back tomorrow for a new one.</span>`:mode==="weekly"?`<span class="muted">25 questions, 20 minutes, answers at the end. A new mock every Monday.</span>`:mode==="mistakes"?`<span class="muted">Questions you got wrong in tests and practice. Get one right and it leaves this list.</span>`:`<span class="muted">Questions you bookmarked 🔖 in tests and here.</span>`; return; }
+  const ex=[...new Set(BANK.map(x=>x.exam))], grps=[...new Set(BANK.map(x=>x.grp))].sort();
+  $("pqf").innerHTML=`<label>Exam<select id="fx"><option value="">All exams</option>${ex.filter(x=>x!=="all").map(x=>`<option value="${E(x)}">${E(exName(x))}</option>`).join("")}</select></label>
+    <label>Subject / section<select id="fg"><option value="">All</option>${grps.map(g=>`<option>${E(g)}</option>`).join("")}</select></label><label>Topic<select id="ft"><option value="">All topics</option></select></label>
+    <label>Order<select id="fo"><option value="mix">Mixed</option><option value="new">Not tried yet first</option></select></label>`;
+  const tops=()=>{const x=$("fx").value,g=$("fg").value; const t=[...new Set(BANK.filter(b=>(!x||b.exam===x||b.exam==="all")&&(!g||b.grp===g)).map(b=>b.topic).filter(Boolean))].sort(); $("ft").innerHTML=`<option value="">All topics</option>`+t.map(v=>`<option>${E(v)}</option>`).join("");};
+  ["fx","fg"].forEach(id=>$(id).onchange=()=>{tops();start();}); ["ft","fo"].forEach(id=>$(id).onchange=start); tops();
+}
+async function start(){
+  clearInterval(timer); mock=false; pos=0; picked={};
+  if(mode==="topic"){ const x=$("fx").value,g=$("fg").value,t=$("ft").value; list=BANK.filter(b=>(!x||b.exam===x||b.exam==="all")&&(!g||b.grp===g)&&(!t||b.topic===t));
+    const M=MIST(); list=$("fo").value==="new"?list.slice().sort((a,b)=>(a.id in M)-(b.id in M)):seeded(list,TODAY+x+g+t); }
+  else if(mode==="daily") list=seeded(BANK,"day"+TODAY).slice(0,GOAL);
+  else if(mode==="weekly"){ list=seeded(BANK,"week"+weekId()).slice(0,25); mock=true; }
+  else if(mode==="mistakes"){ const M=MIST(), only=F.param("test"); list=BANK.filter(b=>b.id in M&&(!only||b.tk===only)); }
+  else list=BANK.filter(isBm);
+  $("pqbox").innerHTML=`<p class="muted">Loading answers…</p>`; await keys(list); list=list.filter(x=>Number.isInteger(x.a));
+  if(!list.length){ $("pqbox").innerHTML=F.empty(mode==="mistakes"?"No mistakes saved – well done!":mode==="bookmarks"?"No bookmarks yet. Press 🔖 on any question to save it.":"No questions here yet.", mode==="topic"?"Try another subject or topic.":""); return; }
+  if(mock){ let left=20*60; timer=setInterval(()=>{left--; const el=$("pqTime"); if(el) el.textContent=Math.floor(left/60)+":"+String(left%60).padStart(2,"0"); if(left<=0){clearInterval(timer); finishMock();}},1000); }
+  draw();
+}
+function draw(){
+  const x=list[pos], hi=lang==="hi"&&x.qh, done=picked[pos]!==undefined, show=done&&!mock, D=DAY()[TODAY]||{n:0,r:0};
+  const opts=hi&&x.optsh&&x.optsh.some(Boolean)?x.optsh:x.opts;
+  $("pqbox").innerHTML=`<div class="pq-top"><div class="pq-stat"><span>Question <b>${pos+1}</b> of <b>${list.length}</b></span>${mode==="daily"?`<span>Today: <b>${Math.min(D.n,GOAL)}/${GOAL}</b></span>`:""}${mock?`<span class="pq-timer" id="pqTime">20:00</span>`:""}</div>
+    <div style="display:flex;gap:6px">${list.some(y=>y.qh)?`<button class="btn btn-out btn-sm" type="button" id="pqLang">${lang==="hi"?"English":"हिन्दी"}</button>`:""}<button class="btn btn-out btn-sm" type="button" id="pqBm" aria-pressed="${isBm(x)}">${isBm(x)?"🔖 Saved":"🔖 Save"}</button></div></div>
+    <div class="pq-src">${E(x.src)}${x.topic?" · "+E(x.topic):""}</div>
+    <div class="pq-q">${E(hi?x.qh:x.q)}</div>${x.img&&/^(https:|assets\/uploads\/)/.test(x.img)?`<img src="${E(x.img)}" alt="" style="max-width:100%;border-radius:8px;margin-bottom:10px">`:""}
+    ${opts.map((o,j)=>`<button type="button" class="fr-opt${done&&picked[pos]===j?" on":""}${show&&j===x.a?" ok":""}${show&&picked[pos]===j&&j!==x.a?" bad":""}" data-j="${j}"${show?" disabled":""}>${"ABCD"[j]||j+1}. ${E(o)}</button>`).join("")}
+    ${show?`<div class="fr-why"><b>${picked[pos]===x.a?"✓ Correct":"✗ Answer: "+("ABCD"[x.a]||"")}</b> ${E((hi&&x.whyh)||x.why||"")}</div>`:""}
+    <div class="pq-nav"><button class="btn btn-out" type="button" id="pqPrev"${pos?"":" disabled"}>← Previous</button><button class="btn btn-pri" type="button" id="pqNext">${pos<list.length-1?"Next →":mock?"Submit mock":"Finish"}</button></div>`;
+  $("pqbox").querySelectorAll("[data-j]").forEach(b=>b.onclick=()=>{ if(!mock&&done) return; picked[pos]=+b.dataset.j; if(!mock) record(x,picked[pos]===x.a); draw(); });
+  $("pqPrev").onclick=()=>{pos--;draw();}; $("pqNext").onclick=()=>{ if(pos<list.length-1){pos++;draw();} else if(mock) finishMock(); else summary(); };
+  $("pqBm").onclick=()=>{toggleBm(x); draw();}; if($("pqLang")) $("pqLang").onclick=()=>{lang=lang==="hi"?"en":"hi"; draw();};
+}
+function finishMock(){ clearInterval(timer); let r=0,w=0; list.forEach((x,i)=>{ if(picked[i]===undefined) return; const ok=picked[i]===x.a; ok?r++:w++; record(x,ok); });
+  const H=store.get("ssc-hist",[]); H.push({k:"weekly-"+weekId(),t:"Weekly mini mock ("+F.fmtDate(weekId())+")",e:"all",at:Date.now(),s:r*2-w*0.5,m:list.length*2,acc:r+w?Math.round(r/(r+w)*100):0,r,w,n:list.length,tp:{}}); store.set("ssc-hist",H.slice(-120));
+  mock=false; $("pqbox").innerHTML=`<h3 style="margin:0">Weekly mini mock – result</h3><div class="fr-out" style="margin-top:10px"><div><span>Correct</span><b>${r}</b></div><div><span>Wrong</span><b>${w}</b></div><div><span>Skipped</span><b>${list.length-r-w}</b></div><div><span>Score (+2 / −0.5)</span><b>${r*2-w*0.5} / ${list.length*2}</b></div></div><p><button class="btn btn-pri" type="button" id="pqRev">See answers</button></p>`;
+  $("pqRev").onclick=()=>{pos=0; draw();}; }
+function summary(){ const v=Object.keys(picked).map(Number), r=v.filter(i=>picked[i]===list[i].a).length;
+  $("pqbox").innerHTML=`<h3 style="margin:0">Well done! 🎉</h3><div class="fr-out" style="margin-top:10px"><div><span>Answered</span><b>${v.length}</b></div><div><span>Correct</span><b>${r}</b></div><div><span>Accuracy</span><b>${v.length?Math.round(r/v.length*100):0}%</b></div></div><p style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-pri" type="button" id="pqAgain">Practise again</button><a class="btn btn-out" href="my-progress.html">📊 My progress</a></p>`;
+  $("pqAgain").onclick=start; }
+const setMode=m=>{mode=m; document.querySelectorAll("[data-m]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===m)); filters(); start(); history.replaceState(null,"","?mode="+m);};
+document.querySelector(".pq-modes").onclick=e=>{const b=e.target.closest("[data-m]"); if(b) setMode(b.dataset.m);};
+document.querySelectorAll("[data-m]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===mode)); filters(); start();
+}
+</script>
+</body>
+</html>

@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1E1B6B"><link rel="apple-touch-icon" href="assets/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Mukta:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="assets/site.css?v=2612021248">
+<link rel="stylesheet" href="assets/site.css?v=2612021310">
 
 <script>try{document.documentElement.dataset.read=localStorage.getItem("ssc-read")==="dark"?"dark":"light";document.documentElement.style.setProperty("--scale",localStorage.getItem("ssc-scale")||1)}catch(e){}</script>
 </head>
@@ -21,8 +21,8 @@
 <script src="data/gk.js"></script>
 <script src="data/exams.js"></script>
 <script src="data/site.js"></script>
-<script src="assets/site.js?v=2612021248"></script>
-<script src="assets/free.js?v=2612021248"></script>
+<script src="assets/site.js?v=2612021310"></script>
+<script src="assets/free.js?v=2612021310"></script>
 <script>
 {
 const F=FREE, E=F.esc, G=F.visible(window.GK), id=F.param("l"), box=document.getElementById("box");
@@ -35,7 +35,7 @@ if(!id){ box.innerHTML=`<section class="card"><div class="sec-head"><h2>Static G
     document.getElementById("gl").innerHTML=hits.length?hits.map(x=>`<section class="card" style="margin-bottom:12px"><h3 style="margin:0"><a href="?l=${encodeURIComponent(x.g.id)}">${E(x.g.title)}</a></h3>${F.table({cols:x.g.table.cols,rows:x.rows})}</section>`).join(""):F.empty("Nothing found.","Try another word.");};
   document.getElementById("gs").oninput=draw; draw(); }
 else { const g=G.find(x=>x.id===id);
-  box.innerHTML=g?`<section class="card"><p style="margin:0 0 6px"><a href="gk.html">← All GK lists</a></p><div class="sec-head" style="display:block"><h2>${E(g.title)}</h2><p>${E(g.intro||"")}</p></div><input class="fr-search" id="gs" placeholder="Search in this list…"><div id="gt"></div>${g.source?`<p class="muted" style="font-size:.85rem">Source: ${E(g.source)}</p>`:""}</section>`:F.empty("This list was not found.");
+  box.innerHTML=g?`<section class="card"><p style="margin:0 0 6px;display:flex;gap:10px;align-items:center;flex-wrap:wrap" class="fr-noprint"><a href="gk.html">← All GK lists</a> ${F.pdfBtn()}</p><div class="sec-head" style="display:block"><h2>${E(g.title)}</h2><p>${E(g.intro||"")}</p></div><input class="fr-search" id="gs" placeholder="Search in this list…"><div id="gt"></div>${g.source?`<p class="muted" style="font-size:.85rem">Source: ${E(g.source)}</p>`:""}</section>`:F.empty("This list was not found.");
   if(g){document.title=g.title+" – Static GK – SSCAspirants_Official"; const draw=()=>{const s=document.getElementById("gs").value.trim().toLowerCase(); document.getElementById("gt").innerHTML=F.table({cols:g.table.cols,rows:(g.table.rows||[]).filter(r=>!s||r.join(" ").toLowerCase().includes(s))});}; document.getElementById("gs").oninput=draw; draw();} }
 }
 </script>
