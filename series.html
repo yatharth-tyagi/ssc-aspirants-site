@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test series – SSCAspirants_Official</title>
+<meta name="description" content="SSC test series for CGL, CHSL, MTS, GD, CPO and more – free and premium full mock tests, sectional tests and notes.">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1E1B6B"><link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Mukta:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/site.css?v=2612020707">
+
+<script>try{document.documentElement.dataset.read=localStorage.getItem("ssc-read")==="dark"?"dark":"light";document.documentElement.style.setProperty("--scale",localStorage.getItem("ssc-scale")||1)}catch(e){}</script>
+</head>
+<body data-page="series" data-title="Test Series">
+<main id="content" class="content">
+<style>
+.sr-card{display:flex;flex-direction:column;gap:0;padding:0;overflow:hidden;color:var(--ink)}.sr-card:hover{text-decoration:none;border-color:var(--pri)}
+.sr-ban{position:relative;aspect-ratio:16/6;background:linear-gradient(135deg,var(--c,#1E1B6B),#0d0b3a);color:#fff;display:flex;align-items:flex-end;padding:14px 16px}
+.sr-ban img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.sr-ban b{position:relative;font:800 1.1rem var(--fh);text-shadow:0 1px 6px rgba(0,0,0,.35)}
+.sr-tag{position:absolute;top:10px;left:10px;z-index:1;background:var(--gold);color:#1B1300;font:800 .72rem var(--fb);letter-spacing:.04em;text-transform:uppercase;padding:4px 9px;border-radius:6px}
+.sr-body{padding:14px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.sr-price{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-top:auto}.sr-price b{font:800 1.3rem var(--fh);color:var(--pri)}.sr-price s{color:var(--muted)}
+.sr-st{display:inline-block;font:700 .74rem var(--fb);padding:3px 9px;border-radius:999px;white-space:nowrap}
+.sr-st.free,.sr-st.trial{background:var(--ok-soft);color:var(--ok)}.sr-st.paid{background:var(--gold-soft);color:var(--acc)}.sr-st.soon{background:var(--pri-soft);color:var(--pri)}
+.sr-head{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}@media(max-width:860px){.sr-head{grid-template-columns:1fr}}
+.sr-buy{position:sticky;top:90px}.sr-buy .btn{width:100%}
+.sr-item{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);margin-bottom:8px}
+.sr-item .ic{flex:none;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:var(--pri-soft);font-size:1.1rem}
+.sr-item .t{flex:1;min-width:0}.sr-item .t b{display:block}.sr-item .t span{color:var(--muted);font-size:.88rem}
+.sr-item .btn{min-height:38px;padding:6px 14px;flex:none}.sr-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+@media(max-width:560px){.sr-item{flex-wrap:wrap}.sr-item .btn{width:100%}}
+</style>
+<div id="box"></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script src="data/series.js"></script>
+<script src="data/exams.js"></script>
+<script src="data/site.js"></script>
+<script src="assets/site.js?v=2612020707"></script>
+<script src="assets/free.js?v=2612020707"></script>
+<script>
+{
+const F=FREE, E=F.esc, L=(k,v)=>SSCL(k,v), S=window.SERIES||{}, openPaid=!!S.openPaid, T=F.today();
+const list=(S.list||[]).filter(s=>s&&!s.hide), EX=window.EXAMS||[], exName=id=>(EX.find(x=>x.id===id)||{}).name||"";
+// an item's status: its own, or the series' one; a date in the future = coming soon (same rule as the server)
+const stOf=(s,it)=>{let st=it.status&&it.status!=="series"?it.status:(s.status||"free"); if(s.status==="soon") st="soon"; if(st!=="hidden"&&it.date&&it.date>T) st="opens"; if(st!=="hidden"&&st!=="opens"&&(it.kind==="test"||it.kind==="note")&&!it.ref) st="soon"; return st;};
+const locked=st=>st==="soon"||st==="opens"||(st==="paid"&&!openPaid);
+const badge=(st,it)=>{const k={free:"free",trial:"trial",paid:"paid",soon:"soon",opens:"soon"}[st]||"free"; let t=st==="opens"?L("ser.opens",{date:F.fmtDate(it.date)}):st==="paid"&&openPaid?L("ser.freeNow"):L("ser."+(st==="trial"?"trial":k)); return `<span class="sr-st ${k}">${E(t)}</span>`;};
+const count=s=>{const it=(s.items||[]).filter(i=>stOf(s,i)!=="hidden"); return L("ser.items",{tests:it.filter(i=>i.kind==="test").length,notes:it.filter(i=>i.kind==="note"||i.kind==="pdf").length});};
+const priceHtml=s=>s.status==="paid"?(openPaid?`<b>${E(L("ser.freeNow"))}</b>${s.price?`<s>₹${E(s.price)}</s>`:""}`:`<b>₹${E(s.price||0)}</b>${s.mrp&&+s.mrp>+s.price?`<s>₹${E(s.mrp)}</s><span class="sr-st free">${Math.round((1-s.price/s.mrp)*100)}% off</span>`:""}`):s.status==="soon"?`<b>${E(L("ser.soon"))}</b>`:`<b>${E(L("ser.free"))}</b>`;
+const ban=(s,big)=>`<div class="sr-ban" style="--c:${/^#[0-9a-f]{6}$/i.test(s.color||"")?s.color:"#1E1B6B"}">${s.banner?`<img src="${E(s.banner)}" alt="" loading="lazy">`:""}${s.tag?`<span class="sr-tag">${E(s.tag)}</span>`:""}<b>${s.banner||big?"":E(s.title)}</b></div>`;
+const box=document.getElementById("box"), id=F.param("s");
+if(!id){ const ex=[...new Set(list.map(s=>s.exam).filter(Boolean))]; let cur=F.param("exam")||"";
+  const draw=()=>{const L2=list.filter(s=>!cur||s.exam===cur);
+    box.innerHTML=`<section class="card"><div class="sec-head"><h2>${E(L("ser.title"))}</h2><p>${E(L("ser.sub"))}</p></div>${ex.length>1?`<div class="sr-chips"><button class="chip" data-x="" aria-pressed="${!cur}">All</button>${ex.map(x=>`<button class="chip" data-x="${E(x)}" aria-pressed="${cur===x}">${E(exName(x)||x)}</button>`).join("")}</div>`:""}</section>`+
+      (L2.length?`<div class="fr-grid" style="margin-top:14px">${L2.map(s=>`<a class="card sr-card" href="?s=${encodeURIComponent(s.id)}">${ban(s)}<div class="sr-body"><span class="k" style="font:700 .72rem var(--fb);letter-spacing:.08em;text-transform:uppercase;color:var(--pri)">${E(exName(s.exam)||"")}</span><b style="font:700 1.05rem var(--fh)">${E(s.title)}</b>${s.sub?`<span class="muted">${E(s.sub)}</span>`:""}<span class="muted" style="font-size:.88rem">${E(count(s))}</span><div class="sr-price">${priceHtml(s)}</div></div></a>`).join("")}</div>`:F.empty(L("ser.empty")));
+    box.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{cur=b.dataset.x;draw();});};
+  draw(); }
+else { const s=list.find(x=>x.id===id);
+  if(!s) box.innerHTML=F.empty("This test series was not found.");
+  else { document.title=s.title+" – SSCAspirants_Official";
+    const items=(s.items||[]).map(it=>({it,st:stOf(s,it)})).filter(x=>x.st!=="hidden"), secs=[...new Set(items.map(x=>x.it.section||""))];
+    const icon={test:"📝",note:"📘",pdf:"📄",link:"🔗"};
+    const link=it=>it.kind==="test"?"test.html?id="+encodeURIComponent(it.ref):it.kind==="note"?"note.html?id="+encodeURIComponent(it.ref):it.url||it.ref||"#";
+    const row=({it,st})=>{const lk=locked(st); const meta=[it.kind==="test"&&it.qs?it.qs+" questions":"",it.kind==="test"&&it.min?it.min+" min":"",it.note||""].filter(Boolean).join(" · ");
+      return `<div class="sr-item"><span class="ic">${lk?"🔒":icon[it.kind]||"•"}</span><span class="t"><b>${E(it.title||"Untitled")}</b>${meta?`<span>${E(meta)}</span>`:""}</span>${badge(st,it)}${lk?"":`<a class="btn ${it.kind==="test"?"btn-pri":"btn-out"}" href="${E(link(it))}"${it.kind==="test"?' target="_blank" rel="noopener"':it.kind==="pdf"||it.kind==="link"?' target="_blank" rel="noopener"':""}>${E(L(it.kind==="test"?"ser.start":"ser.open"))}</a>`}</div>`;};
+    const buy=s.status==="paid"&&!openPaid?`<button class="btn btn-pri" type="button" disabled>${E(L("ser.buySoon"))}</button><p class="muted" style="font-size:.86rem;margin:8px 0 0">${E(L("ser.buyNote"))}</p>`:"";
+    box.innerHTML=`<p style="margin:0 0 10px"><a href="series.html">← ${E(L("ser.title"))}</a></p><div class="sr-head"><div><section class="card sr-card" style="padding:0">${ban(s,1)}<div class="sr-body" style="padding:18px 20px"><span class="k" style="font:700 .72rem var(--fb);letter-spacing:.08em;text-transform:uppercase;color:var(--pri)">${E(exName(s.exam)||"")}</span><h1 style="font:800 1.6rem/1.25 var(--fh);margin:0">${E(s.title)}</h1>${s.sub?`<p class="muted" style="margin:0">${E(s.sub)}</p>`:""}${s.desc?`<div class="fr-rich">${F.rich(s.desc)}</div>`:""}${(s.points||[]).length?`<ul style="margin:4px 0 0;padding-left:20px">${s.points.map(p=>`<li>${E(p)}</li>`).join("")}</ul>`:""}</div></section>
+      <div style="margin-top:16px">${secs.map(sec=>`${sec?`<h2 style="font-size:1.1rem;margin:18px 0 10px">${E(sec)}</h2>`:""}${items.filter(x=>(x.it.section||"")===sec).map(row).join("")}`).join("")||F.empty(L("ser.soon"))}</div></div>
+      <aside class="card sr-buy"><div class="sr-price" style="margin:0 0 8px">${priceHtml(s)}</div><p class="muted" style="margin:0 0 10px;font-size:.9rem">${E(count(s))}${s.days&&s.status==="paid"?" · "+E(L("ser.validity",{days:s.days})):""}</p>${buy}</aside></div>`; } }
+}
+</script>
+</body>
+</html>

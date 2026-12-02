@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free resources – SSCAspirants_Official</title>
+<meta name="description" content="Free exam guides, cut-offs, physical test standards, age and salary calculators, current affairs, quizzes, GK, vocabulary, formulas, typing test, study planner and blog for SSC exams.">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1E1B6B"><link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Mukta:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/site.css?v=2612020707">
+
+<script>try{document.documentElement.dataset.read=localStorage.getItem("ssc-read")==="dark"?"dark":"light";document.documentElement.style.setProperty("--scale",localStorage.getItem("ssc-scale")||1)}catch(e){}</script>
+</head>
+<body data-page="free" data-title="Free resources">
+<main id="content" class="content">
+<section class="card"><div class="sec-head"><h2>Free resources</h2><p>Everything here is free – no login needed</p></div></section>
+<div class="fr-grid" id="hub"></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script src="data/exams.js"></script>
+<script src="data/site.js"></script>
+<script src="assets/site.js?v=2612020707"></script>
+<script src="assets/free.js?v=2612020707"></script>
+<script>
+{
+const E=FREE.esc;
+const L=[["exam-guide.html","Exam guides","Syllabus, pattern, eligibility, salary and selection – exam by exam","Guides"],
+["cutoffs.html","Previous year cut-offs","Category-wise and state-wise cut-off marks","Cut-offs"],
+["physical-test.html","Physical test guide","Height, chest and race standards for GD, CPO and more","Physical"],
+["age-calculator.html","Age eligibility calculator","See if your age fits an exam, with category relaxation","Calculator"],
+["salary-calculator.html","Salary calculator","In-hand salary of SSC posts with DA, HRA and TA","Calculator"],
+["current-affairs.html","Current affairs","Daily news points, weekly quiz and monthly PDF","Daily"],
+["quizzes.html","Topic-wise quizzes","Short free quizzes on every topic","Practice"],
+["gk.html","Static GK","National parks, dams, firsts, books, important days and more","GK"],
+["vocab.html","Word of the day","Daily word with Hindi meaning, synonyms and a quick quiz","English"],
+["formulas.html","Formula sheets & tricks","Maths formulas and reasoning shortcuts, topic-wise","Formulas"],
+["typing-test.html","Typing test","English and Hindi typing practice with speed and accuracy","Skill test"],
+["study-planner.html","Study planner","Your day-by-day timetable till the exam","Planner"],
+["blog.html","Blog","Strategy, exam news and how-to-prepare articles","Articles"]];
+document.getElementById("hub").innerHTML=L.map(([h,t,s,k])=>`<a class="card fr-card" href="${h}"><span class="k">${E(k)}</span><b>${E(t)}</b><span class="muted">${E(s)}</span></a>`).join("");
+}
+</script>
+</body>
+</html>

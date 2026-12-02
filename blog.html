@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blog – SSCAspirants_Official</title>
+<meta name="description" content="SSC exam strategy, preparation tips and exam news from SSCAspirants_Official.">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1E1B6B"><link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Mukta:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/site.css?v=2612020707">
+
+<script>try{document.documentElement.dataset.read=localStorage.getItem("ssc-read")==="dark"?"dark":"light";document.documentElement.style.setProperty("--scale",localStorage.getItem("ssc-scale")||1)}catch(e){}</script>
+</head>
+<body data-page="free" data-title="Blog">
+<main id="content" class="content">
+<div id="box"></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script src="data/blog.js"></script>
+<script src="data/exams.js"></script>
+<script src="data/site.js"></script>
+<script src="assets/site.js?v=2612020707"></script>
+<script src="assets/free.js?v=2612020707"></script>
+<script>
+{
+const F=FREE, E=F.esc, T=F.today(), B=F.visible(window.BLOG).filter(p=>(p.date||"")<=T).sort((a,b)=>(b.date||"").localeCompare(a.date||"")), id=F.param("p"), box=document.getElementById("box");
+if(!id){ box.innerHTML=`<section class="card"><div class="sec-head"><h2>Blog</h2><p>Strategy, tips and exam news</p></div></section>`+(B.length?`<div class="fr-grid" style="margin-top:14px">${B.map(p=>`<a class="card fr-card" href="?p=${encodeURIComponent(p.id)}">${p.cover?`<img src="${E(p.cover)}" alt="" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px" loading="lazy">`:""}<span class="k">${E(F.fmtDate(p.date))}${p.tags?" · "+E(p.tags):""}</span><b>${E(p.title)}</b><span class="muted">${E(p.summary||"")}</span></a>`).join("")}</div>`:F.empty("Articles are coming soon.")); }
+else { const p=B.find(x=>x.id===id);
+  if(!p) box.innerHTML=F.empty("This article was not found.");
+  else { document.title=p.title+" – SSCAspirants_Official"; const m=document.querySelector('meta[name="description"]'); if(m&&p.summary) m.content=p.summary;
+    box.innerHTML=`<article class="card" style="max-width:860px;margin:0 auto"><p style="margin:0 0 6px"><a href="blog.html">← All articles</a></p><span class="fr-pill">${E(F.fmtDate(p.date))}</span><h1 style="font:700 1.8rem/1.25 var(--fh);margin:10px 0">${E(p.title)}</h1>${p.cover?`<img src="${E(p.cover)}" alt="" style="width:100%;border-radius:12px;margin:6px 0 12px">`:""}<div class="fr-rich">${F.rich(p.html)}</div></article>`; } }
+}
+</script>
+</body>
+</html>

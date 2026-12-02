@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Current affairs – SSCAspirants_Official</title>
+<meta name="description" content="Daily current affairs for SSC exams, weekly current affairs quiz and monthly current affairs PDF.">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1E1B6B"><link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Mukta:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/site.css?v=2612020707">
+
+<script>try{document.documentElement.dataset.read=localStorage.getItem("ssc-read")==="dark"?"dark":"light";document.documentElement.style.setProperty("--scale",localStorage.getItem("ssc-scale")||1)}catch(e){}</script>
+</head>
+<body data-page="free" data-title="Current affairs">
+<main id="content" class="content">
+<section class="card"><div class="sec-head"><h2>Current affairs</h2><p>Daily points, a weekly quiz and the monthly PDF</p></div>
+<div class="fr-tabs" role="tablist"><button type="button" data-v="daily" aria-selected="true">Daily</button><button type="button" data-v="quiz" aria-selected="false">Weekly quiz</button><button type="button" data-v="pdf" aria-selected="false">Monthly PDF</button></div>
+<div id="cabar" class="fr-form" style="margin-bottom:10px"></div><div id="cabox"></div></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script src="data/ca.js"></script>
+<script src="data/exams.js"></script>
+<script src="data/site.js"></script>
+<script src="assets/site.js?v=2612020707"></script>
+<script src="assets/free.js?v=2612020707"></script>
+<script>
+{
+const F=FREE, E=F.esc, CA=window.CA||{}, $=id=>document.getElementById(id), T=F.today();
+const news=F.visible(CA.news).filter(n=>(n.date||"")<=T).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+const quizzes=F.visible(CA.quizzes).filter(q=>(q.date||"")<=T).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+const pdfs=F.visible(CA.pdfs).sort((a,b)=>(b.month||"").localeCompare(a.month||""));
+function daily(){const months=[...new Set(news.map(n=>(n.date||"").slice(0,7)))], tags=[...new Set(news.map(n=>n.tag).filter(Boolean))];
+  $("cabar").innerHTML=`<label>Month<select id="cm">${months.map(m=>`<option value="${m}">${new Date(m+"-01").toLocaleDateString("en-IN",{month:"long",year:"numeric"})}</option>`).join("")}</select></label><label>Topic<select id="ct"><option value="">All topics</option>${tags.map(t=>`<option>${E(t)}</option>`).join("")}</select></label>`;
+  const draw=()=>{const m=($("cm")||{}).value||"",t=$("ct").value,L=news.filter(n=>(!m||(n.date||"").startsWith(m))&&(!t||n.tag===t)); const by={}; L.forEach(n=>(by[n.date]=by[n.date]||[]).push(n));
+    $("cabox").innerHTML=L.length?Object.entries(by).map(([d,l])=>`<h3 style="font:700 1.05rem var(--fh);margin:16px 0 8px">${E(F.fmtDate(d))}</h3>`+l.map(n=>`<div class="card" style="margin-bottom:10px"><b>${E(n.title)}</b> ${n.tag?`<span class="fr-pill">${E(n.tag)}</span>`:""}<div class="fr-rich" style="margin-top:4px">${F.rich(n.text)}</div></div>`).join("")).join(""):F.empty("Current affairs are coming soon.");};
+  if($("cm")) $("cm").onchange=draw; $("ct").onchange=draw; draw();}
+function quiz(){$("cabar").innerHTML=quizzes.length?`<label>Quiz<select id="cq">${quizzes.map((q,i)=>`<option value="${i}">${E(q.title)}</option>`).join("")}</select></label>`:"";
+  const go=()=>{const q=quizzes[+($("cq")||{}).value||0]; if(!q){$("cabox").innerHTML=F.empty("The weekly quiz is coming soon.");return;} F.quiz($("cabox"),q.questions);};
+  if($("cq")) $("cq").onchange=go; go();}
+function pdf(){$("cabar").innerHTML=""; $("cabox").innerHTML=pdfs.length?`<div class="fr-grid">${pdfs.map(p=>`<a class="card fr-card" href="${E(p.file)}" target="_blank" rel="noopener"><span class="k">PDF</span><b>${E(p.title||p.month)}</b><span class="muted">Open / download</span></a>`).join("")}</div>`:F.empty("Monthly PDFs are coming soon.");}
+const V={daily,quiz,pdf}; document.querySelector(".fr-tabs").onclick=e=>{const b=e.target.closest("[data-v]"); if(!b) return; document.querySelectorAll(".fr-tabs button").forEach(x=>x.setAttribute("aria-selected",x===b)); V[b.dataset.v]();};
+daily();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Formula sheets & tricks – SSCAspirants_Official</title>
+<meta name="description" content="Maths formula sheets and reasoning tricks for SSC exams, topic-wise.">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1E1B6B"><link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Mukta:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/site.css?v=2612020707">
+
+<script>try{document.documentElement.dataset.read=localStorage.getItem("ssc-read")==="dark"?"dark":"light";document.documentElement.style.setProperty("--scale",localStorage.getItem("ssc-scale")||1)}catch(e){}</script>
+</head>
+<body data-page="free" data-title="Formulas">
+<main id="content" class="content">
+<div id="box"></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script src="data/formulas.js"></script>
+<script src="data/exams.js"></script>
+<script src="data/site.js"></script>
+<script src="assets/site.js?v=2612020707"></script>
+<script src="assets/free.js?v=2612020707"></script>
+<script>
+{
+const F=FREE, E=F.esc, L=F.visible(window.FORMULAS), id=F.param("f"), box=document.getElementById("box");
+if(!id){ const subs=[...new Set(L.map(x=>x.subject||"Other"))];
+  box.innerHTML=`<section class="card"><div class="sec-head"><h2>Formula sheets & tricks</h2><p>Topic-wise formulas and shortcuts</p></div></section>`+(L.length?subs.map(s=>`<h2 style="font-size:1.15rem;margin:18px 0 10px">${E(s)}</h2><div class="fr-grid">${L.filter(x=>(x.subject||"Other")===s).map(x=>`<a class="card fr-card" href="?f=${encodeURIComponent(x.id)}"><span class="k">${E(s)}</span><b>${E(x.title)}</b></a>`).join("")}</div>`).join(""):F.empty("Formula sheets are coming soon.")); }
+else { const x=L.find(y=>y.id===id);
+  box.innerHTML=x?`<section class="card"><p style="margin:0 0 6px" class="fr-noprint"><a href="formulas.html">← All topics</a> · <a href="#" onclick="print();return false">Print / save as PDF</a></p><div class="sec-head" style="display:block"><h2>${E(x.title)}</h2><p>${E(x.subject||"")}</p></div><div class="fr-rich">${F.rich(x.html)}</div></section>`:F.empty("This topic was not found.");
+  if(x) document.title=x.title+" – Formulas – SSCAspirants_Official"; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Topic-wise quizzes – SSCAspirants_Official</title>
+<meta name="description" content="Free topic-wise quizzes for SSC exams – maths, reasoning, English and general awareness, with explanations.">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1E1B6B"><link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Mukta:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/site.css?v=2612020707">
+
+<script>try{document.documentElement.dataset.read=localStorage.getItem("ssc-read")==="dark"?"dark":"light";document.documentElement.style.setProperty("--scale",localStorage.getItem("ssc-scale")||1)}catch(e){}</script>
+</head>
+<body data-page="free" data-title="Quizzes">
+<main id="content" class="content">
+<div id="box"></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script src="data/quizzes.js"></script>
+<script src="data/exams.js"></script>
+<script src="data/site.js"></script>
+<script src="assets/site.js?v=2612020707"></script>
+<script src="assets/free.js?v=2612020707"></script>
+<script>
+{
+const F=FREE, E=F.esc, Q=F.visible(window.QUIZZES), id=F.param("q"), box=document.getElementById("box");
+if(!id){ const subs=[...new Set(Q.map(q=>q.subject||"Other"))];
+  box.innerHTML=`<section class="card"><div class="sec-head"><h2>Topic-wise quizzes</h2><p>Short quizzes with explanations</p></div><input class="fr-search" id="qs" placeholder="Search a topic…" aria-label="Search a topic"></section><div id="ql"></div>`;
+  const draw=()=>{const s=document.getElementById("qs").value.trim().toLowerCase(); document.getElementById("ql").innerHTML=Q.length?subs.map(sb=>{const l=Q.filter(q=>(q.subject||"Other")===sb&&(!s||(q.title+" "+(q.topic||"")).toLowerCase().includes(s))); return l.length?`<h2 style="font-size:1.15rem;margin:18px 0 10px">${E(sb)}</h2><div class="fr-grid">${l.map(q=>`<a class="card fr-card" href="?q=${encodeURIComponent(q.id)}"><span class="k">${E(q.topic||sb)}</span><b>${E(q.title)}</b><span class="muted">${(q.questions||[]).length} questions</span></a>`).join("")}</div>`:"";}).join(""):F.empty("Quizzes are coming soon.");};
+  document.getElementById("qs").oninput=draw; draw(); }
+else { const q=Q.find(x=>x.id===id);
+  if(!q) box.innerHTML=F.empty("This quiz was not found.");
+  else { document.title=q.title+" – Quiz – SSCAspirants_Official";
+    box.innerHTML=`<section class="card"><p style="margin:0 0 6px"><a href="quizzes.html">← All quizzes</a></p><div class="sec-head" style="display:block"><h2>${E(q.title)}</h2><p>${E(q.subject||"")}${q.topic?" · "+E(q.topic):""} · ${(q.questions||[]).length} questions</p></div></section><div id="qz" style="display:flex;flex-direction:column;gap:12px;margin-top:14px"></div>`;
+    F.quiz(document.getElementById("qz"),q.questions); } }
+}
+</script>
+</body>
+</html>

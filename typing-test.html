@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Typing test – SSCAspirants_Official</title>
+<meta name="description" content="Free English and Hindi typing test for SSC CHSL and CGL skill test practice – speed (WPM) and accuracy.">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1E1B6B"><link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Mukta:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/site.css?v=2612020707">
+
+<script>try{document.documentElement.dataset.read=localStorage.getItem("ssc-read")==="dark"?"dark":"light";document.documentElement.style.setProperty("--scale",localStorage.getItem("ssc-scale")||1)}catch(e){}</script>
+</head>
+<body data-page="free" data-title="Typing test">
+<main id="content" class="content">
+<style>
+.tp-text{font:500 1.15rem/1.9 var(--fb);background:var(--bg);border-radius:12px;padding:14px 16px;max-height:220px;overflow:auto;user-select:none;-webkit-user-select:none}
+.tp-text .ok{color:#1E8E5A}.tp-text .bad{color:#C62828;background:#FDECEC;text-decoration:underline}.tp-text .cur{background:#FFF1C2}
+#tin{width:100%;min-height:150px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:500 1.1rem/1.7 var(--fb);padding:12px 14px;box-sizing:border-box}
+.tp-bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:12px 0}.tp-time{font:700 1.6rem var(--fh);color:var(--pri);min-width:90px}
+</style>
+<section class="card"><div class="sec-head"><h2>Typing test</h2><p>Practise for the SSC skill test – English or Hindi</p></div>
+<div class="fr-form"><label>Language<select id="tl"><option value="en">English</option><option value="hi">Hindi (हिन्दी)</option></select></label><label>Passage<select id="tpsg"></select></label></div>
+<p class="muted" id="thint" style="font-size:.86rem;margin:10px 0 0"></p>
+<div class="tp-bar"><span class="tp-time" id="tclock">0:00</span><button class="btn btn-pri" type="button" id="tstart">Start</button><button class="btn btn-out" type="button" id="treset">Reset</button></div>
+<div class="tp-text" id="ttext"></div>
+<textarea id="tin" placeholder="Press Start, then type the passage here…" disabled spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+<div id="tres" style="margin-top:14px"></div></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script src="data/typing.js"></script>
+<script src="data/exams.js"></script>
+<script src="data/site.js"></script>
+<script src="assets/site.js?v=2612020707"></script>
+<script src="assets/free.js?v=2612020707"></script>
+<script>
+{
+const F=FREE, E=F.esc, P=F.visible(window.TYPING), $=id=>document.getElementById(id);
+let cur=null, t0=0, timer=null, left=0;
+function list(){const L=P.filter(p=>(p.lang||"en")===$("tl").value); $("tpsg").innerHTML=L.length?L.map(p=>`<option value="${E(p.id)}">${E(p.title)} – ${E(p.minutes||10)} min</option>`).join(""):`<option value="">No passage yet</option>`;
+  $("thint").textContent=$("tl").value==="hi"?"Hindi typing: use your computer's Hindi keyboard (Inscript, Remington or phonetic), as allowed in your exam.":"Type exactly as shown – capital letters and punctuation count."; pickP();}
+function pickP(){cur=P.find(p=>p.id===$("tpsg").value)||null; reset();}
+function paint(){const tx=cur?cur.text:"", ty=$("tin").value; let h=""; for(let i=0;i<tx.length;i++){const c=E(tx[i]); h+=i<ty.length?(ty[i]===tx[i]?`<span class="ok">${c}</span>`:`<span class="bad">${c}</span>`):i===ty.length?`<span class="cur">${c}</span>`:c;} $("ttext").innerHTML=h||F.empty("Typing passages are coming soon.");
+  const c=$("ttext").querySelector(".cur"); if(c) c.scrollIntoView({block:"nearest"});}
+const clock=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,"0")}`;
+function reset(){clearInterval(timer); timer=null; $("tin").value=""; $("tin").disabled=true; $("tres").innerHTML=""; left=(+((cur||{}).minutes)||10)*60; $("tclock").textContent=clock(left); $("tstart").disabled=!cur; paint();}
+function finish(){clearInterval(timer); timer=null; $("tin").disabled=true; const tx=cur.text, ty=$("tin").value, mins=Math.max((Date.now()-t0)/60000,1/60);
+  // words: compare word by word (as the SSC skill test does), keystrokes: characters typed
+  const a=tx.trim().split(/\s+/), b=ty.trim().split(/\s+/).filter(Boolean); let wrong=0; b.forEach((w,i)=>{if(w!==a[i]) wrong++;});
+  const keys=ty.length, gross=(keys/5)/mins, net=Math.max(0,((keys/5)-wrong)/mins), acc=b.length?Math.round((b.length-wrong)/b.length*100):0;
+  $("tres").innerHTML=`<div class="fr-out"><div><span>Speed (gross)</span><b>${Math.round(gross)} WPM</b></div><div><span>Speed (net)</span><b>${Math.round(net)} WPM</b></div><div><span>Accuracy</span><b>${acc}%</b></div><div><span>Wrong words</span><b>${wrong} of ${b.length}</b></div><div><span>Key depressions</span><b>${keys}</b></div></div>
+    <p class="muted" style="font-size:.86rem">WPM = (characters typed ÷ 5) per minute. Net speed takes away one word for every wrong word.</p>`;}
+$("tstart").onclick=()=>{if(!cur) return; reset(); $("tin").disabled=false; $("tin").focus(); t0=Date.now(); timer=setInterval(()=>{left--; $("tclock").textContent=clock(Math.max(left,0)); if(left<=0) finish();},1000); $("tstart").disabled=true;};
+$("treset").onclick=reset; $("tin").oninput=()=>{paint(); if(cur&&$("tin").value.length>=cur.text.length) finish();};
+$("tin").addEventListener("paste",e=>e.preventDefault()); $("tl").onchange=list; $("tpsg").onchange=pickP; list();
+}
+</script>
+</body>
+</html>
