@@ -8,13 +8,13 @@ import { myCourses } from "./_lib/enrol.js";
 import { stripTest, isFree } from "./_lib/tests.js";
 import { seriesLocks } from "./_lib/series.js";
 
-const OPEN = [/^\/login(\.html)?\/?$/, /^\/admin-login(\.html)?\/?$/, /^\/api\/auth\//, /^\/assets\/(?!uploads\/)/, /^\/favicon/, /^\/robots\.txt$/,
+const OPEN = [/^\/login(\.html)?\/?$/, /^\/admin-login(\.html)?\/?$/, /^\/api\/auth\//, /^\/assets\/(?!uploads\/)/, /^\/favicon/, /^\/robots\.txt$/, /^\/sitemap\.xml$/,
   /^\/(privacy|terms|contact)(\.html)?\/?$/, /^\/data\/(site|exams)\.js$/,
   // Jobs Update is open to everyone (it shows Login / Create account buttons to visitors)
   /^\/jobs(\.html)?\/?$/, /^\/data\/(jobs|instructions)\.js$/,
   // Free pages (Admin → Free pages) are open to everyone, with their data files and uploads
   /^\/(free|exam-guide|cutoffs|physical-test|age-calculator|salary-calculator|current-affairs|quizzes|gk|vocab|formulas|typing-test|study-planner|blog)(\.html)?\/?$/,
-  /^\/data\/(guides|cutoffs|physical|age-rules|pay|ca|quizzes|gk|vocab|formulas|typing|planner|blog|series)\.js$/, /^\/series(\.html)?\/?$/, /^\/assets\/uploads\/free-[^/]+$/, /^\/assets\/uploads\/series-[^/]+\.(png|jpe?g|gif|webp)$/i,
+  /^\/data\/(guides|cutoffs|physical|age-rules|pay|ca|quizzes|gk|vocab|formulas|typing|planner|blog|series|calendar)\.js$/, /^\/(series|calendar)(\.html)?\/?$/, /^\/assets\/uploads\/free-[^/]+$/, /^\/assets\/uploads\/series-[^/]+\.(png|jpe?g|gif|webp)$/i,
   // install-as-app files
   /^\/manifest\.webmanifest$/, /^\/sw\.js$/, /^\/offline(\.html)?\/?$/];
 // drafts of notes are only for admins

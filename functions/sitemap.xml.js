@@ -1,0 +1,30 @@
+// /sitemap.xml – the list of pages Google should know about. Built from the data files, so new notes,
+// tests, test series, blog posts and free pages appear in it by themselves.
+import { readData } from "./_lib/data.js";
+
+const STATIC = ["home", "jobs", "courses", "series", "mock-tests", "live-tests", "notes", "pyq", "rank-calculator", "free", "daily-quiz", "calendar",
+  "exam-guide", "cutoffs", "physical-test", "age-calculator", "salary-calculator", "current-affairs", "quizzes", "gk", "vocab", "formulas",
+  "typing-test", "study-planner", "blog", "contact", "privacy", "terms"];
+const x = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const today = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
+
+export async function onRequestGet({ request, env }) {
+  const base = new URL(request.url).origin, urls = new Set(STATIC.map(p => `${base}/${p}.html`));
+  const d = (file, name, fb) => readData(env, request, file, name, fb);
+  const [notes, tests, series, blog, guides, quizzes, gk, formulas] = await Promise.all([
+    d("notes.js", "NOTES", {}), d("tests.js", "TESTS", {}), d("series.js", "SERIES", {}), d("blog.js", "BLOG", []),
+    d("guides.js", "GUIDES", []), d("quizzes.js", "QUIZZES", []), d("gk.js", "GK", []), d("formulas.js", "FORMULAS", [])]);
+  // exam pages (exams.js is written as JavaScript, so read the page names from the text)
+  try { const r = await env.ASSETS.fetch(new Request(new URL("/data/exams.js", request.url))); if (r.ok) for (const m of (await r.text()).matchAll(/page:\s*"([\w.?=-]+)"/g)) urls.add(`${base}/${m[1]}`); } catch (e) {}
+  const now = Date.now(), t0 = today();
+  for (const [id, n] of Object.entries(notes || {})) if (n && !n.soon && !(n.publishAt > now)) urls.add(`${base}/note.html?id=${encodeURIComponent(id)}`);
+  for (const [id, t] of Object.entries(tests || {})) if (t && !t.soon && !(t.publishAt > now)) urls.add(`${base}/test.html?id=${encodeURIComponent(id)}`);
+  for (const s of (series && series.list) || []) if (s && !s.hide) urls.add(`${base}/series.html?s=${encodeURIComponent(s.id)}`);
+  for (const p of blog || []) if (p && !p.hide && (p.date || "") <= t0) urls.add(`${base}/blog.html?p=${encodeURIComponent(p.id)}`);
+  for (const g of guides || []) if (g && !g.hide) urls.add(`${base}/exam-guide.html?e=${encodeURIComponent(g.id)}`);
+  for (const q of quizzes || []) if (q && !q.hide) urls.add(`${base}/quizzes.html?q=${encodeURIComponent(q.id)}`);
+  for (const l of gk || []) if (l && !l.hide) urls.add(`${base}/gk.html?l=${encodeURIComponent(l.id)}`);
+  for (const f of formulas || []) if (f && !f.hide) urls.add(`${base}/formulas.html?f=${encodeURIComponent(f.id)}`);
+  const body = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[...urls].map(u => `  <url><loc>${x(u)}</loc></url>`).join("\n")}\n</urlset>\n`;
+  return new Response(body, { headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
+}
