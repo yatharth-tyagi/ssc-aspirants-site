@@ -1875,7 +1875,8 @@ window.TESTS = {
      "छात्र",
      "कक्षा"
     ],
-    "whyh": "डॉक्टर अस्पताल में काम करता है; शिक्षक विद्यालय में।"
+    "whyh": "डॉक्टर अस्पताल में काम करता है; शिक्षक विद्यालय में।",
+    "topic": "Analogy"
    },
    {
     "section": "General Intelligence and Reasoning",
@@ -1895,7 +1896,8 @@ window.TESTS = {
      "56",
      "63"
     ],
-    "whyh": "4² = 16, इसलिए 7² = 49।"
+    "whyh": "4² = 16, इसलिए 7² = 49।",
+    "topic": "Number analogy"
    },
    {
     "section": "General Intelligence and Reasoning",
@@ -1915,7 +1917,8 @@ window.TESTS = {
      "गाय",
      "तेंदुआ"
     ],
-    "whyh": "गाय शाकाहारी है; बाकी मांसाहारी जंगली जानवर हैं।"
+    "whyh": "गाय शाकाहारी है; बाकी मांसाहारी जंगली जानवर हैं।",
+    "topic": "Classification"
    },
    {
     "section": "General Intelligence and Reasoning",
@@ -1935,7 +1938,8 @@ window.TESTS = {
      "49",
      "64"
     ],
-    "whyh": "21, 35 और 49, 7 के गुणज हैं; 64 नहीं।"
+    "whyh": "21, 35 और 49, 7 के गुणज हैं; 64 नहीं।",
+    "topic": "Classification"
    },
    {
     "section": "General Intelligence and Reasoning",
@@ -1955,7 +1959,8 @@ window.TESTS = {
      "44",
      "48"
     ],
-    "whyh": "अंतर 4, 6, 8, 10 हैं, इसलिए अगली 30 + 12 = 42।"
+    "whyh": "अंतर 4, 6, 8, 10 हैं, इसलिए अगली 30 + 12 = 42।",
+    "topic": "Number series"
    },
    {
     "section": "General Intelligence and Reasoning",
@@ -1975,7 +1980,8 @@ window.TESTS = {
      "96",
      "97"
     ],
-    "whyh": "हर पद = पिछला × 2 + 1। 47 × 2 + 1 = 95।"
+    "whyh": "हर पद = पिछला × 2 + 1। 47 × 2 + 1 = 95।",
+    "topic": "Number series"
    },
    {
     "section": "General Intelligence and Reasoning",
@@ -1995,7 +2001,8 @@ window.TESTS = {
      "P",
      "M"
     ],
-    "whyh": "अंतर +2, +3, +4, +5: J (10) + 5 = O (15)।"
+    "whyh": "अंतर +2, +3, +4, +5: J (10) + 5 = O (15)।",
+    "topic": "Alphabet series"
    },
    {
     "section": "General Intelligence and Reasoning",
@@ -2015,7 +2022,8 @@ window.TESTS = {
      "HOL",
      "JOM"
     ],
-    "whyh": "हर अक्षर एक स्थान आगे: I→J, N→O, K→L।"
+    "whyh": "हर अक्षर एक स्थान आगे: I→J, N→O, K→L।",
+    "topic": "Coding-decoding"
    },
    {
     "section": "General Intelligence and Reasoning",
@@ -2035,7 +2043,8 @@ window.TESTS = {
      "28",
      "30"
     ],
-    "whyh": "D (4) + O (15) + G (7) = 26।"
+    "whyh": "D (4) + O (15) + G (7) = 26।",
+    "topic": "Coding-decoding"
    },
    {
     "section": "General Intelligence and Reasoning",
@@ -2055,7 +2064,8 @@ window.TESTS = {
      "5 किमी उत्तर",
      "8 किमी पूर्व"
     ],
-    "whyh": "उत्तर 5, पूर्व 3, दक्षिण 5: वह आरंभ से 3 किमी पूर्व में है।"
+    "whyh": "उत्तर 5, पूर्व 3, दक्षिण 5: वह आरंभ से 3 किमी पूर्व में है।",
+    "topic": "Direction sense"
    },
    {
     "section": "General Intelligence and Reasoning",
@@ -2075,7 +2085,8 @@ window.TESTS = {
      "चचेरा भाई",
      "बेटा"
     ],
-    "whyh": "सीता की माँ का इकलौता बेटा सीता का भाई है; उसका बेटा सीता का भतीजा है।"
+    "whyh": "सीता की माँ का इकलौता बेटा सीता का भाई है; उसका बेटा सीता का भतीजा है।",
+    "topic": "Blood relations"
    },
    {
     "section": "General Intelligence and Reasoning",
@@ -2095,7 +2106,8 @@ window.TESTS = {
      "दादी",
      "भतीजी"
     ],
-    "whyh": "A, C की बेटी है और C, D की बेटी है, इसलिए A, D की नातिन है।"
+    "whyh": "A, C की बेटी है और C, D की बेटी है, इसलिए A, D की नातिन है।",
+    "topic": "Blood relations"
    },
    {
     "section": "General Intelligence and Reasoning",
@@ -2115,7 +2127,8 @@ window.TESTS = {
      "26वाँ",
      "27वाँ"
     ],
-    "whyh": "दाएँ से स्थान = 40 − 15 + 1 = 26।"
+    "whyh": "दाएँ से स्थान = 40 − 15 + 1 = 26।",
+    "topic": "Order and ranking"
    },
    {
     "section": "General Intelligence and Reasoning",
@@ -2135,7 +2148,8 @@ window.TESTS = {
      "81",
      "90"
     ],
-    "whyh": "हर पद को 3 से गुणा किया गया है: 27 × 3 = 81।"
+    "whyh": "हर पद को 3 से गुणा किया गया है: 27 × 3 = 81।",
+    "topic": "Number series"
    },
    {
     "section": "General Intelligence and Reasoning",
@@ -2155,7 +2169,8 @@ window.TESTS = {
      "रविवार",
      "गुरुवार"
     ],
-    "whyh": "61 ÷ 7 का शेषफल 5 है। सोमवार + 5 दिन = शनिवार।"
+    "whyh": "61 ÷ 7 का शेषफल 5 है। सोमवार + 5 दिन = शनिवार।",
+    "topic": "Calendar"
    },
    {
     "section": "General Intelligence and Reasoning",
@@ -2175,7 +2190,8 @@ window.TESTS = {
      "120°",
      "180°"
     ],
-    "whyh": "3:00 बजे सुइयाँ 3 घंटे के निशान दूर होती हैं: 3 × 30° = 90°।"
+    "whyh": "3:00 बजे सुइयाँ 3 घंटे के निशान दूर होती हैं: 3 × 30° = 90°।",
+    "topic": "Clock"
    },
    {
     "section": "General Intelligence and Reasoning",
@@ -2195,7 +2211,8 @@ window.TESTS = {
      "3, 2, 1, 4",
      "2, 3, 4, 1"
     ],
-    "whyh": "Drama, Draw, Dream, Dress।"
+    "whyh": "Drama, Draw, Dream, Dress।",
+    "topic": "Dictionary order"
    },
    {
     "section": "General Intelligence and Reasoning",
@@ -2215,7 +2232,8 @@ window.TESTS = {
      "I और II दोनों अनुसरण करते हैं",
      "कोई भी अनुसरण नहीं करता"
     ],
-    "whyh": "पेन ⊂ किताबें ⊂ मेज़, इसलिए सभी पेन मेज़ हैं और कुछ मेज़ पेन हैं।"
+    "whyh": "पेन ⊂ किताबें ⊂ मेज़, इसलिए सभी पेन मेज़ हैं और कुछ मेज़ पेन हैं।",
+    "topic": "Syllogism"
    },
    {
     "section": "General Intelligence and Reasoning",
@@ -2235,7 +2253,8 @@ window.TESTS = {
      "18",
      "42"
     ],
-    "whyh": "6 × 4 + 3 = 24 + 3 = 27।"
+    "whyh": "6 × 4 + 3 = 24 + 3 = 27।",
+    "topic": "Mathematical operations"
    },
    {
     "section": "General Intelligence and Reasoning",
@@ -2255,7 +2274,8 @@ window.TESTS = {
      "THREAT",
      "TEACH"
     ],
-    "whyh": "THREAT में दो T चाहिए, पर TEACHER में एक ही T है।"
+    "whyh": "THREAT में दो T चाहिए, पर TEACHER में एक ही T है।",
+    "topic": "Word formation"
    },
    {
     "section": "General Knowledge and General Awareness",
@@ -2275,7 +2295,8 @@ window.TESTS = {
      "रवींद्रनाथ टैगोर",
      "सरदार पटेल"
     ],
-    "whyh": "जवाहरलाल नेहरू ने इसे अहमदनगर किले की जेल में (1942–46) लिखा।"
+    "whyh": "जवाहरलाल नेहरू ने इसे अहमदनगर किले की जेल में (1942–46) लिखा।",
+    "topic": "Books & authors"
    },
    {
     "section": "General Knowledge and General Awareness",
@@ -2295,7 +2316,8 @@ window.TESTS = {
      "मगरमच्छ",
      "ब्लू व्हेल"
     ],
-    "whyh": "गंगा नदी डॉल्फ़िन को 2009 में राष्ट्रीय जलीय जीव घोषित किया गया।"
+    "whyh": "गंगा नदी डॉल्फ़िन को 2009 में राष्ट्रीय जलीय जीव घोषित किया गया।",
+    "topic": "National symbols"
    },
    {
     "section": "General Knowledge and General Awareness",
@@ -2315,7 +2337,8 @@ window.TESTS = {
      "बृहस्पति",
      "वरुण"
     ],
-    "whyh": "बृहस्पति सबसे बड़ा ग्रह है।"
+    "whyh": "बृहस्पति सबसे बड़ा ग्रह है।",
+    "topic": "Solar system"
    },
    {
     "section": "General Knowledge and General Awareness",
@@ -2335,7 +2358,8 @@ window.TESTS = {
      "बेरी-बेरी",
      "रतौंधी"
     ],
-    "whyh": "स्कर्वी (मसूड़ों से खून) विटामिन C की कमी से होता है।"
+    "whyh": "स्कर्वी (मसूड़ों से खून) विटामिन C की कमी से होता है।",
+    "topic": "Biology"
    },
    {
     "section": "General Knowledge and General Awareness",
@@ -2355,7 +2379,8 @@ window.TESTS = {
      "1921",
      "1930"
     ],
-    "whyh": "यह 13 अप्रैल 1919 को अमृतसर में हुआ।"
+    "whyh": "यह 13 अप्रैल 1919 को अमृतसर में हुआ।",
+    "topic": "Modern history"
    },
    {
     "section": "General Knowledge and General Awareness",
@@ -2375,7 +2400,8 @@ window.TESTS = {
      "लॉर्ड कैनिंग",
      "वॉरेन हेस्टिंग्स"
     ],
-    "whyh": "लॉर्ड माउंटबेटन; सी. राजगोपालाचारी पहले (और अंतिम) भारतीय गवर्नर-जनरल थे।"
+    "whyh": "लॉर्ड माउंटबेटन; सी. राजगोपालाचारी पहले (और अंतिम) भारतीय गवर्नर-जनरल थे।",
+    "topic": "Modern history"
    },
    {
     "section": "General Knowledge and General Awareness",
@@ -2395,7 +2421,8 @@ window.TESTS = {
      "52वाँ संशोधन",
      "73वाँ संशोधन"
     ],
-    "whyh": "42वें संशोधन (1976) ने भाग IV-A (अनुच्छेद 51A) जोड़ा।"
+    "whyh": "42वें संशोधन (1976) ने भाग IV-A (अनुच्छेद 51A) जोड़ा।",
+    "topic": "Polity"
    },
    {
     "section": "General Knowledge and General Awareness",
@@ -2415,7 +2442,8 @@ window.TESTS = {
      "तमिलनाडु",
      "महाराष्ट्र"
     ],
-    "whyh": "भारतीय राज्यों में गुजरात की तटरेखा सबसे लंबी है।"
+    "whyh": "भारतीय राज्यों में गुजरात की तटरेखा सबसे लंबी है।",
+    "topic": "Geography"
    },
    {
     "section": "General Knowledge and General Awareness",
@@ -2435,7 +2463,8 @@ window.TESTS = {
      "Na₂CO₃",
      "NaOH"
     ],
-    "whyh": "साधारण नमक सोडियम क्लोराइड (NaCl) है।"
+    "whyh": "साधारण नमक सोडियम क्लोराइड (NaCl) है।",
+    "topic": "Chemistry"
    },
    {
     "section": "General Knowledge and General Awareness",
@@ -2455,7 +2484,8 @@ window.TESTS = {
      "संवैधानिक उपचारों का अधिकार",
      "धर्म की स्वतंत्रता"
     ],
-    "whyh": "अनुच्छेद 21: प्राण और दैहिक स्वतंत्रता का संरक्षण।"
+    "whyh": "अनुच्छेद 21: प्राण और दैहिक स्वतंत्रता का संरक्षण।",
+    "topic": "Polity"
    },
    {
     "section": "General Knowledge and General Awareness",
@@ -2475,7 +2505,8 @@ window.TESTS = {
      "परमवीर चक्र",
      "पद्म श्री"
     ],
-    "whyh": "भारत रत्न सर्वोच्च नागरिक सम्मान है; परमवीर चक्र सर्वोच्च युद्धकालीन वीरता पुरस्कार है।"
+    "whyh": "भारत रत्न सर्वोच्च नागरिक सम्मान है; परमवीर चक्र सर्वोच्च युद्धकालीन वीरता पुरस्कार है।",
+    "topic": "Awards"
    },
    {
     "section": "General Knowledge and General Awareness",
@@ -2495,7 +2526,8 @@ window.TESTS = {
      "ओडिशा",
      "उत्तराखंड"
     ],
-    "whyh": "काज़ीरंगा (असम) एक सींग वाले गैंडे के लिए प्रसिद्ध है।"
+    "whyh": "काज़ीरंगा (असम) एक सींग वाले गैंडे के लिए प्रसिद्ध है।",
+    "topic": "National parks"
    },
    {
     "section": "General Knowledge and General Awareness",
@@ -2515,7 +2547,8 @@ window.TESTS = {
      "कार्बन डाइऑक्साइड",
      "हाइड्रोजन"
     ],
-    "whyh": "कार्बन डाइऑक्साइड जलने में सहायक नहीं है और हवा से भारी है।"
+    "whyh": "कार्बन डाइऑक्साइड जलने में सहायक नहीं है और हवा से भारी है।",
+    "topic": "Chemistry"
    },
    {
     "section": "General Knowledge and General Awareness",
@@ -2535,7 +2568,8 @@ window.TESTS = {
      "सोन",
      "घाघरा"
     ],
-    "whyh": "कोसी अक्सर अपना मार्ग बदलती है और बिहार में बाढ़ लाती है।"
+    "whyh": "कोसी अक्सर अपना मार्ग बदलती है और बिहार में बाढ़ लाती है।",
+    "topic": "Geography"
    },
    {
     "section": "General Knowledge and General Awareness",
@@ -2555,7 +2589,8 @@ window.TESTS = {
      "1761",
      "1857"
     ],
-    "whyh": "1757 में प्लासी में रॉबर्ट क्लाइव ने सिराजुद्दौला को हराया।"
+    "whyh": "1757 में प्लासी में रॉबर्ट क्लाइव ने सिराजुद्दौला को हराया।",
+    "topic": "Modern history"
    },
    {
     "section": "General Knowledge and General Awareness",
@@ -2575,7 +2610,8 @@ window.TESTS = {
      "सरदार वल्लभभाई पटेल",
      "लाल बहादुर शास्त्री"
     ],
-    "whyh": "सरदार पटेल ने रियासतों को भारत में मिलाया।"
+    "whyh": "सरदार पटेल ने रियासतों को भारत में मिलाया।",
+    "topic": "Modern history"
    },
    {
     "section": "General Knowledge and General Awareness",
@@ -2595,7 +2631,8 @@ window.TESTS = {
      "येन",
      "रिंगित"
     ],
-    "whyh": "जापान की मुद्रा येन है (युआन – चीन, वॉन – दक्षिण कोरिया, रिंगित – मलेशिया)।"
+    "whyh": "जापान की मुद्रा येन है (युआन – चीन, वॉन – दक्षिण कोरिया, रिंगित – मलेशिया)।",
+    "topic": "World GK"
    },
    {
     "section": "General Knowledge and General Awareness",
@@ -2615,7 +2652,8 @@ window.TESTS = {
      "केरल",
      "गुजरात"
     ],
-    "whyh": "बिहू असम का प्रमुख त्योहार है।"
+    "whyh": "बिहू असम का प्रमुख त्योहार है।",
+    "topic": "Art & culture"
    },
    {
     "section": "General Knowledge and General Awareness",
@@ -2635,7 +2673,8 @@ window.TESTS = {
      "ITBP",
      "SSB"
     ],
-    "whyh": "सीमा सुरक्षा बल (BSF) पाकिस्तान और बांग्लादेश सीमा की रक्षा करता है। ITBP – चीन; SSB – नेपाल और भूटान।"
+    "whyh": "सीमा सुरक्षा बल (BSF) पाकिस्तान और बांग्लादेश सीमा की रक्षा करता है। ITBP – चीन; SSB – नेपाल और भूटान।",
+    "topic": "Defence"
    },
    {
     "section": "General Knowledge and General Awareness",
@@ -2655,7 +2694,8 @@ window.TESTS = {
      "बेंगलुरु",
      "तिरुवनंतपुरम"
     ],
-    "whyh": "इसरो का मुख्यालय बेंगलुरु में है; रॉकेट श्रीहरिकोटा से छोड़े जाते हैं।"
+    "whyh": "इसरो का मुख्यालय बेंगलुरु में है; रॉकेट श्रीहरिकोटा से छोड़े जाते हैं।",
+    "topic": "Science & tech"
    },
    {
     "section": "Elementary Mathematics",
@@ -2675,7 +2715,8 @@ window.TESTS = {
      "140",
      "160"
     ],
-    "whyh": "480 × 25/100 = 120।"
+    "whyh": "480 × 25/100 = 120।",
+    "topic": "Percentage"
    },
    {
     "section": "Elementary Mathematics",
@@ -2695,7 +2736,8 @@ window.TESTS = {
      "40",
      "26"
     ],
-    "whyh": "BODMAS से: 18 + 18 − 2 = 34।"
+    "whyh": "BODMAS से: 18 + 18 − 2 = 34।",
+    "topic": "Simplification"
    },
    {
     "section": "Elementary Mathematics",
@@ -2715,7 +2757,8 @@ window.TESTS = {
      "72",
      "144"
     ],
-    "whyh": "ल.स.प. = 2³ × 3² = 72।"
+    "whyh": "ल.स.प. = 2³ × 3² = 72।",
+    "topic": "LCM & HCF"
    },
    {
     "section": "Elementary Mathematics",
@@ -2735,7 +2778,8 @@ window.TESTS = {
      "18",
      "24"
     ],
-    "whyh": "म.स.प. = 2² × 3 = 12।"
+    "whyh": "म.स.प. = 2² × 3 = 12।",
+    "topic": "LCM & HCF"
    },
    {
     "section": "Elementary Mathematics",
@@ -2755,7 +2799,8 @@ window.TESTS = {
      "6",
      "10"
     ],
-    "whyh": "(1 + 10) ÷ 2 = 5.5।"
+    "whyh": "(1 + 10) ÷ 2 = 5.5।",
+    "topic": "Average"
    },
    {
     "section": "Elementary Mathematics",
@@ -2775,7 +2820,8 @@ window.TESTS = {
      "30%",
      "15%"
     ],
-    "whyh": "लाभ = 100; 100/400 × 100 = 25%।"
+    "whyh": "लाभ = 100; 100/400 × 100 = 25%।",
+    "topic": "Profit & loss"
    },
    {
     "section": "Elementary Mathematics",
@@ -2795,7 +2841,8 @@ window.TESTS = {
      "₹1,500",
      "₹1,800"
     ],
-    "whyh": "साधारण ब्याज = 5000 × 8 × 3 / 100 = ₹1,200।"
+    "whyh": "साधारण ब्याज = 5000 × 8 × 3 / 100 = ₹1,200।",
+    "topic": "Simple interest"
    },
    {
     "section": "Elementary Mathematics",
@@ -2815,7 +2862,8 @@ window.TESTS = {
      "₹360",
      "₹450"
     ],
-    "whyh": "B = 720 × 5/9 = ₹400।"
+    "whyh": "B = 720 × 5/9 = ₹400।",
+    "topic": "Ratio & proportion"
    },
    {
     "section": "Elementary Mathematics",
@@ -2835,7 +2883,8 @@ window.TESTS = {
      "18",
      "20"
     ],
-    "whyh": "54 × 5/18 = 15 मी/से।"
+    "whyh": "54 × 5/18 = 15 मी/से।",
+    "topic": "Speed & distance"
    },
    {
     "section": "Elementary Mathematics",
@@ -2855,7 +2904,8 @@ window.TESTS = {
      "8 दिन",
      "12.5 दिन"
     ],
-    "whyh": "1/10 + 1/15 = 1/6, इसलिए 6 दिन।"
+    "whyh": "1/10 + 1/15 = 1/6, इसलिए 6 दिन।",
+    "topic": "Time & work"
    },
    {
     "section": "Elementary Mathematics",
@@ -2875,7 +2925,8 @@ window.TESTS = {
      "₹700",
      "₹720"
     ],
-    "whyh": "800 × 85/100 = ₹680।"
+    "whyh": "800 × 85/100 = ₹680।",
+    "topic": "Discount"
    },
    {
     "section": "Elementary Mathematics",
@@ -2895,7 +2946,8 @@ window.TESTS = {
      "80 वर्ग मी",
      "100 वर्ग मी"
     ],
-    "whyh": "क्षेत्रफल = 12 × 8 = 96 वर्ग मी।"
+    "whyh": "क्षेत्रफल = 12 × 8 = 96 वर्ग मी।",
+    "topic": "Mensuration"
    },
    {
     "section": "Elementary Mathematics",
@@ -2915,7 +2967,8 @@ window.TESTS = {
      "44",
      "48"
     ],
-    "whyh": "42 × 42 = 1764।"
+    "whyh": "42 × 42 = 1764।",
+    "topic": "Number system"
    },
    {
     "section": "Elementary Mathematics",
@@ -2935,7 +2988,8 @@ window.TESTS = {
      "300",
      "320"
     ],
-    "whyh": "संख्या × 1.2 = 360, इसलिए संख्या = 300।"
+    "whyh": "संख्या × 1.2 = 360, इसलिए संख्या = 300।",
+    "topic": "Percentage"
    },
    {
     "section": "Elementary Mathematics",
@@ -2955,7 +3009,8 @@ window.TESTS = {
      "₹2,200",
      "₹2,010"
     ],
-    "whyh": "10000 × 1.1 × 1.1 = 12,100; चक्रवृद्धि ब्याज = ₹2,100।"
+    "whyh": "10000 × 1.1 × 1.1 = 12,100; चक्रवृद्धि ब्याज = ₹2,100।",
+    "topic": "Compound interest"
    },
    {
     "section": "Elementary Mathematics",
@@ -2975,7 +3030,8 @@ window.TESTS = {
      "28 वर्ष",
      "30 वर्ष"
     ],
-    "whyh": "6 × 16 − 5 × 14 = 96 − 70 = 26 वर्ष।"
+    "whyh": "6 × 16 − 5 × 14 = 96 − 70 = 26 वर्ष।",
+    "topic": "Average"
    },
    {
     "section": "Elementary Mathematics",
@@ -2995,7 +3051,8 @@ window.TESTS = {
      "15 से",
      "18 से"
     ],
-    "whyh": "36 किमी/घंटा = 10 मी/से; 150 ÷ 10 = 15 सेकंड।"
+    "whyh": "36 किमी/घंटा = 10 मी/से; 150 ÷ 10 = 15 सेकंड।",
+    "topic": "Speed & distance"
    },
    {
     "section": "Elementary Mathematics",
@@ -3015,7 +3072,8 @@ window.TESTS = {
      "125 सेमी³",
      "150 सेमी³"
     ],
-    "whyh": "आयतन = 5³ = 125 सेमी³।"
+    "whyh": "आयतन = 5³ = 125 सेमी³।",
+    "topic": "Mensuration"
    },
    {
     "section": "Elementary Mathematics",
@@ -3035,7 +3093,8 @@ window.TESTS = {
      "90",
      "27"
     ],
-    "whyh": "संख्या = 45 × 5/3 = 75।"
+    "whyh": "संख्या = 45 × 5/3 = 75।",
+    "topic": "Number system"
    },
    {
     "section": "Elementary Mathematics",
@@ -3055,7 +3114,8 @@ window.TESTS = {
      "36 वर्ष",
      "40 वर्ष"
     ],
-    "whyh": "B = 63 × 4/7 = 36 वर्ष।"
+    "whyh": "B = 63 × 4/7 = 36 वर्ष।",
+    "topic": "Ratio & proportion"
    },
    {
     "section": "English / Hindi",
@@ -3075,7 +3135,8 @@ window.TESTS = {
      "Rare",
      "Empty"
     ],
-    "whyh": "Abundant का अर्थ है प्रचुर – Plentiful।"
+    "whyh": "Abundant का अर्थ है प्रचुर – Plentiful।",
+    "topic": "Synonyms"
    },
    {
     "section": "English / Hindi",
@@ -3095,7 +3156,8 @@ window.TESTS = {
      "Historic",
      "Aged"
     ],
-    "whyh": "Ancient (प्राचीन) का विलोम Modern (आधुनिक) है।"
+    "whyh": "Ancient (प्राचीन) का विलोम Modern (आधुनिक) है।",
+    "topic": "Antonyms"
    },
    {
     "section": "English / Hindi",
@@ -3115,7 +3177,8 @@ window.TESTS = {
      "Receeve",
      "Riceive"
     ],
-    "whyh": "नियम: c के बाद 'ei' – receive।"
+    "whyh": "नियम: c के बाद 'ei' – receive।",
+    "topic": "Spelling"
    },
    {
     "section": "English / Hindi",
@@ -3135,7 +3198,8 @@ window.TESTS = {
      "on",
      "with"
     ],
-    "whyh": "किसी विषय के लिए 'good at' प्रयोग होता है।"
+    "whyh": "किसी विषय के लिए 'good at' प्रयोग होता है।",
+    "topic": "Prepositions"
    },
    {
     "section": "English / Hindi",
@@ -3155,7 +3219,8 @@ window.TESTS = {
      "from",
      "by"
     ],
-    "whyh": "समय-बिंदु के साथ 'since', अवधि के साथ 'for'।"
+    "whyh": "समय-बिंदु के साथ 'since', अवधि के साथ 'for'।",
+    "topic": "Prepositions"
    },
    {
     "section": "English / Hindi",
@@ -3175,7 +3240,8 @@ window.TESTS = {
      "Innocent",
      "Illegible"
     ],
-    "whyh": "Illiterate – जो पढ़-लिख न सके।"
+    "whyh": "Illiterate – जो पढ़-लिख न सके।",
+    "topic": "One word substitution"
    },
    {
     "section": "English / Hindi",
@@ -3195,7 +3261,8 @@ window.TESTS = {
      "छोटा हिस्सा",
      "महँगी चीज़"
     ],
-    "whyh": "'A piece of cake' = बहुत आसान काम।"
+    "whyh": "'A piece of cake' = बहुत आसान काम।",
+    "topic": "Idioms"
    },
    {
     "section": "English / Hindi",
@@ -3215,7 +3282,8 @@ window.TESTS = {
      "like coffee",
      "No error"
     ],
-    "whyh": "'He' के साथ 'does not' आता है।"
+    "whyh": "'He' के साथ 'does not' आता है।",
+    "topic": "Error spotting"
    },
    {
     "section": "English / Hindi",
@@ -3235,7 +3303,8 @@ window.TESTS = {
      "Weak",
      "Timid"
     ],
-    "whyh": "Brave = Courageous (साहसी)।"
+    "whyh": "Brave = Courageous (साहसी)।",
+    "topic": "Synonyms"
    },
    {
     "section": "English / Hindi",
@@ -3255,7 +3324,8 @@ window.TESTS = {
      "Extend",
      "Increase"
     ],
-    "whyh": "Expand (फैलना) का विलोम Contract (सिकुड़ना)।"
+    "whyh": "Expand (फैलना) का विलोम Contract (सिकुड़ना)।",
+    "topic": "Antonyms"
    },
    {
     "section": "English / Hindi",
@@ -3275,7 +3345,8 @@ window.TESTS = {
      "rose",
      "rising"
     ],
-    "whyh": "सार्वभौमिक सत्य में simple present: rises।"
+    "whyh": "सार्वभौमिक सत्य में simple present: rises।",
+    "topic": "Tenses"
    },
    {
     "section": "English / Hindi",
@@ -3295,7 +3366,8 @@ window.TESTS = {
      "A letter is being written by her.",
      "A letter has been written by her."
     ],
-    "whyh": "Simple present active → passive में is/am/are + V3।"
+    "whyh": "Simple present active → passive में is/am/are + V3।",
+    "topic": "Active-passive"
    },
    {
     "section": "English / Hindi",
@@ -3315,7 +3387,8 @@ window.TESTS = {
      "Children",
      "Childrens"
     ],
-    "whyh": "Child का बहुवचन Children है।"
+    "whyh": "Child का बहुवचन Children है।",
+    "topic": "Nouns"
    },
    {
     "section": "English / Hindi",
@@ -3335,7 +3408,8 @@ window.TESTS = {
      "the",
      "no article"
     ],
-    "whyh": "'Honest' में h मौन है और स्वर-ध्वनि से शुरू होता है, इसलिए 'an'।"
+    "whyh": "'Honest' में h मौन है और स्वर-ध्वनि से शुरू होता है, इसलिए 'an'।",
+    "topic": "Articles"
    },
    {
     "section": "English / Hindi",
@@ -3355,7 +3429,8 @@ window.TESTS = {
      "गलती करना",
      "ठंड लगना"
     ],
-    "whyh": "To break the ice = झिझक तोड़कर बातचीत शुरू करना।"
+    "whyh": "To break the ice = झिझक तोड़कर बातचीत शुरू करना।",
+    "topic": "Idioms"
    },
    {
     "section": "English / Hindi",
@@ -3375,7 +3450,8 @@ window.TESTS = {
      "Archive",
      "Gallery"
     ],
-    "whyh": "Library – पुस्तकालय।"
+    "whyh": "Library – पुस्तकालय।",
+    "topic": "One word substitution"
    },
    {
     "section": "English / Hindi",
@@ -3395,7 +3471,8 @@ window.TESTS = {
      "I had go to the market yesterday.",
      "No improvement"
     ],
-    "whyh": "'Yesterday' के साथ simple past: I went to the market yesterday."
+    "whyh": "'Yesterday' के साथ simple past: I went to the market yesterday.",
+    "topic": "Sentence improvement"
    },
    {
     "section": "English / Hindi",
@@ -3415,7 +3492,8 @@ window.TESTS = {
      "He said that he is tired.",
      "He told that he was tired."
     ],
-    "whyh": "Reporting verb past में है: 'am' → 'was', 'I' → 'he'।"
+    "whyh": "Reporting verb past में है: 'am' → 'was', 'I' → 'he'।",
+    "topic": "Direct-indirect"
    },
    {
     "section": "English / Hindi",
@@ -3435,7 +3513,8 @@ window.TESTS = {
      "in",
      "at"
     ],
-    "whyh": "'Over' – किसी चीज़ के ऊपर से एक ओर से दूसरी ओर।"
+    "whyh": "'Over' – किसी चीज़ के ऊपर से एक ओर से दूसरी ओर।",
+    "topic": "Prepositions"
    },
    {
     "section": "English / Hindi",
@@ -3455,9 +3534,11 @@ window.TESTS = {
      "Lazy",
      "Late"
     ],
-    "whyh": "Rapid = Quick (तेज़)।"
+    "whyh": "Rapid = Quick (तेज़)।",
+    "topic": "Synonyms"
    }
-  ]
+  ],
+  "added": "2026-12-02"
  },
  "ssc-gd-reasoning-section-test-1": {
   "title": "SSC GD – Reasoning Section Test 1",
@@ -3493,7 +3574,8 @@ window.TESTS = {
      "बोलना",
      "छूना"
     ],
-    "whyh": "आँख से देखते हैं, कान से सुनते हैं।"
+    "whyh": "आँख से देखते हैं, कान से सुनते हैं।",
+    "topic": "Analogy"
    },
    {
     "section": "General Intelligence and Reasoning",
@@ -3513,7 +3595,8 @@ window.TESTS = {
      "7 : 42",
      "9 : 72"
     ],
-    "whyh": "6² = 36 और 8² = 64।"
+    "whyh": "6² = 36 और 8² = 64।",
+    "topic": "Number analogy"
    },
    {
     "section": "General Intelligence and Reasoning",
@@ -3533,7 +3616,8 @@ window.TESTS = {
      "आयत",
      "वृत्त"
     ],
-    "whyh": "वर्ग, त्रिभुज और आयत की सीधी भुजाएँ होती हैं; वृत्त की नहीं।"
+    "whyh": "वर्ग, त्रिभुज और आयत की सीधी भुजाएँ होती हैं; वृत्त की नहीं।",
+    "topic": "Classification"
    },
    {
     "section": "General Intelligence and Reasoning",
@@ -3553,7 +3637,8 @@ window.TESTS = {
      "29",
      "33"
     ],
-    "whyh": "17, 23 और 29 अभाज्य हैं; 33 = 3 × 11।"
+    "whyh": "17, 23 और 29 अभाज्य हैं; 33 = 3 × 11।",
+    "topic": "Classification"
    },
    {
     "section": "General Intelligence and Reasoning",
@@ -3573,7 +3658,8 @@ window.TESTS = {
      "36",
      "49"
     ],
-    "whyh": "1, 2, 3, 4, 5 के वर्ग, अगला 6² = 36।"
+    "whyh": "1, 2, 3, 4, 5 के वर्ग, अगला 6² = 36।",
+    "topic": "Number series"
    },
    {
     "section": "General Intelligence and Reasoning",
@@ -3593,7 +3679,8 @@ window.TESTS = {
      "63",
      "62"
     ],
-    "whyh": "हर पद × 2 + 1: 31 × 2 + 1 = 63।"
+    "whyh": "हर पद × 2 + 1: 31 × 2 + 1 = 63।",
+    "topic": "Number series"
    },
    {
     "section": "General Intelligence and Reasoning",
@@ -3613,7 +3700,8 @@ window.TESTS = {
      "EW",
      "DX"
     ],
-    "whyh": "पहला अक्षर आगे, दूसरा पीछे: D और W।"
+    "whyh": "पहला अक्षर आगे, दूसरा पीछे: D और W।",
+    "topic": "Alphabet series"
    },
    {
     "section": "General Intelligence and Reasoning",
@@ -3633,7 +3721,8 @@ window.TESTS = {
      "BPQMF",
      "ZOOKD"
     ],
-    "whyh": "हर अक्षर +1: A→B, P→Q, P→Q, L→M, E→F।"
+    "whyh": "हर अक्षर +1: A→B, P→Q, P→Q, L→M, E→F।",
+    "topic": "Coding-decoding"
    },
    {
     "section": "General Intelligence and Reasoning",
@@ -3653,7 +3742,8 @@ window.TESTS = {
      "UZDQ",
      "VYDQ"
     ],
-    "whyh": "हर अक्षर +3: S→V, W→Z, A→D, N→Q।"
+    "whyh": "हर अक्षर +3: S→V, W→Z, A→D, N→Q।",
+    "topic": "Coding-decoding"
    },
    {
     "section": "General Intelligence and Reasoning",
@@ -3673,7 +3763,8 @@ window.TESTS = {
      "पूर्व",
      "पश्चिम"
     ],
-    "whyh": "उत्तर → पूर्व → पश्चिम।"
+    "whyh": "उत्तर → पूर्व → पश्चिम।",
+    "topic": "Direction sense"
    },
    {
     "section": "General Intelligence and Reasoning",
@@ -3693,7 +3784,8 @@ window.TESTS = {
      "14 किमी",
      "8 किमी"
     ],
-    "whyh": "√(6² + 8²) = 10 किमी।"
+    "whyh": "√(6² + 8²) = 10 किमी।",
+    "topic": "Direction sense"
    },
    {
     "section": "General Intelligence and Reasoning",
@@ -3713,7 +3805,8 @@ window.TESTS = {
      "चाचा",
      "चचेरा भाई"
     ],
-    "whyh": "दादा का इकलौता बेटा प्रिया के पिता हैं, इसलिए वह व्यक्ति उसका भाई है।"
+    "whyh": "दादा का इकलौता बेटा प्रिया के पिता हैं, इसलिए वह व्यक्ति उसका भाई है।",
+    "topic": "Blood relations"
    },
    {
     "section": "General Intelligence and Reasoning",
@@ -3733,7 +3826,8 @@ window.TESTS = {
      "माँ",
      "बेटी"
     ],
-    "whyh": "Q और R, P के बच्चे हैं और R, S का बेटा है, इसलिए S, P की पत्नी है।"
+    "whyh": "Q और R, P के बच्चे हैं और R, S का बेटा है, इसलिए S, P की पत्नी है।",
+    "topic": "Blood relations"
    },
    {
     "section": "General Intelligence and Reasoning",
@@ -3753,7 +3847,8 @@ window.TESTS = {
      "40",
      "41"
     ],
-    "whyh": "कुल = 12 + 28 − 1 = 39।"
+    "whyh": "कुल = 12 + 28 − 1 = 39।",
+    "topic": "Order and ranking"
    },
    {
     "section": "General Intelligence and Reasoning",
@@ -3773,7 +3868,8 @@ window.TESTS = {
      "56",
      "64"
     ],
-    "whyh": "हर पद × 2: 28 × 2 = 56।"
+    "whyh": "हर पद × 2: 28 × 2 = 56।",
+    "topic": "Number series"
    },
    {
     "section": "General Intelligence and Reasoning",
@@ -3793,7 +3889,8 @@ window.TESTS = {
      "सोमवार",
      "शुक्रवार"
     ],
-    "whyh": "जनवरी में 31 दिन = 4 सप्ताह + 3 दिन। गुरुवार + 3 = रविवार।"
+    "whyh": "जनवरी में 31 दिन = 4 सप्ताह + 3 दिन। गुरुवार + 3 = रविवार।",
+    "topic": "Calendar"
    },
    {
     "section": "General Intelligence and Reasoning",
@@ -3813,7 +3910,8 @@ window.TESTS = {
      "150°",
      "180°"
     ],
-    "whyh": "6:00 बजे सुइयाँ एक-दूसरे के विपरीत होती हैं: 180°।"
+    "whyh": "6:00 बजे सुइयाँ एक-दूसरे के विपरीत होती हैं: 180°।",
+    "topic": "Clock"
    },
    {
     "section": "General Intelligence and Reasoning",
@@ -3833,7 +3931,8 @@ window.TESTS = {
      "दोनों",
      "कोई नहीं"
     ],
-    "whyh": "जो कुत्ते बिल्लियाँ हैं वे चूहे भी हैं, इसलिए I सही है; II नहीं।"
+    "whyh": "जो कुत्ते बिल्लियाँ हैं वे चूहे भी हैं, इसलिए I सही है; II नहीं।",
+    "topic": "Syllogism"
    },
    {
     "section": "General Intelligence and Reasoning",
@@ -3853,7 +3952,8 @@ window.TESTS = {
      "9",
      "3"
     ],
-    "whyh": "16 ÷ 4 − 2 + 3 = 5।"
+    "whyh": "16 ÷ 4 − 2 + 3 = 5।",
+    "topic": "Mathematical operations"
    },
    {
     "section": "General Intelligence and Reasoning",
@@ -3873,9 +3973,11 @@ window.TESTS = {
      "H",
      "E"
     ],
-    "whyh": "A से M में 13 अक्षर हैं; 7वाँ अक्षर G है।"
+    "whyh": "A से M में 13 अक्षर हैं; 7वाँ अक्षर G है।",
+    "topic": "Alphabet"
    }
-  ]
+  ],
+  "added": "2026-12-02"
  },
  "ssc-gd-general-science-test-1": {
   "title": "SSC GD – General Science Subject Test 1",
@@ -3911,7 +4013,8 @@ window.TESTS = {
      "वाट",
      "पास्कल"
     ],
-    "whyh": "बल न्यूटन (N) में मापा जाता है।"
+    "whyh": "बल न्यूटन (N) में मापा जाता है।",
+    "topic": "Physics"
    },
    {
     "section": "General Science",
@@ -3931,7 +4034,8 @@ window.TESTS = {
      "अवतल",
      "बेलनाकार"
     ],
-    "whyh": "अवतल दर्पण पास की वस्तु का बड़ा प्रतिबिंब बनाता है।"
+    "whyh": "अवतल दर्पण पास की वस्तु का बड़ा प्रतिबिंब बनाता है।",
+    "topic": "Physics"
    },
    {
     "section": "General Science",
@@ -3951,7 +4055,8 @@ window.TESTS = {
      "स्टील",
      "निर्वात"
     ],
-    "whyh": "ध्वनि को माध्यम चाहिए; वह निर्वात में नहीं चलती।"
+    "whyh": "ध्वनि को माध्यम चाहिए; वह निर्वात में नहीं चलती।",
+    "topic": "Physics"
    },
    {
     "section": "General Science",
@@ -3971,7 +4076,8 @@ window.TESTS = {
      "10.8 m/s²",
      "6.8 m/s²"
     ],
-    "whyh": "g ≈ 9.8 मी/से²।"
+    "whyh": "g ≈ 9.8 मी/से²।",
+    "topic": "Physics"
    },
    {
     "section": "General Science",
@@ -3991,7 +4097,8 @@ window.TESTS = {
      "ट्रांसफॉर्मर",
      "बैटरी"
     ],
-    "whyh": "विद्युत मोटर विद्युत ऊर्जा को गति में बदलती है।"
+    "whyh": "विद्युत मोटर विद्युत ऊर्जा को गति में बदलती है।",
+    "topic": "Physics"
    },
    {
     "section": "General Science",
@@ -4011,7 +4118,8 @@ window.TESTS = {
      "H₂O₂",
      "O₂"
     ],
-    "whyh": "जल = दो हाइड्रोजन + एक ऑक्सीजन परमाणु।"
+    "whyh": "जल = दो हाइड्रोजन + एक ऑक्सीजन परमाणु।",
+    "topic": "Chemistry"
    },
    {
     "section": "General Science",
@@ -4031,7 +4139,8 @@ window.TESTS = {
      "9",
      "14"
     ],
-    "whyh": "शुद्ध जल उदासीन होता है, pH 7।"
+    "whyh": "शुद्ध जल उदासीन होता है, pH 7।",
+    "topic": "Chemistry"
    },
    {
     "section": "General Science",
@@ -4051,7 +4160,8 @@ window.TESTS = {
      "ऑक्सीजन",
      "हाइड्रोजन"
     ],
-    "whyh": "पौधे CO₂ लेते हैं और ऑक्सीजन छोड़ते हैं।"
+    "whyh": "पौधे CO₂ लेते हैं और ऑक्सीजन छोड़ते हैं।",
+    "topic": "Biology"
    },
    {
     "section": "General Science",
@@ -4071,7 +4181,8 @@ window.TESTS = {
      "वायु (ऑक्सीजन) और जल दोनों",
      "केवल ऊष्मा"
     ],
-    "whyh": "लोहे में जंग ऑक्सीजन और नमी दोनों से लगती है।"
+    "whyh": "लोहे में जंग ऑक्सीजन और नमी दोनों से लगती है।",
+    "topic": "Chemistry"
    },
    {
     "section": "General Science",
@@ -4091,7 +4202,8 @@ window.TESTS = {
      "कैल्शियम कार्बोनेट",
      "सोडियम क्लोराइड"
     ],
-    "whyh": "बेकिंग सोडा सोडियम बाइकार्बोनेट (NaHCO₃) है।"
+    "whyh": "बेकिंग सोडा सोडियम बाइकार्बोनेट (NaHCO₃) है।",
+    "topic": "Chemistry"
    },
    {
     "section": "General Science",
@@ -4111,7 +4223,8 @@ window.TESTS = {
      "एल्युमिनियम",
      "जस्ता"
     ],
-    "whyh": "पारा ही एकमात्र धातु है जो कमरे के ताप पर द्रव है।"
+    "whyh": "पारा ही एकमात्र धातु है जो कमरे के ताप पर द्रव है।",
+    "topic": "Chemistry"
    },
    {
     "section": "General Science",
@@ -4131,7 +4244,8 @@ window.TESTS = {
      "माइटोकॉन्ड्रिया",
      "गॉल्जी काय"
     ],
-    "whyh": "माइटोकॉन्ड्रिया कोशिका के लिए ऊर्जा (ATP) देते हैं।"
+    "whyh": "माइटोकॉन्ड्रिया कोशिका के लिए ऊर्जा (ATP) देते हैं।",
+    "topic": "Biology"
    },
    {
     "section": "General Science",
@@ -4151,7 +4265,8 @@ window.TESTS = {
      "300",
      "196"
     ],
-    "whyh": "वयस्क में 206 हड्डियाँ; नवजात में लगभग 300।"
+    "whyh": "वयस्क में 206 हड्डियाँ; नवजात में लगभग 300।",
+    "topic": "Biology"
    },
    {
     "section": "General Science",
@@ -4171,7 +4286,8 @@ window.TESTS = {
      "AB",
      "O"
     ],
-    "whyh": "O (विशेषकर O नेगेटिव) किसी भी समूह को दिया जा सकता है।"
+    "whyh": "O (विशेषकर O नेगेटिव) किसी भी समूह को दिया जा सकता है।",
+    "topic": "Biology"
    },
    {
     "section": "General Science",
@@ -4191,7 +4307,8 @@ window.TESTS = {
      "विटामिन C",
      "विटामिन D"
     ],
-    "whyh": "कम रोशनी में देखने के लिए विटामिन A आवश्यक है।"
+    "whyh": "कम रोशनी में देखने के लिए विटामिन A आवश्यक है।",
+    "topic": "Biology"
    },
    {
     "section": "General Science",
@@ -4211,7 +4328,8 @@ window.TESTS = {
      "वृक्क (गुर्दा)",
      "आमाशय"
     ],
-    "whyh": "गुर्दे रक्त से अपशिष्ट छानकर मूत्र बनाते हैं।"
+    "whyh": "गुर्दे रक्त से अपशिष्ट छानकर मूत्र बनाते हैं।",
+    "topic": "Biology"
    },
    {
     "section": "General Science",
@@ -4231,7 +4349,8 @@ window.TESTS = {
      "क्यूलेक्स",
      "घरेलू मक्खी"
     ],
-    "whyh": "मलेरिया प्लाज़्मोडियम से होता है और मादा एनोफ़िलीज़ मच्छर से फैलता है।"
+    "whyh": "मलेरिया प्लाज़्मोडियम से होता है और मादा एनोफ़िलीज़ मच्छर से फैलता है।",
+    "topic": "Biology"
    },
    {
     "section": "General Science",
@@ -4251,7 +4370,8 @@ window.TESTS = {
      "नाइट्रोजन",
      "आर्गन"
     ],
-    "whyh": "वायु में लगभग 78% नाइट्रोजन है।"
+    "whyh": "वायु में लगभग 78% नाइट्रोजन है।",
+    "topic": "Chemistry"
    },
    {
     "section": "General Science",
@@ -4271,7 +4391,8 @@ window.TESTS = {
      "बेलनाकार",
      "समतल"
     ],
-    "whyh": "उत्तल (अभिसारी) लेंस दूर-दृष्टि दोष ठीक करता है।"
+    "whyh": "उत्तल (अभिसारी) लेंस दूर-दृष्टि दोष ठीक करता है।",
+    "topic": "Physics"
    },
    {
     "section": "General Science",
@@ -4291,9 +4412,11 @@ window.TESTS = {
      "पत्ती",
      "फूल"
     ],
-    "whyh": "पत्तियों में क्लोरोफ़िल होता है और वे प्रकाश-संश्लेषण से भोजन बनाती हैं।"
+    "whyh": "पत्तियों में क्लोरोफ़िल होता है और वे प्रकाश-संश्लेषण से भोजन बनाती हैं।",
+    "topic": "Biology"
    }
-  ]
+  ],
+  "added": "2026-12-02"
  },
  "ssc-gd-percentage-chapter-test-1": {
   "title": "SSC GD – Percentage Chapter Test 1",
@@ -4329,7 +4452,8 @@ window.TESTS = {
      "42",
      "45"
     ],
-    "whyh": "260 × 15/100 = 39।"
+    "whyh": "260 × 15/100 = 39।",
+    "topic": "Basics"
    },
    {
     "section": "Percentage",
@@ -4349,7 +4473,8 @@ window.TESTS = {
      "30%",
      "40%"
     ],
-    "whyh": "20/80 × 100 = 25%।"
+    "whyh": "20/80 × 100 = 25%।",
+    "topic": "Basics"
    },
    {
     "section": "Percentage",
@@ -4369,7 +4494,8 @@ window.TESTS = {
      "38%",
      "30%"
     ],
-    "whyh": "3/8 × 100 = 37.5%।"
+    "whyh": "3/8 × 100 = 37.5%।",
+    "topic": "Basics"
    },
    {
     "section": "Percentage",
@@ -4389,7 +4515,8 @@ window.TESTS = {
      "74%",
      "76%"
     ],
-    "whyh": "432/600 × 100 = 72%।"
+    "whyh": "432/600 × 100 = 72%।",
+    "topic": "Basics"
    },
    {
     "section": "Percentage",
@@ -4409,7 +4536,8 @@ window.TESTS = {
      "10%",
      "50%"
     ],
-    "whyh": "वृद्धि = 10; 10/40 × 100 = 25%।"
+    "whyh": "वृद्धि = 10; 10/40 × 100 = 25%।",
+    "topic": "Percentage change"
    },
    {
     "section": "Percentage",
@@ -4429,7 +4557,8 @@ window.TESTS = {
      "15%",
      "30%"
     ],
-    "whyh": "25/125 × 100 = 20%।"
+    "whyh": "25/125 × 100 = 20%।",
+    "topic": "Percentage change"
    },
    {
     "section": "Percentage",
@@ -4449,7 +4578,8 @@ window.TESTS = {
      "1% कमी",
      "2% कमी"
     ],
-    "whyh": "कुल = 10 − 10 − (10 × 10)/100 = −1%, अर्थात 1% कमी।"
+    "whyh": "कुल = 10 − 10 − (10 × 10)/100 = −1%, अर्थात 1% कमी।",
+    "topic": "Successive change"
    },
    {
     "section": "Percentage",
@@ -4469,7 +4599,8 @@ window.TESTS = {
      "200",
      "240"
     ],
-    "whyh": "संख्या = 300; 300 का 60% = 180।"
+    "whyh": "संख्या = 300; 300 का 60% = 180।",
+    "topic": "Basics"
    },
    {
     "section": "Percentage",
@@ -4489,7 +4620,8 @@ window.TESTS = {
      "5,000",
      "6,000"
     ],
-    "whyh": "अंतर = 60% − 40% = 20% = 800, इसलिए कुल = 4,000।"
+    "whyh": "अंतर = 60% − 40% = 20% = 800, इसलिए कुल = 4,000।",
+    "topic": "Election"
    },
    {
     "section": "Percentage",
@@ -4509,7 +4641,8 @@ window.TESTS = {
      "21,000",
      "22,500"
     ],
-    "whyh": "20000 × 1.05 × 1.05 = 22,050।"
+    "whyh": "20000 × 1.05 × 1.05 = 22,050।",
+    "topic": "Population growth"
    },
    {
     "section": "Percentage",
@@ -4529,7 +4662,8 @@ window.TESTS = {
      "500",
      "550"
     ],
-    "whyh": "उत्तीर्णांक = 175 = पूर्णांक का 35%, इसलिए पूर्णांक = 500।"
+    "whyh": "उत्तीर्णांक = 175 = पूर्णांक का 35%, इसलिए पूर्णांक = 500।",
+    "topic": "Pass marks"
    },
    {
     "section": "Percentage",
@@ -4549,7 +4683,8 @@ window.TESTS = {
      "25%",
      "15%"
     ],
-    "whyh": "कटौती = 20/120 × 100 = 16⅔%।"
+    "whyh": "कटौती = 20/120 × 100 = 16⅔%।",
+    "topic": "Expenditure"
    },
    {
     "section": "Percentage",
@@ -4569,7 +4704,8 @@ window.TESTS = {
      "25%",
      "32%"
     ],
-    "whyh": "20 + 10 − (20 × 10)/100 = 28%।"
+    "whyh": "20 + 10 − (20 × 10)/100 = 28%।",
+    "topic": "Successive discount"
    },
    {
     "section": "Percentage",
@@ -4589,7 +4725,8 @@ window.TESTS = {
      "30",
      "35"
     ],
-    "whyh": "लड़के = 50 का 60% = 30।"
+    "whyh": "लड़के = 50 का 60% = 30।",
+    "topic": "Basics"
    },
    {
     "section": "Percentage",
@@ -4609,8 +4746,10 @@ window.TESTS = {
      "₹8,000",
      "₹18,000"
     ],
-    "whyh": "बचत = 24,000 का 25% = ₹6,000।"
+    "whyh": "बचत = 24,000 का 25% = ₹6,000।",
+    "topic": "Income & savings"
    }
-  ]
+  ],
+  "added": "2026-12-02"
  }
 };

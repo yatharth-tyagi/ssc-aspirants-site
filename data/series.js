@@ -115,7 +115,8 @@ window.SERIES = {
      "status": "free",
      "section": "Notes"
     }
-   ]
+   ],
+   "added": "2026-12-02"
   }
  ]
 };

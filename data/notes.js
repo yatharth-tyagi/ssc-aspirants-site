@@ -1341,7 +1341,8 @@ window.NOTES = {
     "a": 0,
     "why": "Article 1 describes India as a Union of States."
    }
-  ]
+  ],
+  "added": "2026-12-02"
  },
  "ancient": {
   "subject": "history",
@@ -1585,7 +1586,8 @@ window.NOTES = {
     "a": 3,
     "why": "The Rigveda is the oldest Veda; it contains hymns to gods."
    }
-  ]
+  ],
+  "added": "2026-12-02"
  },
  "india-physical": {
   "subject": "geography",
@@ -1845,7 +1847,8 @@ window.NOTES = {
     "a": 2,
     "why": "Indira Point on Great Nicobar is the southernmost point of India."
    }
-  ]
+  ],
+  "added": "2026-12-02"
  },
  "basics": {
   "subject": "economy",
@@ -2098,7 +2101,8 @@ window.NOTES = {
     "a": 2,
     "why": "Stagflation = stagnation + inflation."
    }
-  ]
+  ],
+  "added": "2026-12-02"
  },
  "physics": {
   "subject": "science",
@@ -2344,7 +2348,8 @@ window.NOTES = {
     "a": 1,
     "why": "The body tends to keep moving – inertia of motion (Newton's first law)."
    }
-  ]
+  ],
+  "added": "2026-12-02"
  },
  "geometry": {
   "subject": "maths",
@@ -2607,7 +2612,8 @@ window.NOTES = {
     "a": 2,
     "why": "Opposite angles of a cyclic quadrilateral add up to 180°: 180 − 75 = 105°."
    }
-  ]
+  ],
+  "added": "2026-12-02"
  },
  "coding": {
   "subject": "reasoning",
@@ -2879,7 +2885,8 @@ window.NOTES = {
     "a": 1,
     "why": "B + A + D = 2 + 1 + 4 = 7."
    }
-  ]
+  ],
+  "added": "2026-12-02"
  },
  "ows": {
   "subject": "english",
@@ -3186,6 +3193,7 @@ window.NOTES = {
     "a": 1,
     "why": "Ornithology is the study of birds."
    }
-  ]
+  ],
+  "added": "2026-12-02"
  }
 };

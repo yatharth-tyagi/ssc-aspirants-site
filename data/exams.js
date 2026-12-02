@@ -29,8 +29,8 @@ window.EXAMS = [
       { id: "t1", name: "Computer-based exam", minutes: 90, plus: 3, minus: 1, negative: "None in Session 1; −1 per wrong answer in Session 2",
         pattern: [["Numerical and Mathematical Ability", 20, 60, 22], ["Reasoning Ability and Problem Solving", 20, 60, 23], ["General Awareness", 25, 75, 22], ["English Language and Comprehension", 25, 75, 23]] }],
     color: "linear-gradient(135deg,#0F6B5B,#25A386)" },
-  { id: "gd", page: "ssc-gd.html", short: "GD", name: "SSC GD", full: "Constable (General Duty) in CAPFs, SSF, Assam Rifles and NCB",
-    level: "10th level", posts: "Constable (GD) in BSF, CISF, CRPF, ITBP, SSB, SSF, Rifleman in Assam Rifles, Sepoy in NCB",
+  { id: "gd", page: "ssc-gd.html", short: "GD", name: "SSC GD", full: "Constable (GD) in CAPFs and SSF, Rifleman (GD) in Assam Rifles",
+    level: "10th level", posts: "Constable (GD) in BSF, CISF, CRPF, ITBP, SSB and SSF; Rifleman (GD) in Assam Rifles",
     stage: "Computer-based exam", time: "60 minutes", negative: "−0.25 per wrong answer",
     pattern: [["General Intelligence and Reasoning", 20, 40], ["General Knowledge and General Awareness", 20, 40], ["Elementary Mathematics", 20, 40], ["English / Hindi", 20, 40]],
     tiers: [
