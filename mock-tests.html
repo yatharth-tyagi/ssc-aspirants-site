@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1E1B6B"><link rel="apple-touch-icon" href="assets/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Mukta:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="assets/site.css?v=2612020707">
+<link rel="stylesheet" href="assets/site.css?v=2612021248">
 
 <script>try{document.documentElement.dataset.read=localStorage.getItem("ssc-read")==="dark"?"dark":"light";document.documentElement.style.setProperty("--scale",localStorage.getItem("ssc-scale")||1)}catch(e){}</script>
 </head>
@@ -28,7 +28,7 @@
 .live .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:6px;box-shadow:0 0 0 4px var(--ok-soft)}
 </style>
 <section><div class="sec-head"><h2>Choose your exam</h2><p>Each exam has its own page with pattern, mock tests and PYQs</p></div>
-<div class="grid">
+<div class="grid" data-exams="count">
 <a class="exam" href="ssc-cgl.html"><span class="exam-ic" style="background:linear-gradient(135deg,#1F3A93,#3F62D1)">CGL</span><span><b>SSC CGL</b><span>Graduate level · Tier 1 &amp; 2</span></span></a>
 <a class="exam" href="ssc-chsl.html"><span class="exam-ic" style="background:linear-gradient(135deg,#9A6A12,#D4A23A)">CHSL</span><span><b>SSC CHSL</b><span>10+2 level · Tier 1 &amp; 2</span></span></a>
 <a class="exam" href="ssc-mts.html"><span class="exam-ic" style="background:linear-gradient(135deg,#0F6B5B,#25A386)">MTS</span><span><b>SSC MTS</b><span>MTS &amp; Havaldar</span></span></a>
@@ -38,10 +38,25 @@
 <a class="exam" href="ssc-selection-post.html"><span class="exam-ic" style="background:linear-gradient(135deg,#0F6B5B,#25A386)">SP</span><span><b>Selection Post</b><span>Matric, 12th &amp; Graduate</span></span></a>
 <a class="exam" href="ssc-je.html"><span class="exam-ic" style="background:linear-gradient(135deg,#7A2448,#B8456F)">JE</span><span><b>SSC JE</b><span>Junior Engineer</span></span></a>
 </div></section>
+<section id="latestSec" hidden><div class="sec-head"><h2>Latest mock tests</h2><p>Newly added tests for all exams</p></div><div class="lt-grid" id="latest"></div></section>
+<style>
+.lt-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.lt-card{display:flex;flex-direction:column;gap:8px}.lt-card .meta{display:flex;flex-wrap:wrap;gap:4px 12px;color:var(--muted);font-size:.88rem}
+.lt-card .btn{align-self:flex-start;margin-top:auto}.lt-top{display:flex;gap:10px;align-items:center}
+</style>
 </main>
 <script src="data/subjects.js"></script>
 <script src="data/exams.js"></script>
+<script src="data/tests.js"></script>
 <script src="data/site.js"></script>
-<script src="assets/site.js?v=2612020707"></script>
+<script src="assets/site.js?v=2612021248"></script>
+<script>
+{
+const E=SSC.esc, T=window.TESTS||{}, EX=window.EXAMS||[];
+const list=Object.entries(T).filter(([,t])=>t&&!t.soonLock&&EX.some(e=>e.id===t.exam&&!e.hide)).map(([id,t],i)=>({id,t,i})).sort((a,b)=>(b.t.added||"").localeCompare(a.t.added||"")||b.i-a.i).slice(0,6);
+if(list.length){document.getElementById("latestSec").hidden=false;
+ document.getElementById("latest").innerHTML=list.map(({id,t})=>{const e=EX.find(x=>x.id===t.exam);return `<div class="card lt-card"><div class="lt-top">${SSCIcons.exam(e,38)}<span class="pill">${E(e.name)}</span></div><b>${E(t.title)}</b><div class="meta"><span>${E(t.type||"")}</span><span>${(t.questions||[]).length} questions</span><span>${t.minutes} min</span></div><a class="btn btn-pri" href="test.html?id=${encodeURIComponent(id)}" target="_blank" rel="noopener">Start test</a></div>`;}).join("");}
+}
+</script>
 </body>
 </html>

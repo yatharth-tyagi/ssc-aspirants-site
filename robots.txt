@@ -1,0 +1,8 @@
+User-agent: *
+Disallow: /admin
+Disallow: /admin-login
+Disallow: /admin-team
+Disallow: /docs-editor
+Disallow: /slide-editor
+Disallow: /api/
+Sitemap: https://sscaspirants-official.in/sitemap.xml

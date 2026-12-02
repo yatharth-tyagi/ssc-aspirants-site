@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1E1B6B"><link rel="apple-touch-icon" href="assets/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Mukta:wght@400;500;600;700&family=Hind:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="assets/site.css?v=2612020707">
+<link rel="stylesheet" href="assets/site.css?v=2612021248">
 <script>try{document.documentElement.dataset.read=localStorage.getItem("ssc-read")==="dark"?"dark":"light";document.documentElement.style.setProperty("--scale",localStorage.getItem("ssc-scale")||1)}catch(e){}</script>
 <style>
 /* Test screen in the style of SSC's Eduquity CBT, Testbook and Oliveboard */
@@ -352,7 +352,7 @@ html[data-read="dark"] #intro::before,html[data-read="dark"] #result::before,htm
 <script src="data/exams.js"></script>
 <script src="data/instructions.js"></script>
 <script src="data/site.js"></script>
-<script src="assets/site.js?v=2612020707"></script>
+<script src="assets/site.js?v=2612021248"></script>
 <script>
 main: {
 const $ = id => document.getElementById(id), E = SSC.esc;
@@ -691,7 +691,7 @@ async function finish(rec) {
   const score = +(R * PLUS - W * MINUS).toFixed(2), max = Q.length * PLUS, used = spent.reduce((a, b) => a + b, 0);
   const acc = R + W ? Math.round(R / (R + W) * 100) : 0;
   // topic-wise
-  const TP = {}; Q.forEach((q, i) => { const k = q.topic || ""; if (!k) return; const o = TP[k] = TP[k] || { n: 0, r: 0, w: 0 }; o.n++; if (ans[i] !== null) ans[i] === q.a ? o.r++ : o.w++; });
+  const anyTopic = Q.some(q => q.topic), TP = {}; Q.forEach((q, i) => { const k = q.topic || (anyTopic ? "" : q.section || ""); if (!k) return; const o = TP[k] = TP[k] || { n: 0, r: 0, w: 0, t: 0 }; o.n++; o.t += spent[i] || 0; if (ans[i] !== null) ans[i] === q.a ? o.r++ : o.w++; });
   const topics = Object.entries(TP);
   const r = $("result"); r.hidden = false;
   const pctScore = Math.max(0, Math.min(100, Math.round(score / max * 100)));
@@ -747,9 +747,9 @@ async function finish(rec) {
       <tbody>${S.map(s => `<tr><td>${E(s.name)}</td><td>${s.r + s.w}/${s.n}</td><td>${s.r}</td><td>${s.w}</td><td>${+s.score.toFixed(2)}</td><td>${s.r + s.w ? Math.round(s.r / (s.r + s.w) * 100) : 0}%</td><td>${fmtT(s.t)}</td></tr>`).join("")}</tbody>
       <tfoot><tr><td>Total</td><td>${R + W}/${Q.length}</td><td>${R}</td><td>${W}</td><td>${score}</td><td>${acc}%</td><td>${fmtT(used)}</td></tr></tfoot></table></div><div id="compare" style="margin-top:14px"></div></div>
     ${topics.length ? `<div class="card" style="margin-top:16px"><h2>Topic-wise: strong and weak areas</h2><div class="ptab"><table>
-      <thead><tr><th>Topic</th><th>Questions</th><th>Correct</th><th>Accuracy</th><th>Level</th><th></th></tr></thead><tbody>
+      <thead><tr><th>Topic</th><th>Questions</th><th>Correct</th><th>Accuracy</th><th>Time / question</th><th>Level</th><th></th></tr></thead><tbody>
       ${topics.sort((a, b) => (b[1].r / b[1].n) - (a[1].r / a[1].n)).map(([k, o]) => { const p = Math.round(o.r / o.n * 100), ch = p < 70 ? chapterFor(k) : null;
-        return `<tr><td>${E(k)}</td><td>${o.n}</td><td>${o.r}</td><td>${p}%</td><td>${p >= 70 ? '<span class="tag s">Strong</span>' : p >= 40 ? '<span class="tag m">Average</span>' : '<span class="tag w">Weak</span>'}</td><td>${ch ? `<a class="btn btn-out btn-sm2" href="note.html?id=${encodeURIComponent(ch)}">📘 Read notes</a>` : ""}</td></tr>`; }).join("")}</tbody></table></div></div>` : ""}
+        return `<tr><td>${E(k)}</td><td>${o.n}</td><td>${o.r}</td><td>${p}%</td><td>${fmtT(Math.round(o.t / o.n))}</td><td>${p >= 70 ? '<span class="tag s">Strong</span>' : p >= 40 ? '<span class="tag m">Average</span>' : '<span class="tag w">Weak</span>'}</td><td>${ch ? `<a class="btn btn-out btn-sm2" href="note.html?id=${encodeURIComponent(ch)}">📘 Read notes</a>` : ""}</td></tr>`; }).join("")}</tbody></table></div></div>` : ""}
     <canvas id="confetti" aria-hidden="true"></canvas>`;
   window.scrollTo(0, 0);
   // animate: score ring, number, bars

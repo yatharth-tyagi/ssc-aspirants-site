@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1E1B6B"><link rel="apple-touch-icon" href="assets/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Mukta:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="assets/site.css?v=2612020707">
+<link rel="stylesheet" href="assets/site.css?v=2612021248">
 
 <script>try{document.documentElement.dataset.read=localStorage.getItem("ssc-read")==="dark"?"dark":"light";document.documentElement.style.setProperty("--scale",localStorage.getItem("ssc-scale")||1)}catch(e){}</script>
 </head>
@@ -124,7 +124,7 @@
 <div class="card d-cont"><small class="k" data-l="dash.cont">Continue reading</small><h3 id="dContT" data-l="dash.contNone">Start with Indian Polity</h3><span class="muted" id="dContM" data-l="dash.contNoneSub">Chapter-wise notes with memory tricks and a quick check.</span><div class="act"><a class="btn btn-pri" id="dContBtn" href="notes.html" data-l="dash.contBtn0">Open notes</a><a class="btn btn-out" href="pyq.html" data-l="dash.pyq">PYQ papers</a></div></div>
 <div class="card d-quiz"><small class="k" data-l="dash.quiz">Daily quiz</small><h3 data-l="dash.quizT">Today's 5-minute quiz</h3><span class="muted" id="dQuizM" data-l="dash.quizSub">Keep your streak alive – a new quiz every day.</span><div class="act"><a class="btn btn-gold" href="daily-quiz.html" data-l="dash.quizBtn">Play now</a><a class="btn btn-out" href="leaderboard.html" data-l="dash.board">Leaderboard</a></div></div>
 </div></section>
-<section><div class="sec-head"><h2>Choose your exam</h2><p>Mock tests and PYQs for every SSC exam</p></div><div class="grid">
+<section><div class="sec-head"><h2>Choose your exam</h2><p>Mock tests and PYQs for every SSC exam</p></div><div class="grid" data-exams="1">
 <a class="exam" href="ssc-cgl.html"><span class="exam-ic" style="background:linear-gradient(135deg,#1E1B6B,#4B46C9)">CGL</span><span><b>SSC CGL</b><span>Graduate level · Tier 1 &amp; 2</span></span></a>
 <a class="exam" href="ssc-chsl.html"><span class="exam-ic" style="background:linear-gradient(135deg,#9A6A12,#D4A23A)">CHSL</span><span><b>SSC CHSL</b><span>10+2 level · Tier 1 &amp; 2</span></span></a>
 <a class="exam" href="ssc-mts.html"><span class="exam-ic" style="background:linear-gradient(135deg,#0F6B5B,#25A386)">MTS</span><span><b>SSC MTS</b><span>MTS &amp; Havaldar</span></span></a>
@@ -152,8 +152,9 @@
 <script src="data/notes.js"></script>
 <script src="data/whats-new.js"></script>
 <script src="data/jobs.js"></script>
+<script src="data/series.js"></script>
 <script src="data/site.js"></script>
-<script src="assets/site.js?v=2612020707"></script>
+<script src="assets/site.js?v=2612021248"></script>
 <script>
 {
 const E=SSC.esc, L=window.LIVE_TESTS||[], N=window.WHATS_NEW||[];
@@ -183,7 +184,14 @@ if(window.SSCTestCards) SSCTestCards();
     if(last){const x=ready.find(y=>y.c.id===last.chapter);$("dContT").textContent=x.c.title;$("dContM").textContent=x.s.name+" · "+SSCL("dash.contHere");$("dContBtn").textContent=SSCL("dash.contBtn");$("dContBtn").href="note.html?id="+encodeURIComponent(x.c.id);}
   }).catch(()=>{});
 })();
-document.getElementById("whatsNew").innerHTML=N.map(n=>{const inner=`<time datetime="${n.date}">${day(n.date)}</time><span>${E(n.text)}</span>`;
+// What's new = your own lines (Admin → What's new) + new tests, notes, test series and jobs, newest first
+const TODAY=new Date(Date.now()+19800000).toISOString().slice(0,10), AUTO=[];
+Object.entries(window.TESTS||{}).forEach(([id,t])=>{if(t&&t.added&&!t.soonLock)AUTO.push({date:t.added,text:"New test: "+t.title,link:"test.html?id="+encodeURIComponent(id)});});
+Object.entries(window.NOTES||{}).forEach(([id,n])=>{if(n&&n.added&&!n.soonLock)AUTO.push({date:n.added,text:"New notes: "+n.title,link:"note.html?id="+encodeURIComponent(id)});});
+((window.SERIES||{}).list||[]).forEach(x=>{if(x&&x.added&&!x.hide)AUTO.push({date:x.added,text:"New test series: "+x.title,link:"series.html?s="+encodeURIComponent(x.id)});});
+(window.JOBS||[]).forEach(j=>{if(j&&j.posted&&!j.hide&&j.posted<=TODAY)AUTO.push({date:j.posted,text:j.title,link:"jobs.html"});});
+const seenL=new Set(N.map(n=>n.link).filter(Boolean)), ALLN=N.concat(AUTO.filter(a=>!seenL.has(a.link)&&seenL.add(a.link))).filter(n=>(n.date||"")<=TODAY).sort((a,b)=>(b.date||"").localeCompare(a.date||"")).slice(0,6);
+document.getElementById("whatsNew").innerHTML=ALLN.map(n=>{const inner=`<time datetime="${n.date}">${day(n.date)}</time><span>${E(n.text)}</span>`;
   return n.link?`<a href="${n.link}">${inner}</a>`:`<div class="item">${inner}</div>`;}).join("");
 }
 </script>
