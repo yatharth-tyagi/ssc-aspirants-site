@@ -103,7 +103,10 @@
   }
   tabs.forEach(b => b.addEventListener("click", () => openTab(b.dataset.t)));
   const teacherTabs = () => ["connect", "notes", "tests", "courses", "doubts", ...(ME && ME.canInstr ? ["instr"] : [])];
-  const lockTabs = () => tabs.forEach(b => { b.disabled = !connected && b.dataset.t !== "connect"; b.hidden = isTeacher() && !teacherTabs().includes(b.dataset.t); });
+  const lockTabs = () => { tabs.forEach(b => { b.disabled = !connected && b.dataset.t !== "connect"; b.hidden = isTeacher() && !teacherTabs().includes(b.dataset.t); });
+    // menu group names with nothing visible under them are hidden; teachers don't get the search box
+    document.querySelectorAll("#atabs .adm-g").forEach(g => { let n = g.nextElementSibling, any = false; while (n && !n.classList.contains("adm-g")) { if (!n.hidden) any = true; n = n.nextElementSibling; } g.hidden = !any; });
+    const sb = document.querySelector(".adm-search"); if (sb) sb.hidden = isTeacher(); };
   lockTabs(); openTab("connect");
 
   // ---------- connect (runs by itself when the page opens) ----------
@@ -128,7 +131,8 @@
       fillSubjects(); nbShow(false); fillInstr(); drawTests(); if (window.AdminCourses) AdminCourses.init(); if (window.AdminExtras) AdminExtras.init(); if (window.AdminJobs) AdminJobs.init(); drawLive(); drawNews();
       if (isTeacher()) { lockTabs(); say(mySubs().length ? "Ready. You can make notes for: " + D.SUBJECTS.filter(s => mySubs().includes(s.id)).map(s => s.name).join(", ") + "." : "No subject is given to you yet. Ask the owner.", mySubs().length ? "ok" : "err", !mySubs().length); }
       else say("Ready. You can add notes and tests.", "ok");
-      if (!$("atabs").querySelector('[aria-selected="true"]:not([data-t="connect"])')) openTab("notes");
+      if (window.AdminDash && !isTeacher()) AdminDash.init();
+      if (!$("atabs").querySelector('[aria-selected="true"]:not([data-t="connect"])')) openTab(isTeacher() ? "notes" : "dash");
     } catch (e) {
       $("connInfo").textContent = "";
       say(e.status === 401 || e.status === 403 ? "Please log in on the admin login page." : "Could not load: " + e.message, "err");
@@ -203,7 +207,7 @@
     nbExam = nbSub = null;
     $("nbCrumb").innerHTML = crumb([["Notes"]]);
     const list = D.EXAMS.filter(x => !x.hide && subsForExam(x).length);
-    $("nbBody").innerHTML = `<h3 style="margin:0 0 12px;font:700 1.15rem Poppins,sans-serif">Choose your exam</h3><div class="nb-exams">${list.map(x =>
+    $("nbBody").innerHTML = `<h3 style="margin:0 0 12px;font:700 1.15rem var(--fh)">Choose your exam</h3><div class="nb-exams">${list.map(x =>
       `<button type="button" class="nb-exam" data-nbex="${E(x.id)}"><span class="ic" style="background:${E(x.color || "var(--pri)")}">${E(x.short || x.name)}</span><span><b>${E(x.name)}</b><small>${subsForExam(x).length} subjects · ${E(x.level || "")}</small></span></button>`).join("")}</div>`
       + (list.length ? "" : `<div class="mt-empty">No subject is given to you yet. Ask the owner.</div>`);
   }
@@ -258,7 +262,8 @@
   });
 
   // shared with assets/admin-courses.js
-  window.AdminAPI = { D, save, say, E, slug, isTeacher, mySubs, me: () => ME, writeB64, b64FromBytes, confirmBox: m => confirmBox(m) };
+  window.AdminAPI = { D, save, say, E, slug, isTeacher, mySubs, me: () => ME, writeB64, b64FromBytes, confirmBox: m => confirmBox(m), readData, writeData, readText, gh, openTab: t => openTab(t),
+    openNote: cid => { const s = D.SUBJECTS.find(x => x.chapters.some(c => c.id === cid)); if (!s) return; openTab("notes"); nbSub = s.id; nbOpen(cid); } };
 
   // ---------- test instructions ----------
   const IOK = /^(H3|H4|P|UL|OL|LI|B|STRONG|I|EM|U|S|BR|MARK|SUB|SUP|DIV|SPAN)$/;

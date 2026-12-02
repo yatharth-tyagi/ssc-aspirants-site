@@ -18,7 +18,7 @@
 
   const css = `
   body.editing-page{padding-top:58px}
-  .ep-bar{position:fixed;top:0;left:0;right:0;z-index:2000;background:#C9962E;color:#141B38;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 14px;font:600 .9rem Inter,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+  .ep-bar{position:fixed;top:0;left:0;right:0;z-index:2000;background:#C9962E;color:#141B38;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 14px;font:600 .9rem var(--fb);box-shadow:0 4px 14px rgba(0,0,0,.2)}
   .ep-bar button{min-height:38px;padding:0 14px;border-radius:9px;border:1px solid #141B38;background:#fff;color:#141B38;font-weight:700;cursor:pointer}
   .ep-bar button.pri{background:#141B38;color:#fff}
   .ep-bar input{min-height:34px;border-radius:8px;border:1px solid #141B38;padding:0 8px;min-width:220px;font:inherit}
@@ -28,10 +28,10 @@
   body.editing-page img.ep-img{outline:3px dashed #1F3A93;cursor:pointer}
   .ep-blk{position:relative}
   .ep-tools{position:absolute;top:-14px;right:8px;z-index:50;display:flex;gap:4px;background:#141B38;border-radius:9px;padding:4px;box-shadow:0 4px 12px rgba(0,0,0,.25)}
-  .ep-tools button{min-width:34px;height:30px;border-radius:7px;border:0;background:#ffffff1f;color:#fff;font:700 .8rem Inter,sans-serif;cursor:pointer;padding:0 8px}
+  .ep-tools button{min-width:34px;height:30px;border-radius:7px;border:0;background:#ffffff1f;color:#fff;font:700 .8rem var(--fb);cursor:pointer;padding:0 8px}
   .ep-tools button:hover{background:#C9962E;color:#141B38}
   .ep-hidden{opacity:.35;outline:3px dashed #B42318;outline-offset:6px}
-  .ep-hidden::before{content:"HIDDEN – students don't see this";position:absolute;left:8px;top:-12px;background:#B42318;color:#fff;font:700 .72rem Inter;padding:3px 8px;border-radius:6px;z-index:51}
+  .ep-hidden::before{content:"HIDDEN – students don't see this";position:absolute;left:8px;top:-12px;background:#B42318;color:#fff;font:700 .72rem var(--fb);padding:3px 8px;border-radius:6px;z-index:51}
   .ep-dlg{border:1px solid #E9E2D2;border-radius:16px;padding:20px;max-width:min(460px,calc(100vw - 32px));width:100%;box-sizing:border-box}
   .ep-dlg label{display:flex;flex-direction:column;gap:6px;font-weight:600;margin-bottom:12px}
   .ep-dlg input,.ep-dlg select{min-height:42px;border:1px solid #E9E2D2;border-radius:10px;padding:0 10px;font:inherit}`;

@@ -16,6 +16,11 @@
   const n = window.NOTES && window.NOTES[id];
   const box = document.getElementById("note");
   if (!n) { box.innerHTML = '<h1>Note not found</h1><p><a href="notes.html">Back to all notes</a></p>'; return; }
+  // locked by "Coming soon" or by a test series (only the name comes from the server)
+  if (n.soonLock || n.seriesLock) { document.title = n.title + " – SSCAspirants_Official";
+    const paid = n.seriesLock === "paid", L = window.SSCL || (k => k);
+    box.innerHTML = `<div style="text-align:center;padding:40px 10px"><div style="font-size:2.6rem">${paid ? "🔒" : "⏳"}</div><h1>${esc(n.title)}</h1><p class="muted">${esc(paid ? L("ser.paidNote") : L("ser.soonNote"))}</p>
+      <p style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">${paid ? `<a class="btn btn-pri" href="series.html">${esc(L("ser.seeSeries"))}</a>` : ""}<a class="btn btn-out" href="notes.html">${esc(L("ser.allNotes"))}</a></p></div>`; return; }
   const sub = (window.SUBJECTS || []).find(s => s.chapters.some(c => c.id === id)) || { id: "polity", name: "Notes", chapters: [] };
   const list = sub.chapters.filter(c => window.NOTES[c.id]);
   const i = list.findIndex(c => c.id === id), prev = list[i - 1], next = list[i + 1];
@@ -56,7 +61,7 @@
     <h1>${esc(n.title)}</h1>${n.intro ? `<p>${esc(n.intro)}</p>` : ""}
     ${tabs.length > 1 ? `<div class="ntabs" role="tablist" aria-label="Chapter">${tabs.map(([id, ic, l]) => `<button type="button" role="tab" data-v="${id}"><span aria-hidden="true">${ic}</span>${l}</button>`).join("")}</div>` : ""}
     ${tabs.map(([id]) => `<section class="npane" data-pane="${id}"${id === "notes" ? "" : ' data-dyn="1"'}>${panes[id]()}</section>`).join("")}
-    <div class="donebar" id="doneBar"><span id="doneTxt"></span><button class="btn btn-pri" type="button" id="doneBtn"></button><button class="btn btn-out" type="button" id="revBtn"></button></div>
+    <div class="donebar" id="doneBar"><span id="doneTxt"></span><button class="btn btn-pri" type="button" id="doneBtn"></button><button class="btn btn-out acc-only" type="button" id="revBtn"></button></div>
     <section id="doubtBox" data-dyn="1"></section>
     ${pager}`;
 
@@ -70,7 +75,7 @@
   fetch("/api/me/progress").then(r => r.ok ? r.json() : null).then(d => { if (!d) return; const me = d.progress.find(x => x.chapter === id); isDone = !!(me && me.done); paintDone();
     const rv = d.progress.find(x => x.chapter === "R:" + id); inRev = !!(rv && rv.done); paintRev(); }).catch(() => {});
   document.getElementById("revBtn").addEventListener("click", () => { inRev = !inRev; paintRev(); post({ chapter: "R:" + id, done: inRev }); });
-  if (window.DoubtBox) DoubtBox.mount(document.getElementById("doubtBox"), { key: "note:" + id, subject: sub.id, where: n.title });
+  if (window.DoubtBox && window.SSC_ACC_ON) DoubtBox.mount(document.getElementById("doubtBox"), { key: "note:" + id, subject: sub.id, where: n.title });
   post({ chapter: id });
   document.getElementById("doneBtn").addEventListener("click", () => { isDone = !isDone; paintDone(); post({ chapter: id, done: isDone }); });
   paintDone(); paintRev();

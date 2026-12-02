@@ -86,7 +86,7 @@
   <style>
   .ex-hero{position:relative;overflow:hidden;border-radius:22px;padding:clamp(22px,4vw,36px);color:#fff;display:flex;flex-wrap:wrap;gap:22px;align-items:center;
     background:radial-gradient(circle at 90% 120%,#C9962E55 0,transparent 45%),linear-gradient(135deg,#1F3A93 0%,#141B38 100%);box-shadow:var(--shadow)}
-  .ex-ic{flex:none;width:92px;height:92px;border-radius:24px;display:grid;place-items:center;font:700 1.25rem "Poppins",sans-serif;border:3px solid #F5C451}
+  .ex-ic{flex:none;width:92px;height:92px;border-radius:24px;display:grid;place-items:center;font:700 1.25rem var(--fh);border:3px solid #F5C451}
   .ex-hero h2{color:#fff;font-size:clamp(1.8rem,4vw,2.5rem)}
   .ex-hero p{margin:4px 0 0;color:#DDE3FF}
   .tabbar{display:flex;gap:6px;overflow-x:auto;padding:6px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);scrollbar-width:thin}
@@ -97,7 +97,7 @@
   .panel>p{margin:0}
   .facts{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
   .fact{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
-  .fact b{display:block;font:700 1.25rem "Poppins",sans-serif}
+  .fact b{display:block;font:700 1.25rem var(--fh)}
   .fact b.small{font-size:1rem;line-height:1.4}
   .fact span{color:var(--muted);font-size:.9rem}
   .ptable{overflow-x:auto}
@@ -110,8 +110,8 @@
   .test{display:flex;flex-direction:column;gap:10px}
   .test .pill{align-self:flex-start}
   .meta{display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--muted);font-size:.92rem}
-  .grp{font:700 1.1rem "Poppins",sans-serif;margin:12px 0 0;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
-  .grp span{font:500 .9rem "Inter",sans-serif;color:var(--muted)}
+  .grp{font:700 1.1rem var(--fh);margin:12px 0 0;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+  .grp span{font:500 .9rem var(--fb);color:var(--muted)}
   .topics{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
   .topic{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
   .topic b{display:block;font-size:.98rem}
@@ -119,7 +119,7 @@
   .topic .btn{min-height:40px;padding:8px 14px}
   .stack{display:flex;flex-direction:column;gap:10px}
   .tierbar{display:flex;gap:8px;flex-wrap:wrap}
-  .tierbar button{min-height:46px;padding:8px 22px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font:700 1rem "Poppins",sans-serif}
+  .tierbar button{min-height:46px;padding:8px 22px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font:700 1rem var(--fh)}
   .tierbar button[aria-pressed="true"]{background:linear-gradient(135deg,#1F3A93,#3F62D1);color:#fff;border-color:transparent;box-shadow:0 6px 16px rgba(31,58,147,.25)}
   .empty{display:flex;flex-direction:column;gap:4px;text-align:center;padding:26px 18px;border-style:dashed}
   .empty span{color:var(--muted);font-size:.92rem}

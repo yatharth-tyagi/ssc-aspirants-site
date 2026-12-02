@@ -38,6 +38,13 @@ window.SSCSeriesUrl = function (t) {
 // ---- words and colours the owner can change in Admin → Website (Texts & labels, Colours & fonts) ----
 // Every label: [group, key, default]. Pages use SSCL("key") in code, or data-l="key" on an element.
 window.SSC_LABEL_DEFS = [
+  ["Test series", "ser.title", "Test series"], ["Test series", "ser.sub", "Full test series for every SSC exam – free and premium"],
+  ["Test series", "ser.free", "Free"], ["Test series", "ser.paid", "Paid"], ["Test series", "ser.soon", "Coming soon"], ["Test series", "ser.trial", "Free trial"], ["Test series", "ser.opens", "Opens {date}"],
+  ["Test series", "ser.buySoon", "Buy now – coming soon"], ["Test series", "ser.buyNote", "Online payment is starting soon. Free tests inside are open now."], ["Test series", "ser.freeNow", "Free for now"],
+  ["Test series", "ser.validity", "Valid for {days} days"], ["Test series", "ser.items", "{tests} tests · {notes} notes"], ["Test series", "ser.view", "View series"], ["Test series", "ser.empty", "Test series are coming soon."],
+  ["Test series", "ser.paidTest", "This test is part of a paid test series. It opens after you buy the series."], ["Test series", "ser.soonTest", "This test is coming soon. Please check again later."],
+  ["Test series", "ser.paidNote", "These notes are part of a paid test series. They open after you buy the series."], ["Test series", "ser.soonNote", "These notes are coming soon. Please check again later."],
+  ["Test series", "ser.seeSeries", "See test series"], ["Test series", "ser.allNotes", "All notes"], ["Test series", "ser.start", "Start"], ["Test series", "ser.open", "Open"],
   ["Home dashboard", "dash.study", "My study"], ["Home dashboard", "dash.streak0", "🔥 Start your streak today"], ["Home dashboard", "dash.streakN", "🔥 {n}-day streak"],
   ["Home dashboard", "dash.studySub", "Small daily steps get the selection."], ["Home dashboard", "dash.live", "Today's live test"], ["Home dashboard", "dash.liveNone", "No live test right now"],
   ["Home dashboard", "dash.liveNoneSub", "New tests are added every week."], ["Home dashboard", "dash.liveBtn0", "See live tests"], ["Home dashboard", "dash.liveBtn", "▶ Start test"],
@@ -65,7 +72,7 @@ window.SSC_LABEL_DEFS = [
   ["Doubts & revision", "rev.add", "☆ Add to revision list"], ["Doubts & revision", "rev.in", "★ In your revision list"], ["Doubts & revision", "note.finish", "Finished this chapter?"],
   ["Doubts & revision", "note.complete", "✓ Mark as complete"], ["Doubts & revision", "note.undo", "↺ Mark as not complete"], ["Doubts & revision", "note.completed", "✓ You have completed this chapter."],
   ["Test screen", "test.online", "SSCAspirants_Official · Online Examination"], ["Test screen", "test.system", "System Name:"], ["Test screen", "test.cand", "Candidate Name"], ["Test screen", "test.subject", "Subject"],
-  ["Test screen", "test.roll", "Roll No."], ["Test screen", "test.login", "Login"], ["Test screen", "test.practice", "Practice mode – no password needed."], ["Test screen", "test.signin", "Sign In"],
+  ["Test screen", "test.roll", "Roll No."], ["Test screen", "test.login", "Login"], ["Test screen", "test.noRank", "Your score, answers and solutions are above. All-India rank starts when student accounts open."], ["Test screen", "test.practice", "Practice mode – no password needed."], ["Test screen", "test.signin", "Sign In"],
   ["Test screen", "test.thisTest", "This test"], ["Test screen", "test.agree", "I have read the instructions and I am ready to begin."], ["Test screen", "test.begin", "I am ready to begin"],
   ["Test screen", "test.ins", "Instructions"], ["Test screen", "test.qp", "Question Paper"], ["Test screen", "test.pause", "Pause"], ["Test screen", "test.fs", "Full screen"],
   ["Test screen", "test.markNext", "Mark for Review & Next"], ["Test screen", "test.clear", "Clear Response"], ["Test screen", "test.back", "Back"], ["Test screen", "test.saveNext", "Save & Next"],
@@ -81,7 +88,7 @@ window.SSC_LABEL_DEFS = [
   window.SSCLabels = root => (root || document).querySelectorAll("[data-l]").forEach(el => { const v = SSCL(el.dataset.l); if (el.dataset.lAttr) el.setAttribute(el.dataset.lAttr, v); else el.textContent = v; });
   // colours and fonts (light mode; exam colours also in dark mode)
   const T = S.theme || {}, hex = c => /^#[0-9a-f]{6}$/i.test(c || "") ? c : "";
-  const FONT_OK = ["Inter", "Poppins", "Hind", "Mukta", "Roboto", "Open Sans", "Lato", "Nunito", "Noto Sans", "Baloo 2", "Montserrat", "Rubik"];
+  const FONT_OK = ["Plus Jakarta Sans", "Mukta", "Inter", "Poppins", "Hind", "Roboto", "Open Sans", "Lato", "Nunito", "Noto Sans", "Baloo 2", "Montserrat", "Rubik"];
   let css = "";
   const light = { pri: "--pri", gold: "--gold", bg: "--bg", side: "--side", ink: "--ink" }, both = { ans: "--ans", nans: "--nans", mrk: "--mrk" };
   const lv = Object.entries(light).filter(([k]) => hex(T[k])).map(([k, v]) => `${v}:${T[k]}`), bv = Object.entries(both).filter(([k]) => hex(T[k])).map(([k, v]) => `${v}:${T[k]}`);
@@ -89,10 +96,13 @@ window.SSC_LABEL_DEFS = [
   if (hex(T.side)) lv.push(`--side-active:color-mix(in srgb,${T.side} 75%,#ffffff)`);
   if (lv.length) css += `:root{${lv.join(";")}}`;
   if (bv.length) css += `:root,html[data-read="dark"]{${bv.join(";")}}`;
-  const fonts = [T.font, T.head].filter(f => FONT_OK.includes(f) && !/^(Inter|Poppins|Hind)$/.test(f));
+  const fonts = [T.font, T.head].filter(f => FONT_OK.includes(f) && !/^(Plus Jakarta Sans|Mukta)$/.test(f));
   if (fonts.length) { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?" + fonts.map(f => "family=" + f.replace(/ /g, "+") + ":wght@400;500;600;700").join("&") + "&display=swap"; document.head.appendChild(l); }
-  if (FONT_OK.includes(T.font)) css += `body,button,input,select,textarea{font-family:"${T.font}",system-ui,sans-serif}`;
-  if (FONT_OK.includes(T.head)) css += `h1,h2,h3,.sec-head h2{font-family:"${T.head}","${T.font || "Inter"}",sans-serif!important}`;
+  // fonts work through --fb (text) and --fh (headings); Mukta stays as the Hindi font
+  const fv = [];
+  if (FONT_OK.includes(T.font)) fv.push(`--fb:"${T.font}","Mukta",system-ui,sans-serif`);
+  if (FONT_OK.includes(T.head)) fv.push(`--fh:"${T.head}","Mukta",sans-serif`);
+  if (fv.length) css += `:root{${fv.join(";")}}`;
   if (css) { const st = document.createElement("style"); st.id = "ssc-theme"; st.textContent = css; document.head.appendChild(st); }
   // notes page width: full (whole screen), wide, or reading (narrow). Admin → Website → Notes page
   document.documentElement.dataset.nw = (((window.SITE || {}).notesPage || {}).width) || "full";
@@ -104,11 +114,13 @@ window.SSC_LABEL_DEFS = [
     ["home.html", "Home", "home", '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'],
     ["jobs.html", "Jobs Update", "jobs", '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>'],
     ["courses.html", "Courses", "courses", '<path d="M2 8l10-5 10 5-10 5z"/><path d="M6 10v5c0 2 3 4 6 4s6-2 6-4v-5M22 8v6"/>'],
+    ["series.html", "Test Series", "series", '<path d="M4 4h12v16H4zM8 4v16M16 7h4v13h-4"/>'],
     ["mock-tests.html", "Mock Tests", "tests", '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/>'],
     ["live-tests.html", "Live Tests", "live", '<circle cx="12" cy="12" r="3"/><path d="M6.3 6.3a8 8 0 0 0 0 11.4M17.7 6.3a8 8 0 0 1 0 11.4M3.5 3.5a12 12 0 0 0 0 17M20.5 3.5a12 12 0 0 1 0 17"/>'],
     ["notes.html", "Notes", "notes", '<path d="M4 5h7v14H4zM13 5h7v14h-7z"/>'],
     ["pyq.html", "PYQ Papers", "pyq", '<path d="M6 3h9l4 4v14H6zM14 3v5h5"/>'],
     ["rank-calculator.html", "Rank Calculator", "rank", '<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8M8 11h2M14 11h2M8 15h2M14 15h2M8 19h2M14 19h2"/>'],
+    ["free.html", "Free Resources", "free", '<path d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>'],
     ["daily-quiz.html", "Daily Quiz", "daily", '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M8 14l2 2 4-4"/>'],
     ["leaderboard.html", "Leaderboard", "leaderboard", '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>'],
     ["home.html#about", "About", "about", '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>']
@@ -118,10 +130,14 @@ window.SSC_LABEL_DEFS = [
     window.SUBJECTS = window.SUBJECTS.filter(s => !s.hide).map(s => ({ ...s, chapters: s.chapters.filter(c => !c.hide) }));
   // menu changes made in Admin → Website (labels, hide, order, extra links)
   const SITE = window.SITE || {}, SH = SITE.shell || {};
+  // Student accounts (Admin → Website → Student accounts). Off = no student login or sign-up anywhere;
+  // everything is open, and the features that need an account are hidden.
+  const ACC_ON = !!(SITE.accounts && SITE.accounts.students === true);
+  window.SSC_ACC_ON = ACC_ON; document.documentElement.classList.toggle("no-acc", !ACC_ON);
   const LINK_IC = '<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>';
   const navItems = () => {
     const nv = SH.nav || {};
-    let list = NAV.map(([h, n, id, ic]) => ({ h, n: (nv[h] && nv[h].label) || n, id, ic, hide: nv[h] && nv[h].hide }));
+    let list = NAV.map(([h, n, id, ic]) => ({ h, n: (nv[h] && nv[h].label) || n, id, ic, hide: (nv[h] && nv[h].hide) || (!ACC_ON && id === "leaderboard") }));
     (SH.links || []).forEach(l => list.push({ h: l.href, n: l.label, id: "", ic: LINK_IC, hide: l.hide, ext: /^https?:/i.test(l.href) }));
     if (SH.navOrder) list.sort((a, b) => { const ia = SH.navOrder.indexOf(a.h), ib = SH.navOrder.indexOf(b.h); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); });
     return list.filter(x => !x.hide);
@@ -370,7 +386,8 @@ window.SSC_LABEL_DEFS = [
   fetch("/api/auth/me", { credentials: "same-origin" }).then(r => r.status === 401 ? { out: true } : r.json()).then(d => {
     window.__me = d; window.SSCWatermark && window.SSCWatermark();
     const sa = document.getElementById("sideAcct");
-    if (!d.user && !d.admin) { if (d.out) sa.innerHTML = `<div class="side-label">Account</div><a class="side-link" href="index.html">${svg('<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/>')}Log in</a>`; return; }
+    if (!ACC_ON) d = { ...d, user: null }; // accounts off: no student account parts anywhere
+    if (!d.user && !d.admin) { if (d.out && ACC_ON) sa.innerHTML = `<div class="side-label">Account</div><a class="side-link" href="index.html">${svg('<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/>')}Log in</a>`; return; }
     let h = `<div class="side-label">Account</div>`;
     if (d.user) {
       paintAvatar(d.user);

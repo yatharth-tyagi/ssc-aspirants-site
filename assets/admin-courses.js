@@ -68,7 +68,7 @@
       return h;
     };
     $("crsBody").innerHTML = `<div class="bar" style="margin-bottom:12px"><button class="btn btn-out btn-sm" type="button" data-c="back">← All courses</button></div>
-      <h3 style="margin:0 0 10px;font:700 1.2rem Poppins,sans-serif">${edit === "__new" ? "New course" : "Edit course"}</h3>
+      <h3 style="margin:0 0 10px;font:700 1.2rem var(--fh)">${edit === "__new" ? "New course" : "Edit course"}</h3>
       ${T ? `<p class="muted">Course details are set by the owner. You can add chapters and lessons for: <b>${A().mySubs().map(subName).map(E).join(", ")}</b>.</p>` : ""}
       <div class="crs-grid">
         <label>Course name<input data-cf="title" value="${E(c.title || "")}" ${dis}></label>
@@ -82,7 +82,7 @@
       ${c.type !== "full" ? `<p style="margin:0;font-weight:600;font-size:.88rem">Subjects</p><div class="crs-ticks">${subsAll.map(s => `<label><input type="checkbox" data-csub="${E(s.id)}" ${(c.subjects || []).includes(s.id) ? "checked" : ""} ${dis}>${E(s.name)}</label>`).join("")}</div>` : ""}
       <p style="margin:0;font-weight:600;font-size:.88rem">For exams</p><div class="crs-ticks">${exams.map(x => `<label><input type="checkbox" data-cex="${E(x.id)}" ${(c.exams || []).includes(x.id) ? "checked" : ""} ${dis}>${E(x.name)}</label>`).join("")}</div>
       ${T ? "" : `<label class="ck" style="display:flex;gap:8px;align-items:center;margin-bottom:14px;font-weight:600"><input type="checkbox" data-cf="hide" ${c.hide ? "checked" : ""} style="width:18px;height:18px"> Hide this course from students</label>`}
-      <h3 style="margin:6px 0 10px;font:700 1.1rem Poppins,sans-serif">Chapters and lessons</h3>
+      <h3 style="margin:6px 0 10px;font:700 1.1rem var(--fh)">Chapters and lessons</h3>
       ${(c.chapters || []).map((ch, ci) => { const mine = mineCh(ch);
         return `<div class="crs-ch${mine ? "" : " lock"}"><div class="h" data-c="toggle" data-ci="${ci}"><b>${ci + 1}. ${E(ch.title || "New chapter")}</b><span class="muted" style="font-size:.85rem">${E(subName(ch.subject || ""))} · ${(ch.lessons || []).length} lessons${mine ? "" : " · 🔒 another subject"}</span>
           ${mine ? `<button class="mini-b" type="button" data-c="cup" data-ci="${ci}" ${ci ? "" : "disabled"}>↑</button><button class="mini-b" type="button" data-c="cdown" data-ci="${ci}" ${ci < c.chapters.length - 1 ? "" : "disabled"}>↓</button><button class="mini-b del" type="button" data-c="cdel" data-ci="${ci}">Delete</button>` : ""}</div>

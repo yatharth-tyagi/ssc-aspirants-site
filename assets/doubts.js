@@ -7,7 +7,7 @@
   const L = k => E(window.SSCL ? SSCL(k) : k);
   const day = t => new Date(t).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
   document.head.insertAdjacentHTML("beforeend", `<style>
-    .dbx{display:flex;flex-direction:column;gap:12px}.dbx h3{margin:0;font:700 1.1rem Poppins,sans-serif}
+    .dbx{display:flex;flex-direction:column;gap:12px}.dbx h3{margin:0;font:700 1.1rem var(--fh)}
     .dbx textarea{width:100%;box-sizing:border-box;min-height:84px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;padding:10px 12px;resize:vertical}
     .dbx .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.dbx .row .muted{font-size:.88rem}
     .dq{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg)}.dq p{margin:0}

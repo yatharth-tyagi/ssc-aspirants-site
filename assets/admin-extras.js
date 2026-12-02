@@ -42,18 +42,18 @@
   }
 
   // ---------- colours & fonts ----------
-  const TH = [["pri", "Main colour (buttons, links)", "#1F3A93"], ["gold", "Accent colour", "#E0A21B"], ["side", "Side menu", "#141B38"], ["bg", "Page background", "#FAF8F3"], ["ink", "Text colour", "#1E2433"],
+  const TH = [["pri", "Main colour (buttons, links)", "#1E1B6B"], ["gold", "Accent colour", "#FF8A00"], ["side", "Side menu", "#1E1B6B"], ["bg", "Page background", "#F6F7FB"], ["ink", "Text colour", "#16163A"],
     ["ans", "Test: Answered", "#12B76A"], ["nans", "Test: Not answered", "#F04438"], ["mrk", "Test: Marked for review", "#7A5AF8"]];
-  const PRESETS = { "Navy + Emerald (now)": {}, "Royal blue": { pri: "#2563EB", gold: "#F59E0B", side: "#0F172A", bg: "#F5F8FC" }, "Teal calm": { pri: "#0F766E", gold: "#F59E0B", side: "#134E4A", bg: "#F4FAF8" },
+  const PRESETS = { "Bharat Pro (now)": {}, "Navy + Emerald (old)": { pri: "#1F3A93", gold: "#E0A21B", side: "#141B38", bg: "#FAF8F3" }, "Royal blue": { pri: "#2563EB", gold: "#F59E0B", side: "#0F172A", bg: "#F5F8FC" }, "Teal calm": { pri: "#0F766E", gold: "#F59E0B", side: "#134E4A", bg: "#F4FAF8" },
     "Maroon": { pri: "#9F1239", gold: "#D97706", side: "#3B0A1A", bg: "#FCF7F5" }, "Purple": { pri: "#6D28D9", gold: "#F59E0B", side: "#2E1065", bg: "#F8F6FD" } };
   function theme() {
     const web = document.querySelector('section[data-p="website"]'); if (!web || $("thCard") || A().isTeacher()) return;
-    const { D, E } = A(), T = D.SITE.theme || {}, fonts = window.SSC_FONTS || ["Inter", "Poppins"];
+    const { D, E } = A(), T = D.SITE.theme || {}, fonts = window.SSC_FONTS || ["Plus Jakarta Sans"];
     $("lbCard").insertAdjacentHTML("afterend", `<div class="card" id="thCard"><div class="sec-head"><h2>Colours &amp; fonts</h2><p>For the whole site (light mode). Test colours also work in dark mode.</p></div>
       <p style="margin:0 0 6px;font-weight:600;font-size:.9rem">Ready colour sets</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">${Object.keys(PRESETS).map(n => `<button class="btn btn-out btn-sm" type="button" data-pre="${E(n)}">${E(n)}</button>`).join("")}</div>
       <div class="form">${TH.map(([k, l, d]) => `<label class="f">${E(l)}<span style="display:flex;gap:8px;align-items:center"><input type="color" data-th="${k}" value="${E(/^#[0-9a-f]{6}$/i.test(T[k] || "") ? T[k] : d)}" style="width:52px;height:40px;padding:0;border:1px solid var(--line);border-radius:8px"><code data-thv="${k}">${E(T[k] || d)}</code></span></label>`).join("")}
-        <label class="f">Text font<select data-thf="font">${fonts.map(f => `<option${(T.font || "Inter") === f ? " selected" : ""}>${f}</option>`).join("")}</select></label>
-        <label class="f">Heading font<select data-thf="head">${fonts.map(f => `<option${(T.head || "Poppins") === f ? " selected" : ""}>${f}</option>`).join("")}</select></label></div>
+        <label class="f">Text font<select data-thf="font">${fonts.map(f => `<option${(T.font || "Plus Jakarta Sans") === f ? " selected" : ""}>${f}</option>`).join("")}</select></label>
+        <label class="f">Heading font<select data-thf="head">${fonts.map(f => `<option${(T.head || "Plus Jakarta Sans") === f ? " selected" : ""}>${f}</option>`).join("")}</select></label></div>
       <p class="muted" style="font-size:.86rem;margin:10px 0">Tip: keep text dark on a light background so it is easy on students' eyes.</p>
       <div class="bar" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-pri" type="button" id="thSave">Save colours &amp; fonts</button><button class="btn btn-out" type="button" id="thReset">Back to normal colours</button></div></div>`);
     const c = $("thCard");
@@ -61,10 +61,10 @@
     c.addEventListener("click", e => { const p = e.target.closest("[data-pre]"); if (!p) return; const set = PRESETS[p.dataset.pre];
       TH.forEach(([k, , d]) => { const i = c.querySelector(`[data-th="${k}"]`); i.value = set[k] || d; c.querySelector(`[data-thv="${k}"]`).textContent = i.value; }); });
     $("thSave").onclick = async () => { const N = {}; TH.forEach(([k, , d]) => { const v = c.querySelector(`[data-th="${k}"]`).value; if (v.toLowerCase() !== d.toLowerCase()) N[k] = v; });
-      const f = c.querySelector('[data-thf="font"]').value, h = c.querySelector('[data-thf="head"]').value; if (f !== "Inter") N.font = f; if (h !== "Poppins") N.head = h;
+      const f = c.querySelector('[data-thf="font"]').value, h = c.querySelector('[data-thf="head"]').value; if (f !== "Plus Jakarta Sans") N.font = f; if (h !== "Plus Jakarta Sans") N.head = h;
       D.SITE.theme = N; if (!Object.keys(N).length) delete D.SITE.theme;
       try { A().say("Saving colours…", "info", true); await A().save("SITE"); A().say("Colours and fonts saved. Live in about a minute.", "ok"); } catch (e) { A().say("Could not save: " + e.message, "err"); } };
-    $("thReset").onclick = () => { if (!A().confirmBox("Go back to the normal colours and fonts?")) return; c.querySelector('[data-pre]').click(); c.querySelector('[data-thf="font"]').value = "Inter"; c.querySelector('[data-thf="head"]').value = "Poppins"; $("thSave").click(); };
+    $("thReset").onclick = () => { if (!A().confirmBox("Go back to the normal colours and fonts?")) return; c.querySelector('[data-pre]').click(); c.querySelector('[data-thf="font"]').value = "Plus Jakarta Sans"; c.querySelector('[data-thf="head"]').value = "Plus Jakarta Sans"; $("thSave").click(); };
   }
 
   // ---------- doubts ----------
@@ -94,7 +94,7 @@
     const rows = subs.map(sid => { const s = D.SUBJECTS.find(x => x.id === sid) || { chapters: [] }, ready = s.chapters.filter(c => D.NOTES[c.id]).length, x = S[sid] || {};
       return `<tr><td><b>${E(subName(sid))}</b></td><td>${ready} / ${s.chapters.length}</td><td>${Object.values(D.TESTS).filter(t => t.subject === sid).length}</td><td>${lessonsOf(sid)}</td>
         <td>${x.readers != null ? x.readers : "–"}</td><td>${x.avg != null ? x.avg + "%" : "–"}</td><td>${x.open != null ? (x.open ? `<b style="color:var(--bad)">${x.open}</b>` : "0") : "–"}</td></tr>`; }).join("");
-    g.innerHTML = `<h3 style="margin:0 0 10px;font:700 1.1rem Poppins,sans-serif">${T ? "My subject at a glance" : "Subjects at a glance"}</h3>
+    g.innerHTML = `<h3 style="margin:0 0 10px;font:700 1.1rem var(--fh)">${T ? "My subject at a glance" : "Subjects at a glance"}</h3>
       <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:.92rem" class="glt"><thead><tr><th>Subject</th><th>Notes ready</th><th>Tests</th><th>Course lessons</th><th>Students reading (30 days)</th><th>Avg test score</th><th>Doubts waiting</th></tr></thead><tbody>${rows}</tbody></table></div>
       <style>.glt th,.glt td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}.glt th{font-size:.75rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}</style>`;
   }
@@ -130,8 +130,24 @@
     };
   }
 
+  // ---------- student accounts on / off ----------
+  function accounts() {
+    const web = document.querySelector('section[data-p="website"]'); if (!web || $("accCard") || A().isTeacher() || !$("npCard")) return;
+    const { D } = A(), on = !!(D.SITE.accounts && D.SITE.accounts.students === true);
+    $("npCard").insertAdjacentHTML("afterend", `<div class="card" id="accCard"><div class="sec-head"><h2>Student accounts</h2><p>Off: everything on the website is free and open – no Log in or Create account anywhere. On: students log in or create an account, and you get ranks, saved progress, revision list and doubts.</p></div>
+      <div class="form"><label class="f">Student log in and sign up<select id="accOn"><option value="off"${on ? "" : " selected"}>Off – everything open, no accounts</option><option value="on"${on ? " selected" : ""}>On – students log in</option></select></label></div>
+      <p class="muted" style="font-size:.86rem;margin:10px 0">Your admin login and your teachers' logins always work, whatever you choose here.</p>
+      <div class="bar"><button class="btn btn-pri" type="button" id="accSave">Save</button></div></div>`);
+    $("accSave").onclick = async () => {
+      const want = $("accOn").value === "on";
+      if (want !== on && !A().confirmBox(want ? "Turn ON student accounts? Students will need to log in to read notes and give tests." : "Turn OFF student accounts? Everything becomes open to everyone without logging in, and log in / sign up will disappear.")) return;
+      D.SITE.accounts = { ...(D.SITE.accounts || {}), students: want };
+      try { A().say("Saving…", "info", true); await A().save("SITE"); A().say(want ? "Student accounts are ON. Live in about a minute." : "Student accounts are OFF – the website is open to everyone. Live in about a minute.", "ok"); } catch (e) { A().say("Could not save: " + e.message, "err"); }
+    };
+  }
+
   function init() {
-    notice(); labels(); theme(); wmark(); notesPage(); glance(); doubts();
+    notice(); labels(); theme(); wmark(); notesPage(); accounts(); glance(); doubts();
     if (init.done) return; init.done = true;
     $("dbF").addEventListener("click", e => { const b = e.target.closest("[data-s]"); if (!b) return; dbStatus = b.dataset.s;
       $("dbF").querySelectorAll("button").forEach(x => x.className = "btn btn-sm " + (x === b ? "btn-pri" : "btn-out")); doubts(); });

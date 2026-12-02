@@ -14,7 +14,7 @@ html[data-read="dark"] .protected::before{opacity:.022;mix-blend-mode:screen}
 .tl>li{display:grid;grid-template-columns:92px minmax(0,1fr);gap:14px;padding:14px 0;border-top:1px dashed var(--line)}
 .tl>li:first-child{border-top:0}
 .tl .yr{font-weight:700;color:var(--pri)}
-.tl h3{font-size:1.08rem;margin:0 0 2px;font-family:"Inter",sans-serif;font-weight:700}
+.tl h3{font-size:1.08rem;margin:0 0 2px;font-family:var(--fb);font-weight:700}
 .tl small{display:block;color:var(--muted);font-size:.95rem;margin-bottom:4px}
 .tl ul{margin:0;padding-left:20px}
 .tl ul li{margin:3px 0}
@@ -69,7 +69,7 @@ body.shield .protected{filter:blur(14px)}
 .doc hr.pb{border:0;border-top:2px dashed #E9E2D2;margin:24px 0}
 /* chapter tabs: Notes | Slides | Video | Practice */
 .ntabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 18px;position:relative;z-index:3}
-.ntabs button{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:8px 18px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font:700 .98rem "Poppins",sans-serif;cursor:pointer}
+.ntabs button{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:8px 18px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font:700 .98rem var(--fh);cursor:pointer}
 .ntabs button[aria-selected="true"]{background:linear-gradient(135deg,#1F3A93,#3F62D1);border-color:transparent;color:#fff;box-shadow:0 6px 16px rgba(31,58,147,.25)}
 .npane{position:relative;z-index:3}
 .vwrap{position:relative;width:100%;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000;box-shadow:0 10px 28px rgba(20,27,56,.25)}
@@ -110,7 +110,7 @@ html[data-nw="wide"] #note.protected{max-width:1180px;padding:clamp(12px,2vw,24p
 
 /* English | हिन्दी switch on the note page */
 .nlang{display:inline-flex;margin-left:auto;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--surface)}
-.nlang button{min-height:36px;padding:6px 14px;border:0;background:transparent;color:var(--ink);font:600 .9rem Inter,"Hind",sans-serif;cursor:pointer}
+.nlang button{min-height:36px;padding:6px 14px;border:0;background:transparent;color:var(--ink);font:600 .9rem var(--fb);cursor:pointer}
 .nlang button[aria-pressed="true"]{background:var(--pri,#1F3A93);color:#fff}
 .note-meta .nlang + .pdf-btn{margin-left:8px!important}
 
@@ -126,7 +126,7 @@ html[data-nw="wide"] #note.protected{max-width:1180px;padding:clamp(12px,2vw,24p
 .wmk{position:absolute;pointer-events:none;user-select:none;-webkit-user-select:none;width:var(--wmw);z-index:0;line-height:0}
 .wmk.wm-front{z-index:5}
 .wmk img{display:block;width:100%;height:auto;margin:0;border-radius:0;box-shadow:none}
-.wmk.wm-text span{display:block;font-family:Poppins,Inter,sans-serif;font-weight:800;font-size:calc(var(--wmf, 4) * 1cqw);line-height:1.1;color:#1E2A5E;text-align:center;transform:rotate(-28deg);white-space:nowrap}
+.wmk.wm-text span{display:block;font-family:var(--fh);font-weight:800;font-size:calc(var(--wmf, 4) * 1cqw);line-height:1.1;color:#1E2A5E;text-align:center;transform:rotate(-28deg);white-space:nowrap}
 .wm-c{left:50%;top:50%;transform:translate(-50%,-50%)}
 .wm-tl{left:3%;top:2%}.wm-tr{right:3%;top:2%}.wm-bl{left:3%;bottom:2%}.wm-br{right:3%;bottom:2%}
 [data-read="dark"] .sheet{color:#1E2433}

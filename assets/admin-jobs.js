@@ -26,7 +26,7 @@
   function form() {
     const { E } = A(), j = work;
     $("jobBody").innerHTML = `<div class="bar" style="margin-bottom:12px"><button class="btn btn-out btn-sm" type="button" data-j="back">← All updates</button></div>
-      <h3 style="margin:0 0 10px;font:700 1.15rem Poppins,sans-serif">${edit === "__new" ? "Add update" : "Edit update"}</h3>
+      <h3 style="margin:0 0 10px;font:700 1.15rem var(--fh)">${edit === "__new" ? "Add update" : "Edit update"}</h3>
       <div class="jb-grid">
         <label class="wide">Title<input data-f="title" maxlength="160" value="${E(j.title || "")}" placeholder="SSC CGL 2027 Notification – 15,000+ posts"></label>
         <label>Type<select data-f="cat">${CATS.map(([v, l]) => `<option value="${v}"${j.cat === v ? " selected" : ""}>${l}</option>`).join("")}</select></label>

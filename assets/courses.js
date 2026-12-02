@@ -32,7 +32,7 @@
     const pd = await getJSON("/api/me/progress"); ((pd && pd.progress) || []).forEach(p => prog[p.chapter] = p);
     const key = l => `L:${c.id}:${l.id}`, all = lessons(c);
     const joined = () => staff || mine.includes(c.id);
-    const open = l => joined() || l.free;
+    const open = l => joined() || l.free || (!window.SSC_ACC_ON && !+c.price);
     const doneN = () => all.filter(l => prog[key(l)] && prog[key(l)].done).length;
     let cur = (/lesson=([\w-]+)/.exec(location.hash) || [])[1]; cur = all.find(l => l.id === cur) || all.find(open) || all[0];
     let tab = "les";
@@ -46,9 +46,10 @@
 
     function buy() {
       const pc = all.length ? Math.round(doneN() / all.length * 100) : 0;
-      $("#buy").innerHTML = joined() ? `<b style="font:700 1.05rem Poppins,sans-serif">${staff && !mine.includes(c.id) ? "Team view – all lessons open" : L("crs.youJoined")}</b><div class="cprog"><i style="width:${pc}%"></i></div><span class="muted">${doneN()} of ${all.length} lessons done (${pc}%)</span>`
+      $("#buy").innerHTML = joined() ? `<b style="font:700 1.05rem var(--fh)">${staff && !mine.includes(c.id) ? "Team view – all lessons open" : L("crs.youJoined")}</b><div class="cprog"><i style="width:${pc}%"></i></div><span class="muted">${doneN()} of ${all.length} lessons done (${pc}%)</span>`
         : `<div class="price">${priceHtml(c)}</div><button class="btn btn-pri" type="button" id="join">${+c.price ? L("crs.enroll") : L("crs.joinFree")}</button><span class="muted" style="font-size:.88rem">${all.some(l => l.free) ? L("crs.demo") : ""}</span><span class="muted" id="joinMsg" style="font-size:.88rem"></span>`;
-      const j = $("#join"); if (j) j.onclick = async () => {
+      let j = $("#join"); if (j && !window.SSC_ACC_ON && !+c.price) { j.remove(); j = null; } // accounts off: free courses are simply open
+      if (j) j.onclick = async () => {
         if (+c.price) { $("#joinMsg").textContent = SSCL("crs.payMsg"); return; }
         try { const r = await fetch("/api/me/courses", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ course: c.id }) }); if (!r.ok) throw 0; mine = (await r.json()).courses || [...mine, c.id]; draw(); }
         catch (e) { $("#joinMsg").textContent = SSCL("crs.login"); } };
@@ -71,7 +72,7 @@
       const md = $("#markDone"); if (md) md.onclick = async () => { const on = !done; prog[key(l)] = { chapter: key(l), done: on ? 1 : 0, seen: Date.now() };
         try { await fetch("/api/me/progress", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chapter: key(l), done: on }) }); } catch (e) {} draw(); };
       const nb = $("#nextL"); if (nb) nb.onclick = () => go(nx);
-      if (window.DoubtBox && open(l)) DoubtBox.mount($("#ldoubt"), { key: `lesson:${c.id}:${l.id}`, subject: l.ch.subject || (c.subjects || [])[0] || "", where: `${c.title} › ${l.title}` }); else $("#ldoubt").innerHTML = "";
+      if (window.DoubtBox && window.SSC_ACC_ON && open(l)) DoubtBox.mount($("#ldoubt"), { key: `lesson:${c.id}:${l.id}`, subject: l.ch.subject || (c.subjects || [])[0] || "", where: `${c.title} › ${l.title}` }); else $("#ldoubt").innerHTML = "";
     }
     function side() {
       const S = $("#lside");
