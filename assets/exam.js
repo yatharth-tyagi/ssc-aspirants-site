@@ -1,14 +1,14 @@
 // Builds one exam page (ssc-cgl.html, ssc-chsl.html ...) from data/exams.js and data/topics.js.
 // The page's <body data-exam="cgl"> says which exam to show.
 // The page has tabs, each its own section: Exam pattern, Full mock tests, Section-wise tests,
-// Subject-wise tests and PYQ papers. The address ends in #pattern, #mock, #sectional, #subject or #pyq.
+// Subject-wise tests and Test series packs. The address ends in #pattern, #mock, #sectional, #subject or #series.
 (function () {
   // same as SSCTiers in site.js (this file runs before site.js)
   const SSCTiers = window.SSCTiers || (ex => ex.tiers && ex.tiers.length ? ex.tiers : [{ id: "t1", name: ex.stage || "Tier 1", minutes: parseInt(ex.time) || 60, plus: 2, minus: 0.5, negative: ex.negative || "", pattern: ex.pattern || [] }]);
   const ex = (window.EXAMS || []).find(e => e.id === (document.body.dataset.exam || new URLSearchParams(location.search).get("e")));
   if (ex && !document.body.dataset.exam) { document.body.dataset.title = ex.name; document.title = ex.name + " – Exam Pattern, Mock Tests & PYQs | SSCAspirants_Official"; }
   const box = document.getElementById("content");
-  if (!ex) { box.innerHTML = '<p>Exam not found. <a href="mock-tests.html">See all exams</a></p>'; return; }
+  if (!ex) { box.innerHTML = '<p>Exam not found. <a href="series.html">See all exams</a></p>'; return; }
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const mins = q => Math.max(10, Math.round(q * 0.6));
   const card = (title, meta, href, id) => `<div class="card test"${id ? ` data-tcard="${esc(id)}"` : ""}><span class="pill ${href ? "ok" : "soon"}">${href ? "Available" : "Coming soon"}</span>
@@ -29,8 +29,10 @@
 
   const TABS = [
     ["pattern", "Exam pattern"], ["mock", "Full mock tests"], ["sectional", "Section-wise tests"],
-    ["subject", "Subject-wise tests"], ["pyq", "PYQ papers"]
+    ["subject", "Subject-wise tests"], ["series", "Test series packs"]
   ];
+  // the packs tab shows only when this exam has a test series pack (Admin → Test series)
+  if (!((window.SERIES || {}).list || []).some(x => x && !x.hide && (x.exam === ex.id || x.exam === "all"))) TABS.pop();
 
   // ---------- panels (built for the chosen tier) ----------
   function build() {
@@ -74,12 +76,19 @@
     <div class="sec-head"><h2>${esc(ex.name)} – subject-wise tests</h2><p>Topic by topic and chapter by chapter</p></div>
     ${subj.length ? `<div class="tests">${subj.map(tcard).join("")}</div>` : ""}${topicHtml}${subj.length || topicHtml ? "" : empty("Subject-wise tests")}`;
 
-  const pyqs = testsOf(["PYQ paper"]), years = [...new Set(pyqs.map(([, t]) => String(t.year || "Other")))].sort().reverse();
-  const pyq = `
-    <div class="sec-head"><h2>${esc(ex.name)} ${esc(tier.name)} – previous year papers</h2><p>Year-wise and shift-wise, as timed tests</p></div>
-    ${pyqs.length ? years.map(y => `<h3 class="grp">${esc(y)} <span>${pyqs.filter(([, t]) => String(t.year || "Other") === y).length} papers</span></h3><div class="tests">${pyqs.filter(([, t]) => String(t.year || "Other") === y).map(tcard).join("")}</div>`).join("") : empty("Previous year papers")}`;
+  // test series of this exam (Admin → Test series)
+  const SL = { "ser.free": "Free", "ser.paid": "Paid", "ser.soon": "Coming soon" }, L = k => window.SSCL ? SSCL(k) : SL[k] || k, now = Date.now();
+  const SR = ((window.SERIES || {}).list || []).filter(x => x && !x.hide && (x.exam === ex.id || x.exam === "all"));
+  const live = it => it.kind === "test" && it.ref && it.status !== "hidden" && it.status !== "soon" && !(it.date && new Date(it.date + "T00:00:00").getTime() > now);
+  const series = `
+    <div class="sec-head"><h2>${esc(ex.name)} – test series</h2><p>Full mocks, section-wise, subject-wise and chapter tests</p></div>
+    ${SR.length ? `<div class="tests">${SR.map(x => { const n = (x.items || []).filter(live).length, st = x.status || "free";
+      return `<div class="card test"><span class="pill ${st === "free" ? "ok" : "soon"}">${esc(L("ser." + st))}${st === "paid" && x.price ? " · ₹" + esc(x.price) : ""}</span>
+      <b>${esc(x.title)}</b><div class="meta"><span>${n} test${n === 1 ? "" : "s"}</span>${x.sub ? `<span>${esc(x.sub)}</span>` : ""}</div>
+      <a class="btn btn-pri" href="series.html?s=${encodeURIComponent(x.id)}">Open test series</a></div>`; }).join("")}</div>`
+      : `<div class="card empty"><b>Test series for ${esc(ex.name)} are coming soon.</b><span>New tests appear here as soon as they are published.</span></div>`}`;
 
-  return { pattern, mock, sectional, subject, pyq };
+  return { pattern, mock, sectional, subject, series };
   }
   let PANELS = build();
 
@@ -173,7 +182,7 @@
     TABS.forEach(([id]) => document.getElementById("panel-" + id).innerHTML = PANELS[id]);
     if (window.SSCTestCards) window.SSCTestCards();
     const u = new URL(location.href); if (tier.id === TIERS[0].id) u.searchParams.delete("tier"); else u.searchParams.set("tier", tier.id); history.replaceState(null, "", u); });
-  const start = location.hash.slice(1) === "tests" ? "mock" : location.hash.slice(1);
+  const h0 = location.hash.slice(1), start = ["tests", "pyq"].includes(h0) ? "mock" : h0;
   open(start, !!PANELS[start]);
 
 })();

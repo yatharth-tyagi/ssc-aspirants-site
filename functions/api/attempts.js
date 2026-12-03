@@ -16,18 +16,18 @@ async function tables(DB) {
   if (ready) return;
   await DB.prepare("CREATE TABLE IF NOT EXISTS attempts (id INTEGER PRIMARY KEY AUTOINCREMENT, test TEXT NOT NULL, score REAL NOT NULL, created INTEGER NOT NULL, user INTEGER, max REAL)").run();
   // columns added later (tables made by older versions get them here, once)
-  for (const col of ["user INTEGER", "max REAL", "n INTEGER", "rank INTEGER", "total INTEGER", "pct REAL", "ans TEXT", "tm TEXT"]) { try { await DB.prepare("ALTER TABLE attempts ADD COLUMN " + col).run(); } catch (e) {} }
+  for (const col of ["user INTEGER", "max REAL", "n INTEGER", "rank INTEGER", "total INTEGER", "pct REAL", "ans TEXT", "tm TEXT", "vid TEXT"]) { try { await DB.prepare("ALTER TABLE attempts ADD COLUMN " + col).run(); } catch (e) {} }
   await DB.prepare("CREATE INDEX IF NOT EXISTS idx_attempts_test_score ON attempts (test, score)").run();
   await DB.prepare("CREATE INDEX IF NOT EXISTS idx_attempts_user ON attempts (user, test)").run();
   ready = true;
 }
 
 // rank of a score among other students' first attempts
-async function rankFor(DB, test, score, user) {
+async function rankFor(DB, test, score, user, vid) {
   const r = await DB.prepare(
     "SELECT COUNT(*) AS others, SUM(CASE WHEN score > ?2 THEN 1 ELSE 0 END) AS above, SUM(CASE WHEN score < ?2 THEN 1 ELSE 0 END) AS below, " +
-    "MAX(score) AS top, AVG(score) AS avg FROM attempts WHERE test = ?1 AND (n = 1 OR n IS NULL) AND (?3 IS NULL OR user IS NULL OR user <> ?3)"
-  ).bind(test, score, user).first();
+    "MAX(score) AS top, AVG(score) AS avg FROM attempts WHERE test = ?1 AND (n = 1 OR n IS NULL) AND (?3 IS NULL OR user IS NULL OR user <> ?3) AND (?4 IS NULL OR vid IS NULL OR vid <> ?4)"
+  ).bind(test, score, user, vid || null).first();
   const total = (r.others || 0) + 1, below = r.below || 0;
   return {
     rank: (r.above || 0) + 1, total,
@@ -70,13 +70,16 @@ export async function onRequestPost({ request, env, data }) {
 
   await tables(env.DB);
   const user = data && data.user ? data.user.id : null;
-  const prev = user ? (await env.DB.prepare("SELECT COUNT(*) AS c FROM attempts WHERE test = ?1 AND user = ?2").bind(test, user).first()).c || 0 : 0;
+  // visitors without an account (student accounts Off): a random id kept on their device counts their 1st, 2nd… attempt
+  const vid = !user && /^[a-z0-9]{12,40}$/.test(String(b.vid || "")) ? String(b.vid) : null;
+  const prev = user ? (await env.DB.prepare("SELECT COUNT(*) AS c FROM attempts WHERE test = ?1 AND user = ?2").bind(test, user).first()).c || 0
+    : vid ? (await env.DB.prepare("SELECT COUNT(*) AS c FROM attempts WHERE test = ?1 AND vid = ?2").bind(test, vid).first()).c || 0 : 0;
   const n = prev + 1;
-  const R = await rankFor(env.DB, test, score, user);
-  await env.DB.prepare("INSERT INTO attempts (test, score, created, user, max, n, rank, total, pct, ans, tm) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)")
-    .bind(test, score, Date.now(), user, max, n, R.rank, R.total, R.percentile, ans, tm).run();
+  const R = await rankFor(env.DB, test, score, user, vid);
+  await env.DB.prepare("INSERT INTO attempts (test, score, created, user, max, n, rank, total, pct, ans, tm, vid) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)")
+    .bind(test, score, Date.now(), user, max, n, R.rank, R.total, R.percentile, ans, tm, vid).run();
 
-  const history = user ? ((await env.DB.prepare("SELECT n, score, max, rank, total, pct, created FROM attempts WHERE test = ?1 AND user = ?2 ORDER BY created").bind(test, user).all()).results || []) : [];
+  const history = user || vid ? ((await env.DB.prepare("SELECT n, score, max, rank, total, pct, created FROM attempts WHERE test = ?1 AND " + (user ? "user" : "vid") + " = ?2 ORDER BY created").bind(test, user || vid).all()).results || []) : [];
   const S = b.answers ? await stats(env.DB, test, Math.min(b.answers.length, 500)) : null;
   return json({ attempt: n, official: n === 1, score, max, ...R, history, stats: S });
 }

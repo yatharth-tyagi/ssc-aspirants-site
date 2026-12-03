@@ -9,8 +9,8 @@
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1E1B6B"><link rel="apple-touch-icon" href="assets/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Mukta:wght@400;500;600;700&family=Hind:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="assets/site.css?v=2612021310">
-<script>try{document.documentElement.dataset.read=localStorage.getItem("ssc-read")==="dark"?"dark":"light";document.documentElement.style.setProperty("--scale",localStorage.getItem("ssc-scale")||1)}catch(e){}</script>
+<link rel="stylesheet" href="assets/site.css?v=2612032144">
+<script>document.documentElement.classList.add("no-anim");try{document.documentElement.dataset.read=localStorage.getItem("ssc-read")==="dark"?"dark":"light";document.documentElement.style.setProperty("--scale",localStorage.getItem("ssc-scale")||1)}catch(e){}</script>
 <style>
 body{display:flex;flex-direction:column;min-height:100vh}
 .sbar{position:sticky;top:0;z-index:30;background:var(--side);color:#fff;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:8px 16px}
@@ -155,17 +155,20 @@ html[data-read="dark"] .wrapS::before,html[data-read="dark"] .qmain::before{mix-
   <div class="nm" id="nm">Solutions<small>SSCAspirants_Official</small></div>
   <button class="tb" type="button" id="langBtn" hidden>हिन्दी</button>
   <a class="tb" href="home.html" title="Home"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span class="lbl">Home</span></a>
-  <a class="tb" id="seriesLink" href="mock-tests.html" title="Back to test series"><span class="lbl">Test series</span></a>
+  <a class="tb" id="seriesLink" href="series.html" title="Back to test series"><span class="lbl">Test series</span></a>
   <a class="tb" id="backBtn" href="#">← Analytics</a>
 </header>
 <main class="wrapS" id="main"><p class="muted">Loading…</p></main>
 <div class="ov" id="ov"></div>
 
-<script src="data/notes.js"></script>
+<script src="data/notes.js?lite=1"></script>
 <script src="data/subjects.js"></script>
-<script src="data/tests.js"></script>
+<script src="data/tests.js?lite=1"></script>
+<script>window.__TESTS=window.TESTS;document.write('<script src="data/tests.js?id='+encodeURIComponent(new URLSearchParams(location.search).get("id")||"")+'"><\/script>');</script>
+<script>window.TESTS=Object.assign({},window.__TESTS||{},window.TESTS||{});</script>
+<script src="data/series.js"></script>
 <script src="data/exams.js"></script>
-<script src="assets/site.js?v=2612021310"></script>
+<script src="assets/site.js?v=2612032144"></script>
 <script>
 main: {
 const $ = id => document.getElementById(id), E = SSC.esc, P = new URLSearchParams(location.search);
@@ -174,7 +177,7 @@ const KEY = (P.get("id") || "polity-ch1-4").replace(/[^a-z0-9_-]/gi, ""), N = +P
 let T = window.TESTS && TESTS[KEY];
 if (!T && KEY === "polity-ch1-4") { const qs = []; SUBJECTS.find(s => s.id === "polity").chapters.map(c => c.id).filter(id => NOTES[id]).forEach(id => (NOTES[id].quiz || []).forEach(q => qs.push({ ...q, section: "Indian Polity", topic: NOTES[id].title })));
   T = { title: "Indian Polity – Chapters 1 to 4", plus: 2, minus: 0.5, sectional: false, questions: qs }; }
-if (!T) { $("main").innerHTML = `<div class="card"><p>This test was not found.</p><a class="btn btn-pri" href="mock-tests.html">See mock tests</a></div>`; break main; }
+if (!T) { $("main").innerHTML = `<div class="card"><p>This test was not found.</p><a class="btn btn-pri" href="series.html">See test series</a></div>`; break main; }
 const PLUS = +T.plus || 2, MINUS = +T.minus || 0;
 const SECS = T.sectional && T.sections && T.sections.length ? T.sections : [{ name: (T.questions[0] && T.questions[0].section) || "All questions" }];
 const Q = T.questions.map(q => ({ ...q, sec: T.sectional ? Math.max(0, SECS.findIndex(s => s.name === q.section)) : 0 }));
@@ -182,7 +185,7 @@ const hasHindi = Q.some(q => q.qh);
 document.title = "Solutions – " + T.title + " – SSCAspirants_Official";
 $("nm").innerHTML = E(T.title) + "<small>Solutions · SSCAspirants_Official</small>";
 $("backBtn").href = (KEY === "polity-ch1-4" ? "test.html?view=result" : "test.html?id=" + encodeURIComponent(KEY) + "&view=result");
-$("seriesLink").innerHTML = "‹ " + $("seriesLink").innerHTML; $("seriesLink").href = KEY === "polity-ch1-4" ? "notes.html#polity" : SSCSeriesUrl(T);
+$("seriesLink").innerHTML = "‹ " + $("seriesLink").innerHTML; $("seriesLink").href = KEY === "polity-ch1-4" ? "notes.html#polity" : SSCSeriesUrl({ ...T, id: KEY });
 if (N) $("backBtn").href += "&n=" + N;
 
 // ---------- pictures and maths ----------

@@ -10,9 +10,9 @@
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1E1B6B"><link rel="apple-touch-icon" href="assets/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Mukta:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="assets/site.css?v=2612021310">
+<link rel="stylesheet" href="assets/site.css?v=2612032144">
 
-<script>try{document.documentElement.dataset.read=localStorage.getItem("ssc-read")==="dark"?"dark":"light";document.documentElement.style.setProperty("--scale",localStorage.getItem("ssc-scale")||1)}catch(e){}</script>
+<script>document.documentElement.classList.add("no-anim");try{document.documentElement.dataset.read=localStorage.getItem("ssc-read")==="dark"?"dark":"light";document.documentElement.style.setProperty("--scale",localStorage.getItem("ssc-scale")||1)}catch(e){}</script>
 </head>
 <body data-page="terms" data-title="Terms of Use">
 <main id="content" class="content">
@@ -53,7 +53,7 @@
 </main>
 <script src="data/exams.js"></script>
 <script src="data/site.js"></script>
-<script src="assets/site.js?v=2612021310"></script>
+<script src="assets/site.js?v=2612032144"></script>
 <script>
 // the contact email is set once in Admin → Website
 {const em=(window.SITE&&SITE.shell&&SITE.shell.email)||"";document.querySelectorAll("[data-email]").forEach(a=>{if(em){a.textContent=em;a.href="mailto:"+em;}else{a.textContent="(email coming soon)";a.removeAttribute("href");}});}

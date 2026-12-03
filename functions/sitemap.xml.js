@@ -1,10 +1,11 @@
+import { fetchData } from "./_lib/store.js";
 // /sitemap.xml – the list of pages Google should know about. Built from the data files, so new notes,
 // tests, test series, blog posts and free pages appear in it by themselves.
 import { readData } from "./_lib/data.js";
 
-const STATIC = ["home", "jobs", "courses", "series", "mock-tests", "live-tests", "notes", "pyq", "rank-calculator", "free", "daily-quiz", "calendar",
+const STATIC = ["home", "jobs", "courses", "series", "live-tests", "notes", "rank-calculator", "free", "calendar",
   "exam-guide", "cutoffs", "physical-test", "age-calculator", "salary-calculator", "current-affairs", "quizzes", "gk", "vocab", "formulas",
-  "typing-test", "study-planner", "blog", "contact", "privacy", "terms"];
+  "typing-test", "calculation-booster", "study-planner", "blog", "contact", "privacy", "terms"];
 const x = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const today = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
 
@@ -15,7 +16,7 @@ export async function onRequestGet({ request, env }) {
     d("notes.js", "NOTES", {}), d("tests.js", "TESTS", {}), d("series.js", "SERIES", {}), d("blog.js", "BLOG", []),
     d("guides.js", "GUIDES", []), d("quizzes.js", "QUIZZES", []), d("gk.js", "GK", []), d("formulas.js", "FORMULAS", [])]);
   // exam pages (exams.js is written as JavaScript, so read the page names from the text)
-  try { const r = await env.ASSETS.fetch(new Request(new URL("/data/exams.js", request.url))); if (r.ok) for (const m of (await r.text()).matchAll(/page:\s*"([\w.?=-]+)"/g)) urls.add(`${base}/${m[1]}`); } catch (e) {}
+  try { const r = await fetchData(env, new URL(request.url).origin, "data/exams.js"); if (r.ok) for (const m of (await r.text()).matchAll(/page:\s*"([\w.?=-]+)"/g)) urls.add(`${base}/${m[1]}`); } catch (e) {}
   const now = Date.now(), t0 = today();
   for (const [id, n] of Object.entries(notes || {})) if (n && !n.soon && !(n.publishAt > now)) urls.add(`${base}/note.html?id=${encodeURIComponent(id)}`);
   for (const [id, t] of Object.entries(tests || {})) if (t && !t.soon && !(t.publishAt > now)) urls.add(`${base}/test.html?id=${encodeURIComponent(id)}`);

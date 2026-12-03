@@ -25,7 +25,7 @@
 
   async function load() { const v = await A().readData(FILE, "SERIES", null); S = v && Array.isArray(v.list) ? v : { openPaid: false, list: [] }; }
   const save = () => A().writeData(FILE, "SERIES", S, NOTE);
-  const exName = id => ((A().D.EXAMS || []).find(x => x.id === id) || {}).name || id || "All exams";
+  const exName = id => !id || id === "all" ? "All SSC exams" : ((A().D.EXAMS || []).find(x => x.id === id) || {}).name || id;
   const T = () => A().isTeacher(), MY = () => A().mySubs() || [];
   const mineS = s => !T() || MY().includes(s.subject);
   const subName = id => ((A().D.SUBJECTS || []).find(x => x.id === id) || {}).name || id;
@@ -60,7 +60,7 @@
     $("srBody").innerHTML = `<div class="bar" style="margin-bottom:12px"><button class="btn btn-out btn-sm" type="button" data-sr="back">← All test series</button></div>
       <h3 style="margin:0 0 10px;font:700 1.15rem var(--fh)">${edit === "__new" ? "New test series" : "Edit test series"}</h3>
       <div class="fp-grid">
-        <label class="fp-f">Exam<select data-s="exam">${(D.EXAMS || []).map(x => `<option value="${E(x.id)}"${x.id === s.exam ? " selected" : ""}>${E(x.name)}</option>`).join("")}<option value=""${!s.exam ? " selected" : ""}>Other / all exams</option></select></label>
+        <label class="fp-f">Exam<select data-s="exam">${(D.EXAMS || []).map(x => `<option value="${E(x.id)}"${x.id === s.exam ? " selected" : ""}>${E(x.name)}</option>`).join("")}<option value="all"${!s.exam || s.exam === "all" ? " selected" : ""}>All SSC exams</option></select></label>
         <label class="fp-f wide">Title<input data-s="title" value="${E(s.title || "")}" placeholder="SSC GD Constable Test Series 2026"></label>
         <label class="fp-f wide">One line under the title<input data-s="sub" value="${E(s.sub || "")}" placeholder="Full mocks in the real exam interface"></label>
         ${T() || s.subject ? `<label class="fp-f">Subject<select data-s="subject">${T() ? "" : '<option value="">– none (owner\'s series) –</option>'}${(D.SUBJECTS || []).filter(x => !T() || MY().includes(x.id)).map(x => `<option value="${E(x.id)}"${x.id === s.subject ? " selected" : ""}>${E(x.name)}</option>`).join("")}</select></label>` : ""}
@@ -150,5 +150,21 @@
     });
   }
   const tab = document.querySelector('#atabs [data-t="series"]'); if (tab) tab.addEventListener("click", () => { if (!init.done) init(); });
-  window.AdminSeries = { init };
+  // used by the test maker: put a test into a series (fills the first "Coming soon" slot of the same kind, else adds it)
+  const SECL = { "Full mock test": "Full mock tests", "Section-wise test": "Section-wise tests", "Subject-wise test": "Subject-wise tests", "Chapter test": "Chapter tests", "PYQ paper": "Previous year papers" };
+  async function getAll() { loading = loading || load(); await loading; return S; }
+  async function addTest(sid, id, t, make) {
+    await getAll(); const was = clone(S); let s = S.list.find(x => x.id === sid);
+    if (!s) { if (!make) return null; s = make; S.list.push(s); }
+    s.items = s.items || []; const have = s.items.find(it => it.kind === "test" && it.ref === id);
+    if (have) { have.title = t.title; have.qs = (t.questions || []).length; have.min = t.minutes; }
+    else { const sec = SECL[t.type] || "Tests", info = { ref: id, title: t.title, qs: (t.questions || []).length, min: t.minutes };
+      const ph = s.items.find(it => it.kind === "test" && !it.ref && (it.section || "") === sec);
+      if (ph) { Object.assign(ph, info); if (ph.status === "soon") ph.status = "series"; }
+      else { let at = -1; s.items.forEach((it, i) => { if ((it.section || "") === sec) at = i; }); const it = { kind: "test", ...info, status: "series", section: sec }; at >= 0 ? s.items.splice(at + 1, 0, it) : s.items.push(it); } }
+    try { await save(); } catch (e) { S = was; throw e; }
+    if (!$("srBody").closest("[hidden]") && !work) list();
+    return s;
+  }
+  window.AdminSeries = { init, getAll, addTest };
 })();

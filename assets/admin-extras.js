@@ -160,18 +160,63 @@
       if (tg && !/^https:\/\/(t\.me|telegram\.me)\//i.test(tg)) return A().say("The Telegram link should start with https://t.me/…", "err");
       D.SITE.join = { whatsapp: wa || undefined, telegram: tg || undefined, text: $("jnTx").value.trim() || undefined };
       try { A().say("Saving…", "info", true); await A().save("SITE"); A().say("Join buttons saved. Live in about a minute.", "ok"); } catch (e) { A().say("Could not save: " + e.message, "err"); } };
-    $("joinCard").insertAdjacentHTML("afterend", `<div class="card" id="goalCard"><div class="sec-head"><h2>Practice target</h2><p>How many questions a student should practise every day (Practice → Daily target and My progress).</p></div>
-      <div class="form"><label class="f">Questions per day<input id="pgN" type="number" min="5" max="100" value="${+D.SITE.practiceGoal || 10}"></label></div><div class="bar"><button class="btn btn-pri" type="button" id="pgSave">Save target</button></div></div>`);
+    $("joinCard").insertAdjacentHTML("afterend", `<div class="card" id="goalCard"><div class="sec-head"><h2>Practice</h2><p>How many questions a student should practise every day (Practice → Daily target and My progress).</p></div>
+      <div class="form"><label class="f">Questions per day<input id="pgN" type="number" min="5" max="100" value="${+D.SITE.practiceGoal || 10}"></label>
+        <label class="f ck2" for="pgOpen"><input type="checkbox" id="pgOpen"${D.SITE.practiceOpen ? " checked" : ""}> Practice questions are open for students (not ticked = students see the Practice page, but every option shows "Coming soon")</label></div><div class="bar"><button class="btn btn-pri" type="button" id="pgSave">Save target</button></div></div>`);
     $("pgSave").onclick = async () => { const n = Math.round(+$("pgN").value); if (!(n >= 5 && n <= 100)) return A().say("Choose a number from 5 to 100.", "err");
       D.SITE.practiceGoal = n === 10 ? undefined : n;
-      try { A().say("Saving…", "info", true); await A().save("SITE"); A().say("Daily practice target saved.", "ok"); } catch (e) { A().say("Could not save: " + e.message, "err"); } };
+      D.SITE.practiceOpen = $("pgOpen").checked || undefined;
+      try { A().say("Saving…", "info", true); await A().save("SITE"); A().say($("pgOpen").checked ? "Saved. Practice questions are open." : "Saved. Practice shows Coming soon.", "ok"); } catch (e) { A().say("Could not save: " + e.message, "err"); } };
+    homeExtras(); calcCard();
+  }
+
+  // ---------- Home page: FAQ and student reviews ----------
+  function homeExtras() {
+    const D = A().D, E = A().E; if ($("faqCard")) return;
+    let F = (Array.isArray(D.SITE.faq) ? D.SITE.faq : window.SSC_FAQ_DEF || []).map(x => ({ ...x })), RV = (D.SITE.reviews || []).map(x => ({ ...x }));
+    $("goalCard").insertAdjacentHTML("afterend", `<div class="card" id="faqCard"><div class="sec-head"><h2>Home page: FAQ and student reviews</h2><p>Shown at the bottom of the Home page. Reviews show only when you add at least one – add only real reviews from real students, with their permission.</p></div>
+      <h3 style="margin:6px 0">FAQ</h3><div id="faqL"></div><div class="bar"><button class="btn btn-out btn-sm" type="button" id="faqAdd">＋ Add question</button></div>
+      <h3 style="margin:16px 0 6px">Student reviews</h3><div id="revL"></div><div class="bar"><button class="btn btn-out btn-sm" type="button" id="revAdd">＋ Add review</button></div>
+      <div class="bar"><button class="btn btn-pri" type="button" id="hxSave">Save FAQ and reviews</button></div></div>`);
+    const row = (k, i, n, inner) => `<div class="item" style="display:block;padding:12px" data-${k}="${i}"><div style="display:flex;gap:6px;justify-content:flex-end;margin-bottom:6px"><button class="btn btn-out btn-sm" type="button" data-mv="-1" aria-label="Move up">↑</button><button class="btn btn-out btn-sm" type="button" data-mv="1" aria-label="Move down">↓</button><button class="btn btn-out btn-sm" type="button" data-rm aria-label="Delete">✕</button></div>${inner}</div>`;
+    const draw = () => {
+      $("faqL").innerHTML = F.length ? F.map((x, i) => row("fq", i, F.length, `<div class="form"><label class="f wide">Question<input data-k="q" value="${E(x.q || "")}"></label><label class="f wide">Answer<textarea data-k="a" rows="2">${E(x.a || "")}</textarea></label></div>`)).join("") : `<p class="muted">No questions – the FAQ is hidden.</p>`;
+      $("revL").innerHTML = RV.length ? RV.map((x, i) => row("rv", i, RV.length, `<div class="form"><label class="f">Student name<input data-k="name" value="${E(x.name || "")}"></label><label class="f">Exam / result line<input data-k="line" value="${E(x.line || "")}" placeholder="e.g. SSC GD 2025 – selected"></label><label class="f wide">What they said<textarea data-k="text" rows="2">${E(x.text || "")}</textarea></label><label class="f">Photo link (optional)<input data-k="img" value="${E(x.img || "")}" placeholder="assets/uploads/… or https://…"></label><label class="f ck2"><input type="checkbox" data-k="hide"${x.hide ? " checked" : ""}> Hide for now</label></div>`)).join("") : `<p class="muted">No reviews yet – the reviews part is hidden on the Home page.</p>`;
+    };
+    draw();
+    const card = $("faqCard");
+    card.addEventListener("input", e => { const el = e.target, it = el.closest("[data-fq],[data-rv]"); if (!it || !el.dataset.k) return; const L = it.dataset.fq != null ? F : RV, o = L[+(it.dataset.fq ?? it.dataset.rv)]; o[el.dataset.k] = el.type === "checkbox" ? el.checked : el.value; });
+    card.addEventListener("click", e => { const b = e.target.closest("[data-mv],[data-rm]"); if (!b) return; const it = b.closest("[data-fq],[data-rv]"), L = it.dataset.fq != null ? F : RV, i = +(it.dataset.fq ?? it.dataset.rv);
+      if (b.dataset.rm != null) L.splice(i, 1); else { const j = i + +b.dataset.mv; if (j < 0 || j >= L.length) return; [L[i], L[j]] = [L[j], L[i]]; } draw(); });
+    $("faqAdd").onclick = () => { F.push({ q: "", a: "" }); draw(); };
+    $("revAdd").onclick = () => { RV.push({ name: "", line: "", text: "" }); draw(); };
+    $("hxSave").onclick = async () => {
+      const f = F.map(x => ({ q: (x.q || "").trim(), a: (x.a || "").trim() })).filter(x => x.q || x.a);
+      if (f.some(x => !x.q || !x.a)) return A().say("Each FAQ needs both a question and an answer.", "err");
+      const r = RV.map(x => ({ name: (x.name || "").trim(), line: (x.line || "").trim(), text: (x.text || "").trim(), img: (x.img || "").trim() || undefined, hide: x.hide || undefined })).filter(x => x.name || x.text);
+      if (r.some(x => !x.name || !x.text)) return A().say("Each review needs the student's name and what they said.", "err");
+      if (r.some(x => x.img && !/^(assets\/uploads\/|https:\/\/)/.test(x.img))) return A().say("The photo link should start with assets/uploads/ or https://", "err");
+      D.SITE.faq = JSON.stringify(f) === JSON.stringify(window.SSC_FAQ_DEF) ? undefined : f; D.SITE.reviews = r.length ? r : undefined;
+      try { A().say("Saving…", "info", true); await A().save("SITE"); A().say("Saved. The Home page shows it in about a minute.", "ok"); } catch (e) { A().say("Could not save: " + e.message, "err"); } };
+  }
+
+  // ---------- Calculation booster ----------
+  function calcCard() {
+    const D = A().D; if ($("calcCard")) return; const C = D.SITE.calc || {};
+    $("faqCard").insertAdjacentHTML("afterend", `<div class="card" id="calcCard"><div class="sec-head"><h2>Calculation booster</h2><p>The speed-maths page in Free resources (calculation-booster.html).</p></div>
+      <div class="form"><label class="f ck2" for="cbOn"><input type="checkbox" id="cbOn"${C.off ? "" : " checked"}> Open for students (not ticked = the page shows "Coming soon")</label>
+        <label class="f">Starting time for a round<select id="cbSecs">${[[30, "30 seconds"], [60, "1 minute"], [120, "2 minutes"], [180, "3 minutes"]].map(([v, t]) => `<option value="${v}"${(+C.secs || 60) === v ? " selected" : ""}>${t}</option>`).join("")}</select></label></div>
+      <div class="bar"><button class="btn btn-pri" type="button" id="cbSave">Save</button></div></div>`);
+    $("cbSave").onclick = async () => { const secs = +$("cbSecs").value, off = !$("cbOn").checked;
+      D.SITE.calc = off || secs !== 60 ? { ...(off ? { off: true } : {}), ...(secs !== 60 ? { secs } : {}) } : undefined;
+      try { A().say("Saving…", "info", true); await A().save("SITE"); A().say("Calculation booster saved.", "ok"); } catch (e) { A().say("Could not save: " + e.message, "err"); } };
   }
 
   // ---------- Website tab: small sub-tabs instead of one long page ----------
   function webTabs() {
     const web = document.querySelector('section[data-p="website"]'); if (!web) return;
     const G = [["look", "🎨 Look", /Colours|watermark|Notes page/i], ["texts", "✏️ Texts & notice", /Notice bar|Texts & labels/i], ["menu", "🧭 Menu & pages", /Menu, name|Edit any page/i],
-      ["exams", "📚 Exams & subjects", /^Exams$|Subjects and chapters|Topic lists/i], ["students", "👥 Students & alerts", /Student accounts|Join \/ notify|Practice target/i]];
+      ["exams", "📚 Exams & subjects", /^Exams$|Subjects and chapters|Topic lists/i], ["home", "🏠 Home & tools", /Home page|Calculation booster|^Practice$/i], ["students", "👥 Students & alerts", /Student accounts|Join \/ notify/i]];
     const cards = [...web.children].filter(c => c.classList.contains("card"));
     cards.forEach(c => { const h = (c.querySelector(".sec-head h2") || {}).textContent || ""; const g = G.find(x => x[2].test(h.trim())); c.dataset.wg = g ? g[0] : "menu"; });
     let bar = web.querySelector(".wtabs");

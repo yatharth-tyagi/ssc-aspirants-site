@@ -9,13 +9,19 @@
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1E1B6B"><link rel="apple-touch-icon" href="assets/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Mukta:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="assets/site.css?v=2612021310">
+<link rel="stylesheet" href="assets/site.css?v=2612032144">
 
-<script>try{document.documentElement.dataset.read=localStorage.getItem("ssc-read")==="dark"?"dark":"light";document.documentElement.style.setProperty("--scale",localStorage.getItem("ssc-scale")||1)}catch(e){}</script>
+<script>document.documentElement.classList.add("no-anim");try{document.documentElement.dataset.read=localStorage.getItem("ssc-read")==="dark"?"dark":"light";document.documentElement.style.setProperty("--scale",localStorage.getItem("ssc-scale")||1)}catch(e){}</script>
 </head>
 <body data-page="series" data-title="Test Series">
 <main id="content" class="content">
 <style>
+.exam{display:flex;gap:14px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;color:var(--ink);transition:transform .15s,border-color .15s}
+.exam:hover{border-color:var(--pri);text-decoration:none;transform:translateY(-3px)}
+.exam b{display:block} .exam span span{font-size:.88rem;color:var(--muted)}
+.lt-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.lt-card{display:flex;flex-direction:column;gap:8px}.lt-card .meta{display:flex;flex-wrap:wrap;gap:4px 12px;color:var(--muted);font-size:.88rem}
+.lt-card .btn{align-self:flex-start;margin-top:auto}.lt-top{display:flex;gap:10px;align-items:center}
 .sr-card{display:flex;flex-direction:column;gap:0;padding:0;overflow:hidden;color:var(--ink)}.sr-card:hover{text-decoration:none;border-color:var(--pri)}
 .sr-ban{position:relative;aspect-ratio:16/6;background:linear-gradient(135deg,var(--c,#1E1B6B),#0d0b3a);color:#fff;display:flex;align-items:flex-end;padding:14px 16px}
 .sr-ban img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.sr-ban b{position:relative;font:800 1.1rem var(--fh);text-shadow:0 1px 6px rgba(0,0,0,.35)}
@@ -32,19 +38,24 @@
 .sr-item .btn{min-height:38px;padding:6px 14px;flex:none}.sr-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 @media(max-width:560px){.sr-item{flex-wrap:wrap}.sr-item .btn{width:100%}}
 </style>
+<section id="exSec"><div class="sec-head"><h2>Choose your exam</h2><p>Each exam has its full series – full mocks, section-wise, subject-wise and chapter tests</p></div>
+<div class="grid" data-exams="count"></div></section>
+<section id="latestSec" hidden><div class="sec-head"><h2>Latest tests</h2><p>Newly added tests for all exams</p></div><div class="lt-grid" id="latest"></div></section>
 <div id="box"></div>
 <div data-join></div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script src="data/subjects.js"></script>
+<script src="data/tests.js?lite=1"></script>
 <script src="data/series.js"></script>
 <script src="data/exams.js"></script>
 <script src="data/site.js"></script>
-<script src="assets/site.js?v=2612021310"></script>
-<script src="assets/free.js?v=2612021310"></script>
+<script src="assets/site.js?v=2612032144"></script>
+<script src="assets/free.js?v=2612032144"></script>
 <script>
 {
 const F=FREE, E=F.esc, L=(k,v)=>SSCL(k,v), S=window.SERIES||{}, openPaid=!!S.openPaid, T=F.today();
-const list=(S.list||[]).filter(s=>s&&!s.hide), EX=window.EXAMS||[], exName=id=>(EX.find(x=>x.id===id)||{}).name||"";
+const list=(S.list||[]).filter(s=>s&&!s.hide), EX=window.EXAMS||[], exName=id=>id==="all"?"All SSC exams":(EX.find(x=>x.id===id)||{}).name||"";
 // an item's status: its own, or the series' one; a date in the future = coming soon (same rule as the server)
 const stOf=(s,it)=>{let st=it.status&&it.status!=="series"?it.status:(s.status||"free"); if(s.status==="soon") st="soon"; if(st!=="hidden"&&it.date&&it.date>T) st="opens"; if(st!=="hidden"&&st!=="opens"&&(it.kind==="test"||it.kind==="note")&&!it.ref) st="soon"; return st;};
 const locked=st=>st==="soon"||st==="opens"||(st==="paid"&&!openPaid);
@@ -53,8 +64,13 @@ const count=s=>{const it=(s.items||[]).filter(i=>stOf(s,i)!=="hidden"); return L
 const priceHtml=s=>s.status==="paid"?(openPaid?`<b>${E(L("ser.freeNow"))}</b>${s.price?`<s>₹${E(s.price)}</s>`:""}`:`<b>₹${E(s.price||0)}</b>${s.mrp&&+s.mrp>+s.price?`<s>₹${E(s.mrp)}</s><span class="sr-st free">${Math.round((1-s.price/s.mrp)*100)}% off</span>`:""}`):s.status==="soon"?`<b>${E(L("ser.soon"))}</b>`:`<b>${E(L("ser.free"))}</b>`;
 const ban=(s,big)=>`<div class="sr-ban" style="--c:${/^#[0-9a-f]{6}$/i.test(s.color||"")?s.color:"#1E1B6B"}">${s.banner?`<img src="${E(s.banner)}" alt="" loading="lazy">`:""}${s.tag?`<span class="sr-tag">${E(s.tag)}</span>`:""}<b>${s.banner||big?"":E(s.title)}</b></div>`;
 const box=document.getElementById("box"), id=F.param("s");
+// exams and latest tests (what the Mock Tests page had) – only on the main Test Series page
+if(id||F.param("exam")) document.getElementById("exSec").hidden=true;
+else { const TT=window.TESTS||{}, lt=Object.entries(TT).filter(([,t])=>t&&!t.soonLock&&EX.some(e=>e.id===t.exam&&!e.hide)).map(([k,t],i)=>({k,t,i})).sort((a,b)=>(b.t.added||"").localeCompare(a.t.added||"")||b.i-a.i).slice(0,6);
+  if(lt.length){document.getElementById("latestSec").hidden=false;
+    document.getElementById("latest").innerHTML=lt.map(({k,t})=>{const e=EX.find(x=>x.id===t.exam);return `<div class="card lt-card" data-tcard="${E(k)}"><div class="lt-top">${SSCIcons.exam(e,38)}<span class="pill">${E(e.name)}</span></div><b>${E(t.title)}</b><div class="meta"><span>${E(t.type||"")}</span><span>${(t.questions||[]).length} questions</span><span>${t.minutes} min</span></div><a class="btn btn-pri" href="test.html?id=${encodeURIComponent(k)}" target="_blank" rel="noopener">Start test</a></div>`;}).join("");}}
 if(!id){ const ex=[...new Set(list.map(s=>s.exam).filter(Boolean))]; let cur=F.param("exam")||"";
-  const draw=()=>{const L2=list.filter(s=>!cur||s.exam===cur);
+  const draw=()=>{const L2=list.filter(s=>!cur||s.exam===cur||(s.exam==="all"&&cur!=="all"));
     box.innerHTML=`<section class="card"><div class="sec-head"><h2>${E(L("ser.title"))}</h2><p>${E(L("ser.sub"))}</p></div>${ex.length>1?`<div class="sr-chips"><button class="chip" data-x="" aria-pressed="${!cur}">All</button>${ex.map(x=>`<button class="chip" data-x="${E(x)}" aria-pressed="${cur===x}">${E(exName(x)||x)}</button>`).join("")}</div>`:""}</section>`+
       (L2.length?`<div class="fr-grid" style="margin-top:14px">${L2.map(s=>`<a class="card sr-card" href="?s=${encodeURIComponent(s.id)}">${ban(s)}<div class="sr-body"><span style="display:flex;gap:8px;align-items:center">${s.exam?SSCIcons.exam(EX.find(x=>x.id===s.exam)||{id:s.exam},28):""}<span class="k" style="font:700 .72rem var(--fb);letter-spacing:.08em;text-transform:uppercase;color:var(--pri)">${E(exName(s.exam)||"")}</span></span><b style="font:700 1.05rem var(--fh)">${E(s.title)}</b>${s.sub?`<span class="muted">${E(s.sub)}</span>`:""}<span class="muted" style="font-size:.88rem">${E(count(s))}</span><div class="sr-price">${priceHtml(s)}</div></div></a>`).join("")}</div>`:F.empty(L("ser.empty")));
     box.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{cur=b.dataset.x;draw();});};

@@ -42,9 +42,46 @@
     $("wzAll").onchange = () => { all = $("wzAll").checked; try { localStorage.setItem("ssc-admin-wzall", all ? "1" : ""); } catch (e) {} go(step); };
     try { all = localStorage.getItem("ssc-admin-wzall") === "1"; $("wzAll").checked = all; } catch (e) {}
     $("qPaste").onclick = paste;
+    // which test series the test goes into (students find tests in Test Series)
+    const tl = $("tTitle").closest("label");
+    tl.insertAdjacentHTML("afterend", `<label class="f wide" for="tSer">Test series – students find this test here<select id="tSer"></select><small class="muted" id="tSerHelp"></small></label>`);
+    $("tExam").addEventListener("change", () => fillSer()); if ($("tSubj")) $("tSubj").addEventListener("change", () => fillSer());
+    $("tSer").addEventListener("change", () => { $("tSer").dataset.touched = "1"; serHelp(); });
+    document.addEventListener("ssc-test-saved", e => putInSeries(e.detail));
     // every time the editor opens (new test, edit, copy) start at step 1
-    new MutationObserver(() => { if (!ed.hidden && ed.dataset.open !== "1") { ed.dataset.open = "1"; go(1); } if (ed.hidden) ed.dataset.open = ""; }).observe(ed, { attributes: true, attributeFilter: ["hidden"] });
+    new MutationObserver(() => { if (!ed.hidden && ed.dataset.open !== "1") { ed.dataset.open = "1"; $("tSer").dataset.touched = ""; fillSer(); go(1); } if (ed.hidden) ed.dataset.open = ""; }).observe(ed, { attributes: true, attributeFilter: ["hidden"] });
     go(1);
+  }
+  let SER = [];
+  const exNm = id => id === "all" ? "All SSC exams" : ((A().D.EXAMS || []).find(x => x.id === id) || {}).name || id;
+  const subNm = id => ((A().D.SUBJECTS || []).find(x => x.id === id) || {}).name || id;
+  const STL = { free: "Free", paid: "Paid", soon: "Coming soon" };
+  async function fillSer() {
+    const sel = $("tSer"); if (!sel || !window.AdminSeries) return;
+    try { SER = ((await AdminSeries.getAll()) || {}).list || []; } catch (e) { SER = []; }
+    const T = A().isTeacher(), my = A().mySubs() || [], ex = $("tExam").value, sub = $("tSubj") ? $("tSubj").value : "", id = A().testDraft().id;
+    const mine = SER.filter(x => !T || my.includes(x.subject));
+    const inS = id && mine.find(x => (x.items || []).some(it => it.kind === "test" && it.ref === id));
+    const keep = sel.dataset.touched && [...sel.options].some(o => o.value === sel.value) ? sel.value : null;
+    const order = mine.slice().sort((a, b) => (b.exam === ex) - (a.exam === ex));
+    sel.innerHTML = `<option value="">– Don't add to a test series –</option>` + order.map(x => `<option value="${A().E(x.id)}">${A().E(x.title)} (${A().E(exNm(x.exam || "all"))} · ${STL[x.status || "free"] || ""}${x.status === "paid" && x.price ? " ₹" + A().E(x.price) : ""})</option>`).join("")
+      + `<option value="new">＋ New test series for ${A().E(T ? subNm(sub || my[0]) : exNm(ex))}</option>`;
+    sel.value = keep || (inS ? inS.id : ((mine.find(x => T ? x.subject === sub : x.exam === ex) || {}).id || "new"));
+    serHelp();
+  }
+  function serHelp() {
+    const v = $("tSer").value, s = SER.find(x => x.id === v), h = $("tSerHelp"); if (!h) return;
+    h.textContent = !v ? "Students won't see this test in Test Series (only by its link or in Live tests)." : v === "new" ? "A new free test series is made when you publish. You can change it later in Admin → Test series."
+      : s && s.status === "paid" ? "This series is Paid – the test is locked for students who haven't bought it. Change the test's status in Admin → Test series." : "The test is added to this series when you publish.";
+  }
+  async function putInSeries({ id, t }) {
+    const v = $("tSer") && $("tSer").value; if (!v || !window.AdminSeries) return;
+    let make = null, sid = v;
+    if (v === "new") { const T = A().isTeacher(), sub = t.subject || (A().mySubs() || [])[0], title = (T ? subNm(sub) : exNm(t.exam)) + " Test Series";
+      sid = A().slug(title); let k = 2; while (SER.some(x => x.id === sid)) sid = A().slug(title) + "-" + k++;
+      make = { id: sid, exam: t.exam || "all", title, status: "free", items: [], added: new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10) }; if (T && sub) make.subject = sub; }
+    try { const s = await AdminSeries.addTest(sid, id, t, make); if (s) { A().say(`Published "${t.title}" and added it to the test series "${s.title}". Live in about a minute.`, "ok"); $("tSer").dataset.touched = ""; fillSer(); } }
+    catch (e) { A().say(`The test is published, but it could not be added to the test series: ${e.message}. Add it in Admin → Test series.`, "err"); }
   }
   function go(n) {
     const ed = $("tEd"); step = Math.max(1, Math.min(4, n));
@@ -62,6 +99,7 @@
     const per = secs.length ? secs.map(s => [s.name, qs.filter(q => q.section === s.name).length, s.n || 0]) : [["All questions", qs.length, 0]];
     const ok = !!val("tTitle").trim() && qs.length && !probs.length;
     box.innerHTML = `<table><tbody><tr><th>Name</th><td>${E(val("tTitle") || "–")}</td></tr><tr><th>Where</th><td>${E(sel("tExam"))}${$("tTierW") && !$("tTierW").hidden ? " · " + E(sel("tTier")) : ""} · ${E(val("tType"))}${val("tSubj") ? " · " + E(sel("tSubj")) : ""}</td></tr>
+      <tr><th>Test series</th><td>${E(($("tSer") && $("tSer").selectedOptions[0] ? $("tSer").selectedOptions[0].textContent : "–"))}</td></tr>
       <tr><th>Time & marks</th><td>${E(val("tMin"))} min · +${E(val("tPlus"))} / −${E(val("tMinus"))}${$("tSect").checked ? " · sectional timing" : ""}${val("tWhen") ? " · opens " + E(new Date(val("tWhen")).toLocaleString("en-IN")) : " · opens right away"}</td></tr>
       <tr><th>Questions</th><td>${per.map(([n, have, want]) => `${E(n)}: <b>${have}</b>${want ? ` / ${want} ${have >= want ? '<span class="wz-ok">✓</span>' : '<span class="wz-warn">(fewer than planned)</span>'}` : ""}`).join("<br>")}</td></tr></tbody></table>
       <p style="margin:12px 0 4px">${!val("tTitle").trim() ? '<span class="wz-bad">✗ Give the test a name (step 1).</span><br>' : ""}${!qs.length ? '<span class="wz-bad">✗ Add questions (step 3).</span><br>' : ""}

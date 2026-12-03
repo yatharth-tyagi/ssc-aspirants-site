@@ -58,14 +58,31 @@
     await gh(`/contents/${path}`, { method: "DELETE", body: JSON.stringify({ message, sha: s, branch: cfg.brn }), headers: { "Content-Type": "application/json" } });
   }
   // data files look like:  window.NAME = {...};
+  // notes and tests are kept one by one on the server: remember what was loaded, and save only what changed
+  const SPLIT = { "data/notes.js": 1, "data/tests.js": 1 }, SNAP = {};
+  const snap = (path, v) => { if (SPLIT[path] && v && typeof v === "object") { const m = {}; for (const k in v) m[k] = JSON.stringify(v[k]); SNAP[path] = { m, order: Object.keys(v).join("\u0001") }; } };
   async function readData(path, name, fallback) {
     const code = await readText(path);
     if (code == null) return fallback;
     const w = {}; new Function("window", code)(w);
-    return w[name] === undefined ? fallback : w[name];
+    const v = w[name] === undefined ? fallback : w[name]; snap(path, v); return v;
   }
-  const writeData = (path, name, value, note) =>
-    writeB64(path, b64FromText(`// ${note}\n// Saved from the admin page on ${new Date().toISOString().slice(0, 10)}.\nwindow.${name} = ${JSON.stringify(value, null, 1)};\n`), `Admin: update ${path}`);
+  async function writeData(path, name, value, note) {
+    const S0 = SNAP[path];
+    if (S0 && value && typeof value === "object") {
+      const items = {}; let n = 0;
+      for (const k in value) { const j = JSON.stringify(value[k]); if (S0.m[k] !== j) { items[k] = value[k]; n++; } }
+      for (const k in S0.m) if (!(k in value)) { items[k] = null; n++; }
+      const order = Object.keys(value), sameOrder = order.join("\u0001") === S0.order;
+      if (!n && sameOrder) return;
+      try {
+        await gh(`/contents/${path}`, { method: "PUT", body: JSON.stringify({ message: `Admin: update ${path}`, patch: { items, ...(sameOrder ? {} : { order }) } }), headers: { "Content-Type": "application/json" } });
+        snap(path, value); return;
+      } catch (e) { if ([401, 403, 409, 413].includes(e.status)) throw e; } // older server: send the whole file
+    }
+    await writeB64(path, b64FromText(`// ${note}\n// Saved from the admin page on ${new Date().toISOString().slice(0, 10)}.\nwindow.${name} = ${JSON.stringify(value, null, 1)};\n`), `Admin: update ${path}`);
+    snap(path, value);
+  }
 
   // ---------- data ----------
   const D = { NOTES: {}, SUBJECTS: [], TESTS: {}, LIVE: [], NEWS: [], EXAMS: [], TOPICS: {}, SITE: {}, DAILY: {}, INSTR: { general: "", exams: {} }, COURSES: [], JOBS: [] };
@@ -106,7 +123,7 @@
   }
   tabs.forEach(b => b.addEventListener("click", () => openTab(b.dataset.t)));
   const teacherTabs = () => ["studio", "connect", "notes", "tests", "series", "courses", "doubts", ...(ME && ME.canInstr ? ["instr"] : [])];
-  const lockTabs = () => { tabs.forEach(b => { b.disabled = !connected && b.dataset.t !== "connect"; b.hidden = isTeacher() ? !teacherTabs().includes(b.dataset.t) : b.dataset.t === "studio"; });
+  const lockTabs = () => { tabs.forEach(b => { b.disabled = !connected && b.dataset.t !== "connect"; b.hidden = isTeacher() ? !teacherTabs().includes(b.dataset.t) : b.dataset.t === "studio" || b.dataset.t === "daily"; });
     // menu group names with nothing visible under them are hidden; teachers don't get the search box
     document.querySelectorAll("#atabs .adm-g").forEach(g => { let n = g.nextElementSibling, any = false; while (n && !n.classList.contains("adm-g")) { if (!n.hidden) any = true; n = n.nextElementSibling; } g.hidden = !any; });
     const sb = document.querySelector(".adm-search"); if (sb) sb.hidden = isTeacher(); };
@@ -280,7 +297,7 @@
     openSubject: sid => { openTab("notes"); nbShow(false, true); if (!nbExam) nbExams(); nbSub = sid; nbSubjects(); },
     newChapter: (sid, grp) => { openTab("notes"); if (!nbExam) nbExams(); nbSub = sid; nbNewGroup = grp || ""; nbOpen("__new"); },
     newTest: pre => { openTab("tests"); edTo(tEdHome); resetTest(pre); openEd(); },
-    testDraft: () => ({ qs: tQs, secs: tSecs, problem: q => qProblem(q) }),
+    testDraft: () => ({ id: editing, qs: tQs, secs: tSecs, problem: q => qProblem(q) }),
     addTestQs: list => { const sec = tSecs.length ? tSecs[0].name : "General"; list.forEach(x => tQs.push({ section: x.section || sec, q: x.q || "", opts: x.opts && x.opts.length ? x.opts : ["", "", "", ""], a: Number.isInteger(x.a) ? x.a : -1, why: x.why || "", ...(x.topic ? { topic: x.topic } : {}) })); openQ = -1; drawQs(); } };
 
   // ---------- test instructions ----------
@@ -840,6 +857,7 @@
       if (!isTeacher()) { say("Publishing test… (2 of 2)", "info", true); await save("LIVE"); }
       editing = id; tQs = JSON.parse(JSON.stringify(qs)); drawQs(); drawTests(); drawLive(); $("tFormTitle").textContent = "Edit test"; $("tOpen").href = link; $("tOpen").hidden = false;
       say(`Published "${title}" with ${qs.length} questions under ${examName(exam)}${tr && exam !== "all" ? " → " + tr.name : ""} → ${type}. Live in about a minute.`, "ok");
+      document.dispatchEvent(new CustomEvent("ssc-test-saved", { detail: { id, t } }));
     } catch (e) { say("Could not publish: " + e.message, "err"); }
   });
   $("tSect").addEventListener("change", () => { if ($("tSect").checked && tSecs.length) $("tMin").value = tSecs.reduce((a, s) => a + (s.minutes || 0), 0) || $("tMin").value; });
@@ -914,7 +932,7 @@
   const NAVD = (window.SSC_NAV_DEF || []).map(([h, n]) => [h, n]);
   let navRows = [];
   function drawWebsite() {
-    const FREEP = [["free.html", "Free Resources"], ["calendar.html", "Exam calendar"], ["exam-guide.html", "Exam guides"], ["cutoffs.html", "Cut-offs"], ["physical-test.html", "Physical test"], ["age-calculator.html", "Age calculator"], ["salary-calculator.html", "Salary calculator"], ["current-affairs.html", "Current affairs"], ["quizzes.html", "Topic quizzes"], ["gk.html", "Static GK"], ["vocab.html", "Word of the day"], ["formulas.html", "Formulas"], ["typing-test.html", "Typing test"], ["study-planner.html", "Study planner"], ["blog.html", "Blog"]];
+    const FREEP = [["free.html", "Free Resources"], ["calculation-booster.html", "Calculation booster"], ["calendar.html", "Exam calendar"], ["exam-guide.html", "Exam guides"], ["cutoffs.html", "Cut-offs"], ["physical-test.html", "Physical test"], ["age-calculator.html", "Age calculator"], ["salary-calculator.html", "Salary calculator"], ["current-affairs.html", "Current affairs"], ["quizzes.html", "Topic quizzes"], ["gk.html", "Static GK"], ["vocab.html", "Word of the day"], ["formulas.html", "Formulas"], ["typing-test.html", "Typing test"], ["study-planner.html", "Study planner"], ["blog.html", "Blog"]];
     const seen = new Set(), pages = [...NAVD.filter(([h]) => !h.includes("#")), ["privacy.html", "Privacy Policy"], ["terms.html", "Terms of Use"], ["contact.html", "Contact"], ["account.html", "Account details"], ...FREEP, ...D.EXAMS.map(x => [x.page || "exam.html?e=" + x.id, x.name + " page"])]
       .filter(([u]) => !seen.has(u) && seen.add(u));
     const edited = (D.SITE.pages || {});

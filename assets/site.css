@@ -249,3 +249,16 @@ html[data-read="dark"] .top::after{background:linear-gradient(90deg,#FF8A00 0 33
 .ex-count{display:block;margin-top:4px;font-size:.8rem!important;font-weight:700;color:var(--pri)!important}
 .join-box{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:14px 0}.join-btns{display:flex;gap:8px;flex-wrap:wrap}
 .join-wa{background:#128C7E;color:#fff;border-color:#128C7E}.join-tg{background:#229ED9;color:#fff;border-color:#229ED9}
+
+/* ---- smoothness: no animations while a page is loading, calm page changes, steady footer, touch friendly ---- */
+html.no-anim *,html.no-anim *::before,html.no-anim *::after{transition:none!important}
+.main{min-height:100vh;min-height:100dvh}.content{flex:1 0 auto;min-height:100vh}
+html{-webkit-tap-highlight-color:transparent}
+a,button,[role=button],label,select,summary{touch-action:manipulation}
+@media (hover:none){.quick:hover,.exam:hover,.ccard:hover,.jobs-btn:hover,.card:hover,.btn:hover{transform:none!important}}
+@media (prefers-reduced-motion:no-preference){
+  @view-transition{navigation:auto}
+  #side{view-transition-name:ssc-side}.top{view-transition-name:ssc-top}
+  ::view-transition-old(root),::view-transition-new(root){animation-duration:.16s}
+}
+img{max-width:100%}

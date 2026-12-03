@@ -9,9 +9,9 @@
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1E1B6B"><link rel="apple-touch-icon" href="assets/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Mukta:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="assets/site.css?v=2612021310">
+<link rel="stylesheet" href="assets/site.css?v=2612032144">
 
-<script>try{document.documentElement.dataset.read=localStorage.getItem("ssc-read")==="dark"?"dark":"light";document.documentElement.style.setProperty("--scale",localStorage.getItem("ssc-scale")||1)}catch(e){}</script>
+<script>document.documentElement.classList.add("no-anim");try{document.documentElement.dataset.read=localStorage.getItem("ssc-read")==="dark"?"dark":"light";document.documentElement.style.setProperty("--scale",localStorage.getItem("ssc-scale")||1)}catch(e){}</script>
 </head>
 <body data-page="progress" data-title="My progress">
 <main id="content" class="content">
@@ -29,11 +29,11 @@
 </main>
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
 <script src="data/subjects.js"></script>
-<script src="data/notes.js"></script>
+<script src="data/notes.js?lite=1"></script>
 <script src="data/exams.js"></script>
 <script src="data/site.js"></script>
-<script src="assets/site.js?v=2612021310"></script>
-<script src="assets/free.js?v=2612021310"></script>
+<script src="assets/site.js?v=2612032144"></script>
+<script src="assets/free.js?v=2612032144"></script>
 <script>
 {
 const F=FREE, E=F.esc, $=id=>document.getElementById(id), g=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
@@ -45,12 +45,12 @@ let streak=0; for(let d=new Date(T+"T00:00:00Z");;d.setUTCDate(d.getUTCDate()-1)
 const qs=Object.values(D).reduce((a,x)=>a+x.n,0), qr=Object.values(D).reduce((a,x)=>a+x.r,0), avg=H.length?Math.round(H.reduce((a,h)=>a+(h.m?h.s/h.m*100:0),0)/H.length):0;
 const bms=Object.values(B).reduce((a,l)=>a+(l||[]).length,0);
 $("tiles").innerHTML=[[H.length,"Tests given"],[avg+"%","Average score"],[qs,"Questions practised"],[qs?Math.round(qr/qs*100)+"%":"–","Practice accuracy"],[streak+" 🔥","Day streak"],[Object.keys(M).length,"Mistakes to fix"],[bms,"Bookmarks"]]
-  .map(([v,l],i)=>`<a class="card mp-tile" href="${["mock-tests.html","#tests","practice.html","practice.html","practice.html?mode=daily","practice.html?mode=mistakes","practice.html?mode=bookmarks"][i]}" style="color:var(--ink);text-decoration:none"><b>${v}</b><span>${l}</span></a>`).join("");
+  .map(([v,l],i)=>`<a class="card mp-tile" href="${["series.html","#tests","practice.html","practice.html","practice.html?mode=daily","practice.html?mode=mistakes","practice.html?mode=bookmarks"][i]}" style="color:var(--ink);text-decoration:none"><b>${v}</b><span>${l}</span></a>`).join("");
 const td=D[T]||{n:0,r:0}, pc=Math.min(100,Math.round(td.n/GOAL*100)), days=[...Array(14)].map((_,i)=>{const d=new Date(T+"T00:00:00Z"); d.setUTCDate(d.getUTCDate()-13+i); const x=D[d.toISOString().slice(0,10)]; return x&&x.n>=GOAL?"on":x&&x.n?"half":"";});
 $("goal").innerHTML=`<p style="margin:0 0 6px"><b>${Math.min(td.n,GOAL)} / ${GOAL}</b> questions today${td.n>=GOAL?" – target done ✓":""}</p><div class="mp-bar"><i style="width:${pc}%"></i></div><p class="muted" style="font-size:.86rem;margin:10px 0 6px">Last 14 days</p><div class="mp-days">${days.map(c=>`<span class="${c}"></span>`).join("")}</div><p style="margin:12px 0 0"><a class="btn btn-pri" href="practice.html?mode=daily">${td.n>=GOAL?"Practise more":"Start today's target"}</a></p>`;
 const rows=l=>l.length?l.map(t=>`<div class="mp-row"><a href="practice.html?mode=topic">${E(t.k)}</a><div class="mp-bar"><i style="width:${t.p}%;background:${t.p<50?"var(--bad)":t.p<70?"var(--gold)":"var(--ok)"}"></i></div><b>${t.p}%</b></div>`).join(""):`<p class="muted">Give a test or practise a few questions to see this.</p>`;
 $("weak").innerHTML=rows(tops.filter(t=>t.p<70).sort((a,b)=>a.p-b.p).slice(0,8)); $("strong").innerHTML=rows(tops.filter(t=>t.p>=70).sort((a,b)=>b.p-a.p).slice(0,8));
-$("tests").innerHTML=H.length?F.table({cols:["Test","Date","Score","Accuracy"],rows:H.slice().reverse().slice(0,12).map(h=>[h.t,new Date(h.at).toLocaleDateString("en-IN",{day:"numeric",month:"short"}),`${+(+h.s).toFixed(2)} / ${h.m}`,h.acc+"%"])}):`<p class="muted">No tests yet. <a href="mock-tests.html">Give your first mock test →</a></p>`;
+$("tests").innerHTML=H.length?F.table({cols:["Test","Date","Score","Accuracy"],rows:H.slice().reverse().slice(0,12).map(h=>[h.t,new Date(h.at).toLocaleDateString("en-IN",{day:"numeric",month:"short"}),`${+(+h.s).toFixed(2)} / ${h.m}`,h.acc+"%"])}):`<p class="muted">No tests yet. <a href="series.html">Give your first test →</a></p>`;
 }
 </script>
 </body>

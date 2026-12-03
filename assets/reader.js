@@ -60,7 +60,7 @@
       `<div class="pbar"><button class="btn btn-out" type="button" id="pAgain">↻ Reattempt all questions</button></div>`
   };
   box.innerHTML = `<div class="note-meta"><span class="pill">${esc(sub.name)}${grpName ? " · " + esc(grpName) : ""} · Chapter ${chNo}</span>${n.read ? `<span class="pill ok">${esc(n.read)}</span>` : ""}${(n.exams || []).map(e => `<span class="pill soon">${esc(e)}</span>`).join("")}</div>
-    <h1>${esc(n.title)}</h1>${n.intro ? `<p>${esc(n.intro)}</p>` : ""}
+    <h1 id="nTitle">${esc(nlang === "hi" && n.titleHi ? n.titleHi : n.title)}</h1>${n.intro ? `<p id="nIntro">${esc(nlang === "hi" && n.introHi ? n.introHi : n.intro)}</p>` : ""}
     ${tabs.length > 1 ? `<div class="ntabs" role="tablist" aria-label="Chapter">${tabs.map(([id, ic, l]) => `<button type="button" role="tab" data-v="${id}"><span aria-hidden="true">${ic}</span>${l}</button>`).join("")}</div>` : ""}
     ${tabs.map(([id]) => `<section class="npane" data-pane="${id}"${id === "notes" ? "" : ' data-dyn="1"'}>${panes[id]()}</section>`).join("")}
     <div class="donebar" id="doneBar"><span id="doneTxt"></span><button class="btn btn-pri" type="button" id="doneBtn"></button><button class="btn btn-out acc-only" type="button" id="revBtn"></button></div>
@@ -126,7 +126,9 @@
     mark();
     box.querySelector(".nlang").onclick = e => { const b = e.target.closest("[data-nl]"); if (!b || b.dataset.nl === nlang) return;
       nlang = b.dataset.nl; try { localStorage.setItem("ssc-note-lang", nlang); } catch (er) {}
-      box.querySelector('[data-pane="notes"]').innerHTML = notesHtml(); drawWm(); mark(); };
+      box.querySelector('[data-pane="notes"]').innerHTML = notesHtml(); drawWm(); mark();
+      const hi = nlang === "hi", t = document.getElementById("nTitle"), i = document.getElementById("nIntro");
+      if (t) t.textContent = hi && n.titleHi ? n.titleHi : n.title; if (i) i.textContent = hi && n.introHi ? n.introHi : n.intro; };
   }
   // ---- optional PDF download (notes or slides, whichever is open) ----
   if (n.pdf && (hasNotes || n.deck)) {

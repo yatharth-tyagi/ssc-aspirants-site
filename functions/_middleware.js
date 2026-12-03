@@ -3,6 +3,7 @@
 // - The admin page needs an ADMIN login, made only on /admin-login. A student account never works there.
 // - Pictures, styles and the two login pages stay open (the login pages need them).
 // If the database isn't connected yet, the site stays open and only the admin pages are closed.
+import { isStored, serve as serveStored, fetchData } from "./_lib/store.js";
 import { currentUser, currentAdmin, json, safeNext } from "./_lib/auth.js";
 import { myCourses } from "./_lib/enrol.js";
 import { stripTest, isFree } from "./_lib/tests.js";
@@ -13,7 +14,7 @@ const OPEN = [/^\/login(\.html)?\/?$/, /^\/admin-login(\.html)?\/?$/, /^\/api\/a
   // Jobs Update is open to everyone (it shows Login / Create account buttons to visitors)
   /^\/jobs(\.html)?\/?$/, /^\/data\/(jobs|instructions)\.js$/,
   // Free pages (Admin → Free pages) are open to everyone, with their data files and uploads
-  /^\/(free|exam-guide|cutoffs|physical-test|age-calculator|salary-calculator|current-affairs|quizzes|gk|vocab|formulas|typing-test|study-planner|blog)(\.html)?\/?$/,
+  /^\/(free|exam-guide|cutoffs|physical-test|age-calculator|salary-calculator|current-affairs|quizzes|gk|vocab|formulas|typing-test|calculation-booster|study-planner|blog)(\.html)?\/?$/,
   /^\/data\/(guides|cutoffs|physical|age-rules|pay|ca|quizzes|gk|vocab|formulas|typing|planner|blog|series|calendar)\.js$/, /^\/(series|calendar)(\.html)?\/?$/, /^\/assets\/uploads\/free-[^/]+$/, /^\/assets\/uploads\/series-[^/]+\.(png|jpe?g|gif|webp)$/i,
   // install-as-app files
   /^\/manifest\.webmanifest$/, /^\/sw\.js$/, /^\/offline(\.html)?\/?$/];
@@ -36,9 +37,28 @@ const page = (title, text, status) => new Response(
   { status, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
 const go = (url, to) => Response.redirect(new URL(to, url.origin).toString(), 302);
 
+// data/tests.js?lite=1 – the test list without question texts (for pages that only show test cards).
+// Each question becomes { section } so counts and sections still work; much smaller and faster on mobile.
 export async function onRequest(context) {
-  const { request, env, next } = context;
+  const res = await handle(context);
+  try {
+    const u = new URL(context.request.url);
+    if (u.pathname === "/data/tests.js" && u.searchParams.has("lite") && res.ok) {
+      const text = await res.clone().text(), mark = "window.TESTS = ", i = text.indexOf(mark);
+      if (i >= 0) {
+        const data = JSON.parse(text.slice(i + mark.length).trim().replace(/;\s*$/, "")), out = {};
+        for (const k in data) { const t = data[k]; out[k] = t && Array.isArray(t.questions) ? { ...t, questions: t.questions.map(q => q && q.section ? { section: q.section } : {}) } : t; }
+        return new Response(text.slice(0, i) + mark + JSON.stringify(out) + ";\n", { status: 200, headers: { "Content-Type": "application/javascript; charset=utf-8", "Cache-Control": "private, no-cache" } });
+      }
+    }
+  } catch (e) {}
+  return res;
+}
+async function handle(context) {
+  const { request, env } = context;
   const url = new URL(request.url);
+  // content saved on the server (D1) is served from there; everything else as before
+  const next = request.method === "GET" && env.DB && isStored(url.pathname.slice(1)) ? async () => (await serveStored(env, url)) || context.next() : context.next;
   const path = url.pathname;
   const isApi = path.startsWith("/api/");
   const isAdmin = ADMIN.some(r => r.test(path));
@@ -75,7 +95,8 @@ export async function onRequest(context) {
     const user = await currentUser(request, env);
     if (!user && !admin && off) {
       // accounts off: visitors see everything a logged-in student sees; only the answers of a test need this one API
-      if (isApi && !/^\/api\/tests\/key$/.test(path)) return json({ error: "Student accounts are off" }, 401);
+      // (and /api/attempts: saving a test score gives everyone a rank and percentile)
+      if (isApi && !/^\/api\/(tests\/key|attempts)$/.test(path)) return json({ error: "Student accounts are off" }, 401);
     } else if (!user && !admin && !isApi) {
       if (GUEST_DATA[path]) { const res = await next(); return guestData(res, GUEST_DATA[path], await seriesLocks(env, request)); }
       if (/^\/data\/slides\/[\w-]+\.json$/.test(path) && await freeDeck(env, url, path)) return noStore(await next());
@@ -149,8 +170,7 @@ async function guestData(res, name, locks) {
 // Slides open to visitors only when they belong to a note marked Free.
 async function freeDeck(env, url, path) {
   try {
-    if (!env.ASSETS) return false;
-    const r = await env.ASSETS.fetch(new Request(new URL("/data/notes.js", url.origin)));
+    const r = await fetchData(env, url.origin, "data/notes.js");
     if (!r.ok) return false;
     const id = path.slice("/data/slides/".length, -5), { data } = readData(await r.text(), "NOTES"), now = Date.now();
     return Object.values(data).some(n => n && n.free && n.deck === id && !(n.publishAt && +n.publishAt > now));
@@ -195,7 +215,7 @@ let ACC = { t: 0, off: true };
 async function accountsOff(env, request) {
   if (Date.now() < ACC.t) return ACC.off;
   let off = true;
-  try { if (env.ASSETS) { const r = await env.ASSETS.fetch(new Request(new URL("/data/site.js", request.url))); if (r.ok) { const { data } = readData(await r.text(), "SITE"); off = !(data && data.accounts && data.accounts.students === true); } } } catch (e) { off = ACC.off; }
+  try { if (env.ASSETS || env.DB) { const r = await fetchData(env, new URL(request.url).origin, "data/site.js"); if (r.ok) { const { data } = readData(await r.text(), "SITE"); off = !(data && data.accounts && data.accounts.students === true); } } } catch (e) { off = ACC.off; }
   ACC = { t: Date.now() + 30 * 1000, off };
   return off;
 }

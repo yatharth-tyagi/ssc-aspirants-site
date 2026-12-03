@@ -117,6 +117,24 @@ window.SERIES = {
     }
    ],
    "added": "2026-12-02"
+  },
+  {
+   "id": "ssc-cgl-test-series",
+   "exam": "cgl",
+   "title": "SSC CGL Test Series",
+   "status": "free",
+   "added": "2026-12-03",
+   "items": [
+    {
+     "kind": "test",
+     "ref": "ssc-cgl-tier1-mock-1",
+     "title": "SSC CGL Tier 1 – Full Mock 1 (2026 pattern)",
+     "qs": 100,
+     "min": 60,
+     "status": "series",
+     "section": "Full mock tests"
+    }
+   ]
   }
  ]
 };

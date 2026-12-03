@@ -10,8 +10,8 @@
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1E1B6B"><link rel="apple-touch-icon" href="assets/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Mukta:wght@400;500;600;700&family=Hind:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="assets/site.css?v=2612021310">
-<script>try{document.documentElement.dataset.read=localStorage.getItem("ssc-read")==="dark"?"dark":"light";document.documentElement.style.setProperty("--scale",localStorage.getItem("ssc-scale")||1)}catch(e){}</script>
+<link rel="stylesheet" href="assets/site.css?v=2612032144">
+<script>document.documentElement.classList.add("no-anim");try{document.documentElement.dataset.read=localStorage.getItem("ssc-read")==="dark"?"dark":"light";document.documentElement.style.setProperty("--scale",localStorage.getItem("ssc-scale")||1)}catch(e){}</script>
 <style>
 /* Test screen in the style of SSC's Eduquity CBT, Testbook and Oliveboard */
 body{display:flex;flex-direction:column;min-height:100vh}
@@ -231,13 +231,16 @@ html[data-read="dark"] #intro::before,html[data-read="dark"] #result::before,htm
 .dn-h{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.dn-h span{font-size:.82rem;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
 .dn-btns{display:flex;flex-wrap:wrap;gap:8px;flex:1 1 100%}
 @media print{body{display:none}}
+.fixlist{margin:0;padding:0;list-style:none;counter-reset:f}.fixlist li{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);counter-increment:f}
+.fixlist li::before{content:counter(f);flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--pri);color:#fff;font-weight:800;font-size:.85rem}
+.fixlist li>span:first-of-type{flex:1;min-width:0}.fixlist small{display:block;color:var(--muted);font-size:.84rem}.fixm{font-weight:800;color:var(--ok);white-space:nowrap}
 </style>
 </head>
 <body data-shell="off">
 <header class="tbar">
   <img class="logo" src="assets/logo.png" alt="">
   <div class="name" id="tname">Test<small>SSCAspirants_Official</small></div>
-  <nav class="tnav" id="tnav" aria-label="Go to"><a class="tb" href="home.html" title="Home"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span class="lbl">Home</span></a><a class="tb" id="seriesLink" href="mock-tests.html" title="Back to test series"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg><span class="lbl">Test series</span></a></nav>
+  <nav class="tnav" id="tnav" aria-label="Go to"><a class="tb" href="home.html" title="Home"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span class="lbl">Home</span></a><a class="tb" id="seriesLink" href="series.html" title="Back to test series"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg><span class="lbl">Test series</span></a></nav>
   <div class="tools" id="tools" hidden>
     <button class="tb only-m" type="button" id="palBtn" aria-label="Question palette"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span class="lbl">Palette</span></button>
     <button class="tb" type="button" id="insBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span class="lbl" data-l="test.ins">Instructions</span></button>
@@ -285,7 +288,7 @@ html[data-read="dark"] #intro::before,html[data-read="dark"] #result::before,htm
     <label id="introLangWrap" hidden style="flex-direction:column;gap:6px;font-weight:600;max-width:280px">Default language
       <select id="introLang" style="min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;padding:0 12px"><option value="en">English</option><option value="hi">हिन्दी</option></select></label>
     <label class="check" for="agree"><input type="checkbox" id="agree"> <span data-l="test.agree">I have read the instructions and I am ready to begin.</span></label>
-    <div style="display:flex;flex-wrap:wrap;gap:10px"><button class="btn btn-pri" id="begin" type="button" disabled data-l="test.begin">I am ready to begin</button><a class="btn btn-out" id="introBack" href="mock-tests.html">Back to mock tests</a></div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px"><button class="btn btn-pri" id="begin" type="button" disabled data-l="test.begin">I am ready to begin</button><a class="btn btn-out" id="introBack" href="series.html">Back to mock tests</a></div>
   </div>
 </section>
 
@@ -346,13 +349,16 @@ html[data-read="dark"] #intro::before,html[data-read="dark"] #result::before,htm
   <div class="dlg-foot"><button class="btn btn-out" type="button" data-close>Cancel</button><button class="btn btn-pri" type="button" id="repSend">Send report</button></div>
 </dialog>
 
-<script src="data/notes.js"></script>
+<script src="data/notes.js?lite=1"></script>
 <script src="data/subjects.js"></script>
-<script src="data/tests.js"></script>
+<script src="data/tests.js?lite=1"></script>
+<script>window.__TESTS=window.TESTS;document.write('<script src="data/tests.js?id='+encodeURIComponent(new URLSearchParams(location.search).get("id")||"")+'"><\/script>');</script>
+<script>window.TESTS=Object.assign({},window.__TESTS||{},window.TESTS||{});</script>
+<script src="data/series.js"></script>
 <script src="data/exams.js"></script>
 <script src="data/instructions.js"></script>
 <script src="data/site.js"></script>
-<script src="assets/site.js?v=2612021310"></script>
+<script src="assets/site.js?v=2612032144"></script>
 <script>
 main: {
 const $ = id => document.getElementById(id), E = SSC.esc;
@@ -360,15 +366,15 @@ const $ = id => document.getElementById(id), E = SSC.esc;
 // test.html?id=<id> opens a test from data/tests.js; without an id it is the Indian Polity chapter test.
 const tid = new URLSearchParams(location.search).get("id");
 let T = tid && window.TESTS && TESTS[tid];
-if (T && (T.soonLock || T.seriesLock)) { const paid = T.seriesLock === "paid"; document.body.innerHTML = `<div class="screen" style="text-align:center;padding:60px 16px"><img src="assets/logo.png" alt="" width="90" style="border-radius:50%"><h1>${E(T.title || "Test")}</h1><p class="muted">${E(SSCL(paid ? "ser.paidTest" : "ser.soonTest"))}</p><p style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">${paid ? `<a class="btn btn-pri" href="series.html">${E(SSCL("ser.seeSeries"))}</a>` : ""}<a class="btn btn-out" href="mock-tests.html">See all mock tests</a></p></div>`; break main; }
-if (tid && !T) { document.body.innerHTML = `<div class="screen" style="text-align:center;padding:60px 16px"><img src="assets/logo.png" alt="" width="90" style="border-radius:50%"><h1>This test is not open yet</h1><p class="muted">It may be scheduled for later. Please check again soon.</p><p><a class="btn btn-pri" href="mock-tests.html">See all mock tests</a></p></div>`; break main; }
+if (T && (T.soonLock || T.seriesLock)) { const paid = T.seriesLock === "paid"; document.body.innerHTML = `<div class="screen" style="text-align:center;padding:60px 16px"><img src="assets/logo.png" alt="" width="90" style="border-radius:50%"><h1>${E(T.title || "Test")}</h1><p class="muted">${E(SSCL(paid ? "ser.paidTest" : "ser.soonTest"))}</p><p style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">${paid ? `<a class="btn btn-pri" href="series.html">${E(SSCL("ser.seeSeries"))}</a>` : ""}<a class="btn btn-out" href="series.html">See all test series</a></p></div>`; break main; }
+if (tid && !T) { document.body.innerHTML = `<div class="screen" style="text-align:center;padding:60px 16px"><img src="assets/logo.png" alt="" width="90" style="border-radius:50%"><h1>This test is not open yet</h1><p class="muted">It may be scheduled for later. Please check again soon.</p><p><a class="btn btn-pri" href="series.html">See all test series</a></p></div>`; break main; }
 if (!T) {
   const order = SUBJECTS.find(s => s.id === "polity").chapters.map(c => c.id).filter(id => NOTES[id]);
   const qs = []; order.forEach(id => (NOTES[id].quiz || []).forEach(q => qs.push({ ...q, section: "Indian Polity", topic: NOTES[id].title })));
   T = { title: "Indian Polity – Chapters 1 to 4", type: "Subject-wise test", minutes: 15, plus: 2, minus: 0.5, sectional: false, questions: qs };
 }
 const KEY = tid || "polity-ch1-4";
-$("seriesLink").href = tid ? SSCSeriesUrl(T) : "notes.html#polity";
+$("seriesLink").href = tid ? SSCSeriesUrl({ ...T, id: tid }) : "notes.html#polity";
 const RUN = "ssc-run:" + KEY, BMK = "ssc-bm";
 const PLUS = +T.plus || 2, MINUS = +T.minus || 0;
 const SECS = T.sectional && T.sections && T.sections.length ? T.sections : [{ name: (T.questions[0] && T.questions[0].section) || "All questions", minutes: +T.minutes || 15 }];
@@ -434,7 +440,7 @@ $("introLegend").innerHTML = legendHtml;
   $("examInstr").innerHTML = html ? html : ""; $("examInstr").hidden = !html;
 })();
 // opened in its own tab: "Close" instead of going back
-if (window.opener || history.length <= 1) { const b = $("introBack"); b.textContent = "Close"; b.onclick = e => { e.preventDefault(); window.close(); setTimeout(() => { location.href = "mock-tests.html"; }, 300); }; }
+if (window.opener || history.length <= 1) { const b = $("introBack"); b.textContent = "Close"; b.onclick = e => { e.preventDefault(); window.close(); setTimeout(() => { location.href = "series.html"; }, 300); }; }
 $("insBody").innerHTML = `<div class="ptab">${secTable()}</div><ul>${rules}</ul><div class="legend">${legendHtml}</div>`;
 if (hasHindi) { $("introLangWrap").hidden = false; $("introLangWrap").style.display = "flex"; $("lang").hidden = false; }
 $("agree").addEventListener("change", e => $("begin").disabled = !e.target.checked);
@@ -673,11 +679,13 @@ async function finish(rec) {
   $("intro").hidden = true; $("resumeBox").hidden = true;
   ["timer", "tools", "secbar", "test"].forEach(k => $(k).hidden = true); $("tnav").hidden = false; document.body.classList.remove("pal-open");
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  // a random id kept on this device, so visitors without an account also get their 1st / 2nd attempt and rank
+  const VID = () => { try { let v = localStorage.getItem("ssc-vid"); if (!v) { v = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()) + Date.now()).replace(/[^a-z0-9]/gi, "").toLowerCase().slice(0, 32); localStorage.setItem("ssc-vid", v); } return v; } catch (e) { return ""; } };
   // secure tests: the answers arrive from the server only after the attempt is submitted
   let sent = null;
   if (T.keyless) {
     if (!rec) { history.replaceState(null, "", selfUrl("view=result"));
-      sent = await fetch("/api/attempts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ test: KEY, score: 0, max: Q.length * PLUS, answers: ans, times: spent }) })
+      sent = await fetch("/api/attempts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ test: KEY, score: 0, max: Q.length * PLUS, answers: ans, times: spent, vid: VID() }) })
         .then(r => r.ok ? r.json() : null).catch(() => null);
       keepTry(sent); }
     let ok = await SSCKey(KEY); if (!ok) ok = await SSCKey(KEY);
@@ -693,6 +701,8 @@ async function finish(rec) {
   // topic-wise
   const anyTopic = Q.some(q => q.topic), TP = {}; Q.forEach((q, i) => { const k = q.topic || (anyTopic ? "" : q.section || ""); if (!k) return; const o = TP[k] = TP[k] || { n: 0, r: 0, w: 0, t: 0 }; o.n++; o.t += spent[i] || 0; if (ans[i] !== null) ans[i] === q.a ? o.r++ : o.w++; });
   const topics = Object.entries(TP);
+  // topics to fix before the next mock: marks lost in each topic (wrong answers lose +PLUS and −MINUS, skipped lose +PLUS)
+  const FIX = topics.map(([k, o]) => [k, o, +((o.w * (PLUS + MINUS)) + (o.n - o.r - o.w) * PLUS).toFixed(2)]).filter(x => x[2] > 0 && x[1].r / x[1].n < 0.7).sort((a, b) => b[2] - a[2]).slice(0, 5);
   // my progress (kept on this device): test history, topic results and mistakes for Practice → My mistakes
   try {
     const H = JSON.parse(localStorage.getItem("ssc-hist") || "[]");
@@ -758,6 +768,9 @@ ${W ? `<a class="btn btn-out" href="practice.html?mode=mistakes&test=${encodeURI
       <thead><tr><th>Section</th><th>Attempted</th><th>Correct</th><th>Wrong</th><th>Score</th><th>Accuracy</th><th>Time</th></tr></thead>
       <tbody>${S.map(s => `<tr><td>${E(s.name)}</td><td>${s.r + s.w}/${s.n}</td><td>${s.r}</td><td>${s.w}</td><td>${+s.score.toFixed(2)}</td><td>${s.r + s.w ? Math.round(s.r / (s.r + s.w) * 100) : 0}%</td><td>${fmtT(s.t)}</td></tr>`).join("")}</tbody>
       <tfoot><tr><td>Total</td><td>${R + W}/${Q.length}</td><td>${R}</td><td>${W}</td><td>${score}</td><td>${acc}%</td><td>${fmtT(used)}</td></tr></tfoot></table></div><div id="compare" style="margin-top:14px"></div></div>
+    ${FIX.length ? `<div class="card fixcard" style="margin-top:16px"><h2>🎯 ${E(SSCL("test.fixT"))}</h2><p class="muted" style="margin:0 0 12px">${E(SSCL("test.fixSub"))}</p><ol class="fixlist">
+      ${FIX.map(([k, o, lost]) => { const ch = chapterFor(k); return `<li><span><b>${E(k)}</b><small>${o.r} of ${o.n} correct · ${o.w} wrong · ${o.n - o.r - o.w} skipped</small></span><span class="fixm">+${lost} marks</span>${ch ? `<a class="btn btn-out btn-sm2" href="note.html?id=${encodeURIComponent(ch)}">Revise</a>` : ""}</li>`; }).join("")}
+      </ol><p class="muted" style="margin:10px 0 0;font-size:.86rem">${E(SSCL("test.fixNote").replace("{n}", +FIX.reduce((a, x) => a + x[2], 0).toFixed(2)))}</p></div>` : ""}
     ${topics.length ? `<div class="card" style="margin-top:16px"><h2>Topic-wise: strong and weak areas</h2><div class="ptab"><table>
       <thead><tr><th>Topic</th><th>Questions</th><th>Correct</th><th>Accuracy</th><th>Time / question</th><th>Level</th><th></th></tr></thead><tbody>
       ${topics.sort((a, b) => (b[1].r / b[1].n) - (a[1].r / a[1].n)).map(([k, o]) => { const p = Math.round(o.r / o.n * 100), ch = p < 70 ? chapterFor(k) : null;
@@ -781,7 +794,7 @@ ${W ? `<a class="btn btn-out" href="practice.html?mode=mistakes&test=${encodeURI
     if (rec) { d = rec.d; if (!d) throw new Error(); }
     else { history.replaceState(null, "", selfUrl("view=result"));
       if (sent) d = sent;
-      else { const res = await fetch("/api/attempts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ test: KEY, score, max, sections: S.map(s => +s.score.toFixed(2)), answers: ans, times: spent }) });
+      else { const res = await fetch("/api/attempts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ test: KEY, score, max, sections: S.map(s => +s.score.toFixed(2)), answers: ans, times: spent, vid: VID() }) });
         if (!res.ok) throw new Error(); d = await res.json(); }
       keep(d); }
     $("attBadge").hidden = false; $("attBadge").textContent = nth(d.attempt) + " attempt";

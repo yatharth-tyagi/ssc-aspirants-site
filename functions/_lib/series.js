@@ -1,3 +1,4 @@
+import { fetchData } from "./store.js";
 // Test series (Admin → Test series, saved in data/series.js).
 // Works out which tests and notes are locked for students because of a series:
 //   "paid" – a paid item (until payments are added; or open to all while "Open paid items free for now" is on)
@@ -34,8 +35,8 @@ export async function seriesLocks(env, request) {
   if (Date.now() < CACHE.t) return CACHE.locks;
   let locks = CACHE.locks;
   try {
-    if (env.ASSETS) {
-      const r = await env.ASSETS.fetch(new Request(new URL("/data/series.js", request.url)));
+    if (env.ASSETS || env.DB) {
+      const r = await fetchData(env, new URL(request.url).origin, "data/series.js");
       if (r.ok) { const text = await r.text(), mark = "window.SERIES = ", i = text.indexOf(mark);
         locks = i < 0 ? { tests: {}, notes: {} } : locksFrom(JSON.parse(text.slice(i + mark.length).trim().replace(/;\s*$/, ""))); }
       else locks = { tests: {}, notes: {} };

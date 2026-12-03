@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculation booster – SSCAspirants_Official</title>
+<meta name="description" content="Free daily speed maths practice for SSC: tables, squares, cubes, percentages, addition, subtraction, multiplication and division with a timer, accuracy and streaks.">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1E1B6B"><link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Mukta:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/site.css?v=2612032144">
+
+<script>document.documentElement.classList.add("no-anim");try{document.documentElement.dataset.read=localStorage.getItem("ssc-read")==="dark"?"dark":"light";document.documentElement.style.setProperty("--scale",localStorage.getItem("ssc-scale")||1)}catch(e){}</script>
+</head>
+<body data-page="free" data-title="Calculation booster">
+<main id="content" class="content">
+<style>
+.cb-modes{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.cb-modes button,.cb-lv button,.cb-time button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 14px;font:600 .92rem var(--fb);cursor:pointer}
+.cb-modes button[aria-pressed=true],.cb-lv button[aria-pressed=true],.cb-time button[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:#fff}
+.cb-row{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:0 0 14px}.cb-row>b{min-width:70px;font-size:.9rem;color:var(--muted)}
+.cb-lv,.cb-time{display:flex;gap:6px;flex-wrap:wrap}
+.cb-play{text-align:center;padding:10px 0}.cb-q{font:800 clamp(2rem,7vw,3.2rem)/1.2 var(--fh);margin:10px 0 14px;letter-spacing:.02em}
+.cb-in{font:700 1.8rem var(--fb);width:min(280px,90%);text-align:center;padding:10px;border:2px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink)}
+.cb-in.ok{border-color:var(--ok)}.cb-in.bad{border-color:var(--bad);animation:cbshake .25s}@keyframes cbshake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.cb-top{display:flex;justify-content:space-between;gap:10px;font-weight:700}.cb-timer{font-variant-numeric:tabular-nums}
+.cb-bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:8px 0 0}.cb-bar i{display:block;height:100%;background:var(--pri);transition:width 1s linear}
+.cb-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:14px 0}.cb-stats div{background:var(--bg);border-radius:12px;padding:12px;text-align:center}.cb-stats b{display:block;font-size:1.5rem}.cb-stats span{font-size:.82rem;color:var(--muted)}
+.cb-miss{text-align:left;max-width:520px;margin:8px auto 0}.cb-miss li{margin:4px 0}
+</style>
+<section class="card" id="cbSetup"><div class="sec-head"><h2>Calculation booster</h2><p>Speed maths for SSC – answer as many as you can before the time ends. Type the answer; the next question comes by itself.</p></div>
+<div class="cb-row"><b>Practise</b><div class="cb-modes" id="cbModes"></div></div>
+<div class="cb-row"><b>Level</b><div class="cb-lv" id="cbLv"></div></div>
+<div class="cb-row"><b>Time</b><div class="cb-time" id="cbTime"></div></div>
+<button class="btn btn-pri" type="button" id="cbStart">▶ Start</button>
+<div class="cb-stats" id="cbMine"></div></section>
+<section class="card" id="cbPlay" hidden><div class="cb-top"><span id="cbScore">Score 0</span><span class="cb-timer" id="cbTimer">1:00</span></div><div class="cb-bar"><i id="cbBar" style="width:100%"></i></div>
+<div class="cb-play"><div class="cb-q" id="cbQ" aria-live="polite"></div><input class="cb-in" id="cbIn" inputmode="decimal" autocomplete="off" aria-label="Your answer"><div style="margin-top:12px;display:flex;gap:8px;justify-content:center"><button class="btn btn-out" type="button" id="cbSkip">Skip ⏭</button><button class="btn btn-out" type="button" id="cbStop">Stop</button></div></div></section>
+<section class="card" id="cbDone" hidden></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script src="data/exams.js"></script>
+<script src="data/site.js"></script>
+<script src="assets/site.js?v=2612032144"></script>
+<script src="assets/free.js?v=2612032144"></script>
+<script>
+{
+const E=FREE.esc, $=id=>document.getElementById(id), C=(window.SITE||{}).calc||{};
+if(C.off){ $("cbSetup").innerHTML=`<div style="text-align:center;padding:28px 10px"><div style="font-size:2.4rem">⏳</div><h3>${E(SSCL("prac.soon"))}</h3></div>`; }
+else {
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const LV={easy:"Easy",medium:"Medium",hard:"Hard"};
+// each mode: name, maker(level) -> [question text, answer]
+const M={
+ tables:["Tables",l=>{const a=R(2,l==="easy"?12:l==="medium"?20:30),b=R(2,10);return[`${a} × ${b}`,a*b];}],
+ squares:["Squares",l=>{const a=R(l==="easy"?2:11,l==="easy"?20:l==="medium"?35:60);return[`${a}²`,a*a];}],
+ cubes:["Cubes",l=>{const a=R(2,l==="easy"?10:l==="medium"?20:30);return[`${a}³`,a*a*a];}],
+ roots:["Square roots",l=>{const a=R(l==="easy"?2:11,l==="easy"?20:l==="medium"?35:60);return[`√${a*a}`,a];}],
+ add:["Addition",l=>{const m=l==="easy"?99:l==="medium"?999:9999,a=R(11,m),b=R(11,m);return[`${a} + ${b}`,a+b];}],
+ sub:["Subtraction",l=>{const m=l==="easy"?99:l==="medium"?999:9999,a=R(20,m),b=R(10,a-1);return[`${a} − ${b}`,a-b];}],
+ mul:["Multiplication",l=>{const a=R(11,l==="easy"?25:l==="medium"?99:199),b=R(l==="hard"?11:2,l==="easy"?9:l==="medium"?19:99);return[`${a} × ${b}`,a*b];}],
+ div:["Division",l=>{const b=R(2,l==="easy"?12:l==="medium"?25:50),q=R(2,l==="easy"?12:l==="medium"?50:150);return[`${b*q} ÷ ${b}`,q];}],
+ pct:["Percentages",l=>{const P=l==="easy"?[10,20,25,50,5]:l==="medium"?[12.5,15,30,35,40,60,75,8]:[16.66,33.33,37.5,62.5,87.5,11.11,14.28,18];const p=P[R(0,P.length-1)];
+   const base={16.66:6,33.33:3,11.11:9,14.28:7,12.5:8,37.5:8,62.5:8,87.5:8}[p]||(p%5===0?20:25),v=base*R(1,l==="easy"?20:40)*(l==="hard"?R(1,5):1);const ans=+(v*p/100).toFixed(2);
+   return[`${p}% of ${v}`,Math.round(ans*100)/100];}],
+ mix:["Mixed",l=>{const k=["tables","squares","cubes","add","sub","mul","div","pct"][R(0,7)];return M[k][1](l);}]};
+let mode="mix", lv="medium", secs=+C.secs||60;
+try{const s=JSON.parse(localStorage.getItem("ssc-cb-set")||"{}"); if(M[s.m])mode=s.m; if(LV[s.l])lv=s.l; if(s.t)secs=s.t;}catch(e){}
+const pick=(box,list,cur,fn)=>{$(box).innerHTML=list.map(([k,t])=>`<button type="button" data-k="${k}" aria-pressed="${k==cur}">${E(t)}</button>`).join("");$(box).onclick=e=>{const b=e.target.closest("[data-k]");if(!b)return;fn(b.dataset.k);$(box).querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));save();};};
+const save=()=>{try{localStorage.setItem("ssc-cb-set",JSON.stringify({m:mode,l:lv,t:secs}));}catch(e){}};
+pick("cbModes",Object.entries(M).map(([k,v])=>[k,v[0]]),mode,k=>mode=k);
+pick("cbLv",Object.entries(LV),lv,k=>lv=k);
+pick("cbTime",[[30,"30 sec"],[60,"1 min"],[120,"2 min"],[180,"3 min"]],secs,k=>secs=+k);
+const H=()=>{try{return JSON.parse(localStorage.getItem("ssc-cb-hist")||"[]");}catch(e){return[];}};
+const day=d=>new Date(d+5.5*3600e3).toISOString().slice(0,10);
+function mine(){const h=H(); if(!h.length){$("cbMine").innerHTML="";return;}
+  const days=[...new Set(h.map(x=>day(x.at)))].sort().reverse(); let st=0,d=new Date(day(Date.now())+"T00:00:00Z"); if(days[0]!==day(Date.now())) d.setUTCDate(d.getUTCDate()-1);
+  for(const x of days){ if(x===d.toISOString().slice(0,10)){st++;d.setUTCDate(d.getUTCDate()-1);} else break; }
+  const best=Math.max(...h.filter(x=>x.m===mode&&x.l===lv&&x.t===secs).map(x=>x.r),0), today=h.filter(x=>day(x.at)===day(Date.now())).reduce((a,x)=>a+x.r,0);
+  $("cbMine").innerHTML=`<div><b>🔥 ${st}</b><span>day streak</span></div><div><b>${today}</b><span>right answers today</span></div><div><b>${best}</b><span>best: ${E(M[mode][0])} · ${E(LV[lv])} · ${secs<60?secs+" s":secs/60+" min"}</span></div><div><b>${h.length}</b><span>rounds played</span></div>`;}
+mine(); ["cbModes","cbLv","cbTime"].forEach(b=>$(b).addEventListener("click",mine));
+let q=null,left=0,tm=null,right=0,wrong=0,skip=0,miss=[],qAt=0,times=[];
+function next(){q=M[mode][1](lv);$("cbQ").textContent=q[0]+" = ?";$("cbIn").value="";$("cbIn").className="cb-in";qAt=Date.now();$("cbIn").focus();}
+const same=(v,a)=>Math.abs(v-a)<=(Number.isInteger(a)?0:0.05);
+$("cbIn").addEventListener("input",()=>{const t=$("cbIn").value.trim();if(!t||!q||q.done)return;const v=parseFloat(t);if(isNaN(v))return;
+  if(same(v,q[1])){q.done=1;right++;times.push(Date.now()-qAt);$("cbIn").className="cb-in ok";$("cbScore").textContent="Score "+right;setTimeout(next,120);}
+  else if(String(q[1]).length<=t.replace("-","").length && !String(q[1]).startsWith(t)){ $("cbIn").className="cb-in bad"; }});
+$("cbIn").addEventListener("keydown",e=>{if(e.key==="Enter"){const v=parseFloat($("cbIn").value);if(isNaN(v))return;if(!same(v,q[1])){wrong++;miss.push([q[0],q[1],$("cbIn").value]);next();}}});
+$("cbSkip").onclick=()=>{skip++;miss.push([q[0],q[1],"–"]);next();};
+$("cbStop").onclick=()=>end();
+$("cbStart").onclick=()=>{right=wrong=skip=0;miss=[];times=[];left=secs;$("cbSetup").hidden=true;$("cbDone").hidden=true;$("cbPlay").hidden=false;$("cbScore").textContent="Score 0";tick();clearInterval(tm);tm=setInterval(tick,1000);next();};
+function tick(){$("cbTimer").textContent=Math.floor(left/60)+":"+String(left%60).padStart(2,"0");$("cbBar").style.width=(left/secs*100)+"%";if(left--<=0)end();}
+function end(){clearInterval(tm);$("cbPlay").hidden=true;const tot=right+wrong+skip,acc=right+wrong?Math.round(right/(right+wrong)*100):0,avg=times.length?(times.reduce((a,b)=>a+b,0)/times.length/1000).toFixed(1):"–";
+  const h=H(),prevBest=Math.max(...h.filter(x=>x.m===mode&&x.l===lv&&x.t===secs).map(x=>x.r),0);h.push({at:Date.now(),m:mode,l:lv,t:secs,r:right,w:wrong,s:skip});try{localStorage.setItem("ssc-cb-hist",JSON.stringify(h.slice(-300)));}catch(e){}
+  $("cbDone").hidden=false;$("cbDone").innerHTML=`<div class="sec-head"><h2>${right>prevBest&&prevBest>0?"🏆 New best score!":right>=15?"🌟 Great speed!":"💪 Good practice!"}</h2><p>${E(M[mode][0])} · ${E(LV[lv])} · ${secs<60?secs+" seconds":secs/60+" min"}</p></div>
+   <div class="cb-stats"><div><b>${right}</b><span>right</span></div><div><b>${wrong}</b><span>wrong</span></div><div><b>${skip}</b><span>skipped</span></div><div><b>${acc}%</b><span>accuracy</span></div><div><b>${avg} s</b><span>per right answer</span></div></div>
+   ${miss.length?`<h3 style="margin:6px 0">Learn these</h3><ol class="cb-miss">${miss.slice(0,15).map(m=>`<li>${E(m[0])} = <b>${E(m[1])}</b>${m[2]!=="–"?` <span class="muted">(you wrote ${E(m[2])})</span>`:" <span class=\"muted\">(skipped)</span>"}</li>`).join("")}</ol>`:""}
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn btn-pri" type="button" id="cbAgain">↻ Play again</button><button class="btn btn-out" type="button" id="cbBack">Change practice</button></div>`;
+  $("cbAgain").onclick=()=>$("cbStart").click();$("cbBack").onclick=()=>{$("cbDone").hidden=true;$("cbSetup").hidden=false;mine();};}
+}
+}
+</script>
+</body>
+</html>

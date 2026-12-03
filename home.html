@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <!-- ssc-build 1/7 WWE= -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SSCAspirants_Official – SSC Mock Tests, Notes & PYQs (Eduquity Pattern)</title>
-<meta name="description" content="Mock tests on the latest Eduquity CBT pattern, chapter-wise notes and previous year papers for SSC CGL, CHSL, MTS, GD, CPO and more.">
+<title>SSCAspirants_Official – SSC Test Series & Notes (Eduquity Pattern)</title>
+<meta name="description" content="Test series on the latest Eduquity CBT pattern and chapter-wise notes for SSC CGL, CHSL, MTS, GD, CPO and more.">
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1E1B6B"><link rel="apple-touch-icon" href="assets/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Mukta:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="assets/site.css?v=2612021310">
+<link rel="stylesheet" href="assets/site.css?v=2612032144">
 
-<script>try{document.documentElement.dataset.read=localStorage.getItem("ssc-read")==="dark"?"dark":"light";document.documentElement.style.setProperty("--scale",localStorage.getItem("ssc-scale")||1)}catch(e){}</script>
+<script>document.documentElement.classList.add("no-anim");try{document.documentElement.dataset.read=localStorage.getItem("ssc-read")==="dark"?"dark":"light";document.documentElement.style.setProperty("--scale",localStorage.getItem("ssc-scale")||1)}catch(e){}</script>
 </head>
 <body data-page="home" data-title="Home">
 <main id="content" class="content">
@@ -88,7 +88,7 @@
 /* student dashboard */
 .dash{display:grid;gap:14px;grid-template-columns:repeat(12,minmax(0,1fr))}
 .dash>.card{display:flex;flex-direction:column;gap:8px;min-height:150px}
-.d-hi{grid-column:span 4}.d-live{grid-column:span 5}.d-prog{grid-column:span 3}.d-cont{grid-column:span 7}.d-quiz{grid-column:span 5}
+.d-hi{grid-column:span 4}.d-live{grid-column:span 5}.d-prog{grid-column:span 3}.d-cont{grid-column:span 12}.d-quiz{grid-column:span 5}
 @media(max-width:1100px){.d-hi,.d-live,.d-prog,.d-cont,.d-quiz{grid-column:span 6}}
 @media(max-width:640px){.d-hi,.d-live,.d-prog,.d-cont,.d-quiz{grid-column:1/-1}}
 .dash h3{font:700 1.05rem var(--fh);margin:0}
@@ -104,6 +104,10 @@
 .d-cont{border-left:5px solid var(--pri)}.d-quiz{border-left:5px solid var(--gold)}
 .dash .act{margin-top:auto;display:flex;gap:8px;flex-wrap:wrap}
 @media(max-width:600px){.hero{text-align:center;justify-content:center}.hero-text .acts{justify-content:center}.quick-row{margin-top:-28px}}
+.rev-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}.rev{display:flex;flex-direction:column;gap:10px}.rev q{font-size:.98rem;line-height:1.6;quotes:"“" "”"}
+.rev-who{display:flex;gap:10px;align-items:center}.rev-av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--pri);color:#fff;font-weight:800;flex:none;object-fit:cover}.rev-who small{display:block;color:var(--muted)}
+.faq details{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:0 16px;margin:0 0 8px}.faq summary{cursor:pointer;font-weight:700;padding:14px 0;list-style:none;display:flex;justify-content:space-between;gap:10px}
+.faq summary::-webkit-details-marker{display:none}.faq summary::after{content:"+";font-size:1.3rem;line-height:1;color:var(--pri)}.faq details[open] summary::after{content:"–"}.faq details p{margin:0 0 14px;color:var(--muted);line-height:1.7}
 </style>
 <section style="display:flex;flex-direction:column">
 <div class="hero">
@@ -112,7 +116,7 @@
 <span class="tag"><i></i>New Eduquity CBT pattern</span>
 <h2>No excuses. <span>Only selection.</span></h2>
 <p class="brand-line">SSCAspirants_Official</p>
-<p style="margin:0">Mock tests in the real exam interface, chapter-wise notes and previous year papers for CGL, CHSL, MTS, GD, CPO and more.</p>
+<p style="margin:0">Test series in the real exam interface and chapter-wise notes for CGL, CHSL, MTS, GD, CPO and more.</p>
 </div>
 </div>
 </section>
@@ -121,10 +125,9 @@
 <div class="card d-hi"><small class="k" data-l="dash.study">My study</small><span class="big" id="dHi">Hi 👋</span><span class="streak" id="dStreak" data-l="dash.streak0">🔥 Start your streak today</span><span class="muted" id="dHiSub" data-l="dash.studySub">Small daily steps get the selection.</span></div>
 <div class="card d-live"><small class="k" data-l="dash.live">Today's live test</small><h3 id="dLiveT" data-l="dash.liveNone">No live test right now</h3><span class="muted" id="dLiveM" data-l="dash.liveNoneSub">New tests are added every week.</span><div class="act"><a class="btn btn-pri" id="dLiveBtn" href="live-tests.html" data-l="dash.liveBtn0">See live tests</a></div></div>
 <div class="card d-prog"><small class="k" data-l="dash.prog">Notes progress</small><div class="ring" id="dRing"><span id="dRingV">0%</span></div><span class="muted" id="dProgM" style="text-align:center"></span></div>
-<div class="card d-cont"><small class="k" data-l="dash.cont">Continue reading</small><h3 id="dContT" data-l="dash.contNone">Start with Indian Polity</h3><span class="muted" id="dContM" data-l="dash.contNoneSub">Chapter-wise notes with memory tricks and a quick check.</span><div class="act"><a class="btn btn-pri" id="dContBtn" href="notes.html" data-l="dash.contBtn0">Open notes</a><a class="btn btn-out" href="pyq.html" data-l="dash.pyq">PYQ papers</a></div></div>
-<div class="card d-quiz"><small class="k" data-l="dash.quiz">Daily quiz</small><h3 data-l="dash.quizT">Today's 5-minute quiz</h3><span class="muted" id="dQuizM" data-l="dash.quizSub">Keep your streak alive – a new quiz every day.</span><div class="act"><a class="btn btn-gold" href="daily-quiz.html" data-l="dash.quizBtn">Play now</a><a class="btn btn-out" href="leaderboard.html" data-l="dash.board">Leaderboard</a></div></div>
+<div class="card d-cont"><small class="k" data-l="dash.cont">Continue reading</small><h3 id="dContT" data-l="dash.contNone">Start with Indian Polity</h3><span class="muted" id="dContM" data-l="dash.contNoneSub">Chapter-wise notes with memory tricks and a quick check.</span><div class="act"><a class="btn btn-pri" id="dContBtn" href="notes.html" data-l="dash.contBtn0">Open notes</a></div></div>
 </div></section>
-<section><div class="sec-head"><h2>Choose your exam</h2><p>Mock tests and PYQs for every SSC exam</p></div><div class="grid" data-exams="1">
+<section><div class="sec-head"><h2>Choose your exam</h2><p>Test series and notes for every SSC exam</p></div><div class="grid" data-exams="1">
 <a class="exam" href="ssc-cgl.html"><span class="exam-ic" style="background:linear-gradient(135deg,#1E1B6B,#4B46C9)">CGL</span><span><b>SSC CGL</b><span>Graduate level · Tier 1 &amp; 2</span></span></a>
 <a class="exam" href="ssc-chsl.html"><span class="exam-ic" style="background:linear-gradient(135deg,#9A6A12,#D4A23A)">CHSL</span><span><b>SSC CHSL</b><span>10+2 level · Tier 1 &amp; 2</span></span></a>
 <a class="exam" href="ssc-mts.html"><span class="exam-ic" style="background:linear-gradient(135deg,#0F6B5B,#25A386)">MTS</span><span><b>SSC MTS</b><span>MTS &amp; Havaldar</span></span></a>
@@ -134,7 +137,7 @@
 <a class="exam" href="ssc-selection-post.html"><span class="exam-ic" style="background:linear-gradient(135deg,#0F6B5B,#25A386)">SP</span><span><b>Selection Post</b><span>Matric, 12th &amp; Graduate</span></span></a>
 <a class="exam" href="ssc-je.html"><span class="exam-ic" style="background:linear-gradient(135deg,#7A2448,#B8456F)">JE</span><span><b>SSC JE</b><span>Junior Engineer</span></span></a>
 </div></section>
-<section><div class="sec-head"><h2>Live tests</h2><a href="mock-tests.html">All mock tests →</a></div>
+<section><div class="sec-head"><h2>Live tests</h2><a href="series.html">All test series →</a></div>
 <div class="live" id="liveTests"></div></section>
 <section><div class="sec-head"><h2>What's new</h2></div>
 <div class="card news" id="whatsNew"></div></section>
@@ -143,18 +146,20 @@
 <div class="card"><span class="why-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg></span><b>Easy on the eyes</b><p>Light and Dark themes and bigger or smaller text from the top bar. Your choice is remembered.</p></div>
 <div class="card"><span class="why-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h7v14H4zM13 5h7v14h-7z"/></svg></span><b>Chapter-wise notes</b><p>Made from NCERT and standard books, with tables, memory tricks and a quick check.</p></div>
 </div></section>
+<section id="revSec" hidden><div class="sec-head"><h2 data-l="home.revT">What students say</h2></div><div class="rev-grid" id="revs"></div></section>
+<section id="faqSec" hidden><div class="sec-head"><h2 data-l="home.faqT">Frequently asked questions</h2></div><div class="faq" id="faq"></div></section>
 <section class="ig"><img src="assets/logo.png" alt=""><div><b>Get daily notes on Instagram</b><span>Polity series, exam updates and quizzes: @SSCAspirants_Official</span></div><a class="btn" href="https://www.instagram.com/sscaspirants_official/" target="_blank" rel="noopener">Follow</a></section>
 </main>
 <script src="data/subjects.js"></script>
 <script src="data/exams.js"></script>
 <script src="data/live-tests.js"></script>
-<script src="data/tests.js"></script>
-<script src="data/notes.js"></script>
+<script src="data/tests.js?lite=1"></script>
+<script src="data/notes.js?lite=1"></script>
 <script src="data/whats-new.js"></script>
 <script src="data/jobs.js"></script>
 <script src="data/series.js"></script>
 <script src="data/site.js"></script>
-<script src="assets/site.js?v=2612021310"></script>
+<script src="assets/site.js?v=2612032144"></script>
 <script>
 {
 const E=SSC.esc, L=(window.LIVE_TESTS||[]).filter(x=>!x.upcoming&&!(+x.publishAt>Date.now())), N=window.WHATS_NEW||[];
@@ -194,6 +199,10 @@ const seenL=new Set(N.map(n=>n.link).filter(Boolean)), ALLN=N.concat(AUTO.filter
 document.getElementById("whatsNew").innerHTML=ALLN.map(n=>{const inner=`<time datetime="${n.date}">${day(n.date)}</time><span>${E(n.text)}</span>`;
   return n.link?`<a href="${n.link}">${inner}</a>`:`<div class="item">${inner}</div>`;}).join("");
 }
+// student reviews and FAQ (Admin → Website → Home page)
+(function(){const E=SSC.esc,S=window.SITE||{},R=(S.reviews||[]).filter(r=>r&&r.text&&!r.hide),F=Array.isArray(S.faq)?S.faq:window.SSC_FAQ_DEF||[];
+ if(R.length){document.getElementById("revSec").hidden=false;document.getElementById("revs").innerHTML=R.map(r=>`<div class="card rev"><q>${E(r.text)}</q><div class="rev-who">${r.img&&/^(assets\/uploads\/|https:\/\/)/.test(r.img)?`<img class="rev-av" src="${E(r.img)}" alt="">`:`<span class="rev-av">${E((r.name||"?").trim().charAt(0).toUpperCase())}</span>`}<span><b>${E(r.name||"")}</b><small>${E(r.line||"")}</small></span></div></div>`).join("");}
+ const FF=F.filter(x=>x&&x.q&&x.a);if(FF.length){document.getElementById("faqSec").hidden=false;document.getElementById("faq").innerHTML=FF.map(x=>`<details><summary>${E(x.q)}</summary><p>${E(x.a)}</p></details>`).join("");}})();
 </script>
 </body>
 </html>

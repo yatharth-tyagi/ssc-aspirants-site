@@ -111,7 +111,7 @@
       <label>Type<select id="epType"><option value="text">Text</option><option value="picture">Picture</option><option value="both">Picture + text</option></select></label>
       <label>Heading (leave empty for none)<input id="epTitle" value="${c.title != null ? esc(c.title.replace(/<[^>]+>/g, "")) : ""}"></label>
       <label>Button text (optional)<input id="epBtn" value="${esc(c.btn || "")}" placeholder="e.g. Start test"></label>
-      <label>Button link<input id="epBtnLink" value="${esc(c.link || "")}" placeholder="https://… or mock-tests.html"></label>
+      <label>Button link<input id="epBtnLink" value="${esc(c.link || "")}" placeholder="https://… or series.html"></label>
       <p style="margin:0 0 12px;color:#666;font-size:.88rem">After adding, type the text right on the page. For pictures, click the picture box to choose one.</p>
       <div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn btn-out" type="button" data-x="0">Cancel</button><button class="btn btn-pri" type="button" data-x="1">${isNew ? "Add" : "Done"}</button></div>`;
     document.body.appendChild(d); d.querySelector("#epType").value = c.type; d.showModal();

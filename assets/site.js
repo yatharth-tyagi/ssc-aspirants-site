@@ -89,9 +89,9 @@ window.SSCTiers = function (ex) {
 // Where "Back to test series" goes for a test
 window.SSCSeriesUrl = function (t) {
   const ex = t && (window.EXAMS || []).find(e => e.id === t.exam);
-  if (!ex) return "mock-tests.html";
-  const tab = { "Full mock test": "mock", "Section-wise test": "sectional", "Subject-wise test": "subject", "Chapter test": "subject", "PYQ paper": "pyq" }[t.type] || "mock";
-  return ex.page + (t.tier && t.tier !== "t1" ? "?tier=" + encodeURIComponent(t.tier) : "") + "#" + tab;
+  const id = t && t.id, sr = ((window.SERIES || {}).list || []).find(s => !s.hide && (s.items || []).some(it => it.kind === "test" && it.ref === id));
+  if (sr) return "series.html?s=" + encodeURIComponent(sr.id);
+  return "series.html" + (ex ? "?exam=" + encodeURIComponent(ex.id) : "");
 };
 // ---- app (PWA): faster repeat visits, works on weak internet, "Install app" ----
 (function () {
@@ -103,6 +103,9 @@ window.SSCSeriesUrl = function (t) {
 // ---- words and colours the owner can change in Admin → Website (Texts & labels, Colours & fonts) ----
 // Every label: [group, key, default]. Pages use SSCL("key") in code, or data-l="key" on an element.
 window.SSC_LABEL_DEFS = [
+  ["Home page", "home.revT", "What students say"], ["Home page", "home.faqT", "Frequently asked questions"],
+  ["Test result", "test.fixT", "Topics to fix before your next mock"], ["Test result", "test.fixSub", "Ranked by the marks you lost in this test. Revise these first."], ["Test result", "test.fixNote", "Getting these topics right could add up to {n} marks to your score."],
+  ["Practice", "prac.soon", "Coming soon"], ["Practice", "prac.soonSub", "Practice questions will open here very soon. Till then, try the free tests in Test Series."],
   ["Test series", "ser.title", "Test series"], ["Test series", "ser.sub", "Full test series for every SSC exam – free and premium"],
   ["Test series", "ser.free", "Free"], ["Test series", "ser.paid", "Paid"], ["Test series", "ser.soon", "Coming soon"], ["Test series", "ser.trial", "Free trial"], ["Test series", "ser.opens", "Opens {date}"],
   ["Test series", "ser.buySoon", "Buy now – coming soon"], ["Test series", "ser.buyNote", "Online payment is starting soon. Free tests inside are open now."], ["Test series", "ser.freeNow", "Free for now"],
@@ -115,9 +118,7 @@ window.SSC_LABEL_DEFS = [
   ["Home dashboard", "dash.liveNoneSub", "New tests are added every week."], ["Home dashboard", "dash.liveBtn0", "See live tests"], ["Home dashboard", "dash.liveBtn", "▶ Start test"],
   ["Home dashboard", "dash.prog", "Notes progress"], ["Home dashboard", "dash.progDone", "{done} of {total} chapters done"], ["Home dashboard", "dash.cont", "Continue reading"],
   ["Home dashboard", "dash.contNone", "Start with Indian Polity"], ["Home dashboard", "dash.contNoneSub", "Chapter-wise notes with memory tricks and a quick check."],
-  ["Home dashboard", "dash.contBtn0", "Open notes"], ["Home dashboard", "dash.contBtn", "Continue →"], ["Home dashboard", "dash.contHere", "you stopped here"], ["Home dashboard", "dash.pyq", "PYQ papers"],
-  ["Home dashboard", "dash.quiz", "Daily quiz"], ["Home dashboard", "dash.quizT", "Today's 5-minute quiz"], ["Home dashboard", "dash.quizSub", "Keep your streak alive – a new quiz every day."],
-  ["Home dashboard", "dash.quizBtn", "Play now"], ["Home dashboard", "dash.board", "Leaderboard"],
+  ["Home dashboard", "dash.contBtn0", "Open notes"], ["Home dashboard", "dash.contBtn", "Continue →"], ["Home dashboard", "dash.contHere", "you stopped here"],
   ["Jobs page", "jobs.title", "Jobs update"], ["Jobs page", "jobs.sub", "Latest govt jobs, admit cards, results and exam dates – with official links"],
   ["Jobs page", "jobs.search", "Search jobs, admit cards, results…"], ["Jobs page", "jobs.all", "All"], ["Jobs page", "jobs.boxJob", "Latest jobs"], ["Jobs page", "jobs.boxAdmit", "Admit card"],
   ["Jobs page", "jobs.boxResult", "Result & answer key"], ["Jobs page", "jobs.empty", "Nothing here yet."], ["Jobs page", "jobs.cal", "Exam calendar"], ["Jobs page", "jobs.calSub", "Important dates, soonest first"],
@@ -137,7 +138,7 @@ window.SSC_LABEL_DEFS = [
   ["Doubts & revision", "rev.add", "☆ Add to revision list"], ["Doubts & revision", "rev.in", "★ In your revision list"], ["Doubts & revision", "note.finish", "Finished this chapter?"],
   ["Doubts & revision", "note.complete", "✓ Mark as complete"], ["Doubts & revision", "note.undo", "↺ Mark as not complete"], ["Doubts & revision", "note.completed", "✓ You have completed this chapter."],
   ["Test screen", "test.online", "SSCAspirants_Official · Online Examination"], ["Test screen", "test.system", "System Name:"], ["Test screen", "test.cand", "Candidate Name"], ["Test screen", "test.subject", "Subject"],
-  ["Test screen", "test.roll", "Roll No."], ["Test screen", "test.login", "Login"], ["Test screen", "test.noRank", "Your score, answers and solutions are above. All-India rank starts when student accounts open."], ["Test screen", "test.practice", "Practice mode – no password needed."], ["Test screen", "test.signin", "Sign In"],
+  ["Test screen", "test.roll", "Roll No."], ["Test screen", "test.login", "Login"], ["Test screen", "test.noRank", "Your score, answers and solutions are above. Rank and percentile could not load – check your internet and open this result again."], ["Test screen", "test.practice", "Practice mode – no password needed."], ["Test screen", "test.signin", "Sign In"],
   ["Test screen", "test.thisTest", "This test"], ["Test screen", "test.agree", "I have read the instructions and I am ready to begin."], ["Test screen", "test.begin", "I am ready to begin"],
   ["Test screen", "test.ins", "Instructions"], ["Test screen", "test.qp", "Question Paper"], ["Test screen", "test.pause", "Pause"], ["Test screen", "test.fs", "Full screen"],
   ["Test screen", "test.markNext", "Mark for Review & Next"], ["Test screen", "test.clear", "Clear Response"], ["Test screen", "test.back", "Back"], ["Test screen", "test.saveNext", "Save & Next"],
@@ -175,19 +176,25 @@ window.SSC_LABEL_DEFS = [
 })();
 (function () {
   const IG = "https://www.instagram.com/sscaspirants_official/";
+  // Home page FAQ (Admin → Website → Home page: FAQ and student reviews can change it)
+  window.SSC_FAQ_DEF = [
+    { q: "Is SSCAspirants_Official free?", a: "Yes. Notes, tests and all free resources are free right now. If a test series is paid, it is clearly marked with its price before you open it." },
+    { q: "Do I need to create an account?", a: "No. Everything opens without logging in." },
+    { q: "Are the mock tests like the real SSC exam?", a: "Yes. Tests open in the real exam screen – question palette, timer, mark for review, sections and the same marking (with negative marks) as the exam." },
+    { q: "How are my rank and percentile calculated?", a: "From the first attempt of every student who took the same test on this website. A reattempt shows the rank that score would get." },
+    { q: "Are notes and tests available in Hindi?", a: "Where a Hindi version has been added, use the English / हिन्दी button on the note or test to switch." },
+    { q: "Can I use it on my phone?", a: "Yes. It works in any phone browser. You can also install it like an app: open the browser menu and tap 'Install app' or 'Add to Home screen'." },
+    { q: "Where do exam dates and job updates come from?", a: "Only from official notices of SSC and other government departments, with the official link." }];
   const NAV = window.SSC_NAV_DEF = [
     ["home.html", "Home", "home", '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'],
     ["jobs.html", "Jobs Update", "jobs", '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>'],
     ["courses.html", "Courses", "courses", '<path d="M2 8l10-5 10 5-10 5z"/><path d="M6 10v5c0 2 3 4 6 4s6-2 6-4v-5M22 8v6"/>'],
     ["series.html", "Test Series", "series", '<path d="M4 4h12v16H4zM8 4v16M16 7h4v13h-4"/>'],
-    ["mock-tests.html", "Mock Tests", "tests", '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/>'],
     ["practice.html", "Practice", "practice", '<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>'],
     ["live-tests.html", "Live Tests", "live", '<circle cx="12" cy="12" r="3"/><path d="M6.3 6.3a8 8 0 0 0 0 11.4M17.7 6.3a8 8 0 0 1 0 11.4M3.5 3.5a12 12 0 0 0 0 17M20.5 3.5a12 12 0 0 1 0 17"/>'],
     ["notes.html", "Notes", "notes", '<path d="M4 5h7v14H4zM13 5h7v14h-7z"/>'],
-    ["pyq.html", "PYQ Papers", "pyq", '<path d="M6 3h9l4 4v14H6zM14 3v5h5"/>'],
     ["rank-calculator.html", "Rank Calculator", "rank", '<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8M8 11h2M14 11h2M8 15h2M14 15h2M8 19h2M14 19h2"/>'],
     ["free.html", "Free Resources", "free", '<path d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>'],
-    ["daily-quiz.html", "Daily Quiz", "daily", '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M8 14l2 2 4-4"/>'],
     ["my-progress.html", "My Progress", "progress", '<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-6"/>'],
     ["leaderboard.html", "Leaderboard", "leaderboard", '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>'],
     ["home.html#about", "About", "about", '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>']
@@ -262,7 +269,7 @@ window.SSC_LABEL_DEFS = [
         <button class="icon-btn only-compact" id="searchBtn" type="button" aria-label="Search" aria-expanded="false">${svg('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>')}</button>
         <button class="icon-btn only-compact" id="readBtn" type="button" aria-label="Reading mode and text size" aria-expanded="false" title="Light / dark and text size">${svg('<path d="M3 19l5-13 5 13M4.8 14.5h6.4"/><path d="M15 19l3-8 3 8M15.9 16.5h4.2"/>', 22)}</button>
         <label class="search" for="q">${svg('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>', 18)}
-          <input id="q" type="search" placeholder="Search notes, tests, PYQs" autocomplete="off"></label>
+          <input id="q" type="search" placeholder="Search notes, tests, jobs" autocomplete="off"></label>
         <div class="read-ctl">
           <div class="theme-sw" role="group" aria-label="Reading mode">
             <button type="button" data-read="light" title="Light mode" aria-label="Light mode">${svg('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>', 18)}<span class="lbl">Light</span></button>
@@ -297,7 +304,7 @@ window.SSC_LABEL_DEFS = [
   const foot = document.createElement("footer");
   foot.className = "foot"; foot.id = "about";
   foot.innerHTML = `<span data-shell="foot1">${SH.foot1 != null ? clean(SH.foot1) : `© ${new Date().getFullYear()} SSCAspirants_Official · No excuses. Only selection.`}</span>
-    <span data-shell="foot2">${SH.foot2 != null ? clean(SH.foot2) : `Notes, mock tests and PYQs for SSC exams · <a href="${IG}" target="_blank" rel="noopener">@SSCAspirants_Official</a>`}</span>`;
+    <span data-shell="foot2">${SH.foot2 != null ? clean(SH.foot2) : `Notes and test series for SSC exams · <a href="${IG}" target="_blank" rel="noopener">@SSCAspirants_Official</a>`}</span>`;
   foot.insertAdjacentHTML("beforeend", `<span class="foot-links"><a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms of Use</a> · <a href="contact.html">Contact</a></span>`);
   main.appendChild(foot);
 
@@ -422,13 +429,13 @@ window.SSC_LABEL_DEFS = [
   const q = document.getElementById("q"), res = document.getElementById("results");
   const NEED = [["subjects", "SUBJECTS"], ["notes", "NOTES"], ["tests", "TESTS"], ["series", "SERIES"], ["jobs", "JOBS"], ["guides", "GUIDES"], ["gk", "GK"], ["quizzes", "QUIZZES"], ["formulas", "FORMULAS"], ["blog", "BLOG"], ["calendar", "CALENDAR"]];
   let loading = null;
-  const loadAll = () => loading = loading || Promise.all(NEED.filter(([, v]) => !window[v]).map(([f]) => new Promise(ok => { const sc = document.createElement("script"); sc.src = "data/" + f + ".js"; sc.onload = sc.onerror = ok; document.head.appendChild(sc); })));
+  const loadAll = () => loading = loading || Promise.all(NEED.filter(([, v]) => !window[v]).map(([f]) => new Promise(ok => { const sc = document.createElement("script"); sc.src = "data/" + f + ".js" + (f === "tests" || f === "notes" ? "?lite=1" : ""); sc.onload = sc.onerror = ok; document.head.appendChild(sc); })));
   const index = () => {
     const T0 = new Date(Date.now() + 19800000).toISOString().slice(0, 10), items = [];
     navItems().forEach(n => items.push({ t: n.n, s: "Page", h: n.h, k: "Page" }));
-    [["free.html", "Free resources"], ["practice.html", "Practice questions"], ["my-progress.html", "My progress"], ["calendar.html", "Exam calendar"], ["age-calculator.html", "Age calculator"], ["salary-calculator.html", "Salary calculator"], ["typing-test.html", "Typing test"], ["study-planner.html", "Study planner"], ["current-affairs.html", "Current affairs"], ["vocab.html", "Word of the day"], ["cutoffs.html", "Cut-offs"], ["physical-test.html", "Physical test"]]
+    [["free.html", "Free resources"], ["calculation-booster.html", "Calculation booster – speed maths"], ["practice.html", "Practice questions"], ["my-progress.html", "My progress"], ["calendar.html", "Exam calendar"], ["age-calculator.html", "Age calculator"], ["salary-calculator.html", "Salary calculator"], ["typing-test.html", "Typing test"], ["study-planner.html", "Study planner"], ["current-affairs.html", "Current affairs"], ["vocab.html", "Word of the day"], ["cutoffs.html", "Cut-offs"], ["physical-test.html", "Physical test"]]
       .forEach(([h, t]) => items.push({ t, s: "Free resource", h, k: "Page" }));
-    shownExams().forEach(e => items.push({ t: e.name, s: (e.full || "") + " · pattern, mock tests, PYQs", h: examHref(e), k: "Exam" }));
+    shownExams().forEach(e => items.push({ t: e.name, s: (e.full || "") + " · pattern, test series", h: examHref(e), k: "Exam" }));
     (window.SUBJECTS || []).forEach(sub => sub.chapters.forEach(c => items.push({ t: c.title, s: sub.name + (c.sub ? " · " + c.sub : ""), h: (window.NOTES && window.NOTES[c.id]) || c.ready ? "note.html?id=" + c.id : "notes.html#" + sub.id, k: "Notes" })));
     Object.entries(window.TESTS || {}).forEach(([id, t]) => { if (t && t.title) items.push({ t: t.title, s: (t.type || "Test") + " · " + (t.questions || []).length + " questions", h: "test.html?id=" + encodeURIComponent(id), k: "Test" }); });
     ((window.SERIES || {}).list || []).forEach(x => { if (x && !x.hide) items.push({ t: x.title, s: "Test series", h: "series.html?s=" + encodeURIComponent(x.id), k: "Series" }); });
@@ -562,4 +569,22 @@ window.SSC_LABEL_DEFS = [
   window.SSCTestCards = testCards;
   testCards();
   window.SSC = { store, svg, esc, logout, paintAvatar, clean, ED };
+})();
+
+// ---- smoothness: turn animations back on after the first paint; open next pages faster ----
+(function () {
+  const de = document.documentElement;
+  requestAnimationFrame(() => requestAnimationFrame(() => de.classList.remove("no-anim")));
+  setTimeout(() => de.classList.remove("no-anim"), 1500);
+  // when a finger or mouse rests on a link, fetch that page in the background (Chrome / Edge / Android)
+  try {
+    if (HTMLScriptElement.supports && HTMLScriptElement.supports("speculationrules") && !/admin|editor/.test(location.pathname)) {
+      const s = document.createElement("script"); s.type = "speculationrules";
+      s.textContent = JSON.stringify({ prefetch: [{ source: "document", eagerness: "moderate",
+        where: { and: [{ href_matches: "/*" }, { not: { href_matches: "/api/*" } }, { not: { href_matches: "/*admin*" } }, { not: { href_matches: "/*editor*" } }, { not: { href_matches: "/test.html*" } }, { not: { selector_matches: "[target=_blank],[download]" } }] } }] });
+      document.head.appendChild(s);
+    }
+  } catch (e) {}
+  // pictures inside notes and pages load without blocking the page
+  document.querySelectorAll("main img:not([loading])").forEach(i => { i.loading = "lazy"; i.decoding = "async"; });
 })();
