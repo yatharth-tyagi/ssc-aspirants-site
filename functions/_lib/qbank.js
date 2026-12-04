@@ -18,10 +18,10 @@ async function hash(s) { const h = await crypto.subtle.digest("SHA-1", new TextE
 export async function bank(env, request) {
   if (CACHE.bank && Date.now() - CACHE.at < 5 * 60 * 1000) return CACHE.bank;
   const d = (f, n, fb) => readData(env, request, f, n, fb);
-  const [site, quizzes, notes, tests, subjects, exams] = await Promise.all([d("site.js", "SITE", {}), d("quizzes.js", "QUIZZES", []), d("notes.js", "NOTES", {}),
+  const [site, quizzes, notes, tests, subjects, exams, qtopics] = await Promise.all([d("site.js", "SITE", {}), d("quizzes.js", "QUIZZES", []), d("notes.js", "NOTES", {}),
     d("tests.js", "TESTS", {}), d("subjects.js", "SUBJECTS", []),
     // exams.js is written as JavaScript, so take the exam names from the text
-    fetchData(env, new URL(request.url).origin, "data/exams.js").then(r => r.ok ? r.text() : "").then(t => [...t.matchAll(/id:\s*"([\w-]+)"[^\n]*?name:\s*"([^"]+)"/g)].map(m => ({ id: m[1], name: m[2] }))).catch(() => [])]);
+    fetchData(env, new URL(request.url).origin, "data/exams.js").then(r => r.ok ? r.text() : "").then(t => [...t.matchAll(/id:\s*"([\w-]+)"[^\n]*?name:\s*"([^"]+)"/g)].map(m => ({ id: m[1], name: m[2] }))).catch(() => []), d("qtopics.js", "QTOPICS", [])]);
   const out = [], seen = new Set(), now = Date.now(), today = new Date(now + 5.5 * 3600e3).toISOString().slice(0, 10);
   const off = !!(site && site.qpages && site.qpages.off);
   const subName = id => ((subjects || []).find(s => s.id === id) || {}).name || "";
@@ -47,7 +47,10 @@ export async function bank(env, request) {
       for (const q of t.questions) await add(q, { subject: q.section || subName(t.subject) || "General", topic: q.topic || q.section || "", exam: exName(t.exam), src: { title: t.title, url: "test.html?id=" + encodeURIComponent(tid), kind: "Test" } });
     }
   }
-  const b = { list: out, byId: new Map(out.map(x => [x.id, x])), topicSlug: slugify, off, today };
+  // topic intros (Admin → Free pages → Question pages – topic intros)
+  const intros = new Map();
+  for (const t of Array.isArray(qtopics) ? qtopics : []) if (t && !t.hide && t.topic && t.intro) intros.set(slugify(t.topic), String(t.intro));
+  const b = { list: out, byId: new Map(out.map(x => [x.id, x])), topicSlug: slugify, intros, off, today };
   CACHE = { at: Date.now(), bank: b };
   return b;
 }

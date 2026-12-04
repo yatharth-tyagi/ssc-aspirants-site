@@ -252,6 +252,20 @@ async function addPack(env, origin, P, by) {
     if (text) { try { head = parseData(text, F.name).head; } catch (e) {} }
     await putText(env, origin, path, build(head, F.name, F.value), by, "Starting content: " + by);
   }
+  // correct rows inside an object file (e.g. calendar rows), only where the owner has not changed them:
+  // { "rowfix": { "data/calendar.js": { "name": "CALENDAR", "root": "rows", "fix": [ { "match": {exam, stage}, "was": {when}, "set": {…} } ] } } }
+  for (const path in P.rowfix || {}) {
+    const R = P.rowfix[path]; if (!/^data\/[\w-]+\.js$/.test(path) || !/^[A-Z_]+$/.test(R.name || "")) continue;
+    const text = await getTextRaw(env, origin, path); if (!text) continue;
+    let head, value; try { ({ head, value } = parseData(text, R.name)); } catch (e) { continue; }
+    const rows = R.root ? value && value[R.root] : value; if (!Array.isArray(rows)) continue;
+    let changed = false;
+    for (const f of R.fix || []) {
+      const i = rows.findIndex(x => x && Object.entries(f.match || {}).every(([k, v]) => x[k] === v)); if (i < 0) continue;
+      if (Object.entries(f.was || {}).every(([k, v]) => rows[i][k] === v)) { rows[i] = { ...rows[i], ...f.set }; changed = true; }
+    }
+    if (changed) await putText(env, origin, path, build(head, R.name, value), by, "Correction: " + by);
+  }
   if (P.chapters) {
     const path = "data/subjects.js", text = await getTextRaw(env, origin, path); if (!text) return;
     const { head, value } = parseData(text, "SUBJECTS");

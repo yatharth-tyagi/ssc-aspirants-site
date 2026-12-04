@@ -14,8 +14,8 @@ const OPEN = [/^\/login(\.html)?\/?$/, /^\/admin-login(\.html)?\/?$/, /^\/api\/a
   // Jobs Update is open to everyone (it shows Login / Create account buttons to visitors)
   /^\/jobs(\.html)?\/?$/, /^\/data\/(jobs|instructions)\.js$/,
   // Free pages (Admin → Free pages) are open to everyone, with their data files and uploads
-  /^\/(free|exam-guide|cutoffs|physical-test|age-calculator|salary-calculator|current-affairs|quizzes|gk|vocab|formulas|typing-test|calculation-booster|study-planner|blog)(\.html)?\/?$/,
-  /^\/data\/(guides|cutoffs|physical|age-rules|pay|ca|quizzes|gk|vocab|formulas|typing|planner|blog|series|calendar)\.js$/, /^\/(series|calendar)(\.html)?\/?$/, /^\/assets\/uploads\/free-[^/]+$/, /^\/assets\/uploads\/series-[^/]+\.(png|jpe?g|gif|webp)$/i,
+  /^\/(free|page|papers|exam-guide|cutoffs|physical-test|age-calculator|salary-calculator|current-affairs|quizzes|gk|vocab|formulas|typing-test|calculation-booster|study-planner|blog)(\.html)?\/?$/,
+  /^\/data\/(guides|cutoffs|physical|age-rules|pay|ca|quizzes|gk|vocab|formulas|typing|planner|blog|series|calendar|cpages|qtopics|papers)\.js$/, /^\/(series|calendar)(\.html)?\/?$/, /^\/assets\/uploads\/free-[^/]+$/, /^\/assets\/uploads\/series-[^/]+\.(png|jpe?g|gif|webp)$/i,
   // install-as-app files
   // free question pages (functions/q/) and their page design
   /^\/q(\/.*)?$/, /^\/q-page(\.html)?$/,
@@ -71,23 +71,26 @@ async function handle(context) {
     return next();
   }
 
+  // Like any normal website, the main address IS the Home page, open to everyone (logged in or not, accounts on or off),
+  // so Google indexes sscaspirants-official.in as the home page. /home shows the same page and tells Google the main address is the real one.
+  if (/^\/(index(\.html)?)?$/.test(path) || /^\/home(\.html)?\/?$/.test(path)) {
+    const r = await env.ASSETS.fetch(new Request(new URL("/home", url)));
+    if (!r.ok) return r;
+    const h = (await r.text()).replace("</head>", `<link rel="canonical" href="${url.origin}/">\n</head>`);
+    return new Response(h, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" } });
+  }
   // Student accounts (Admin → Website → Student accounts). While they are OFF, the whole website is open to
   // everyone without logging in, and student log in / sign up do not exist. The admin login always works.
   const off = await accountsOff(env, request);
   context.data.accountsOff = off;
   if (off) {
-    if (/^\/(index(\.html)?|login(\.html)?)?\/?$/.test(path)) return go(url, "/home");
+    if (/^\/login(\.html)?\/?$/.test(path)) return go(url, "/home");
     if (/^\/api\/auth\/(register|login|google-start|google-callback|forgot|reset)\b/.test(path)) return json({ error: "Student accounts are closed right now – everything is free without logging in." }, 403);
   }
 
   // already logged in → the login page sends you on
   if (/^\/login/.test(path) && await currentUser(request, env)) return go(url, safeNext(url.searchParams.get("next")));
   if (/^\/admin-login/.test(path) && await currentAdmin(request, env)) return go(url, safeNext(url.searchParams.get("next") || "/admin"));
-  // the main address: logged in → Home, otherwise → the login page
-  if (/^\/(index(\.html)?)?$/.test(path)) {
-    if (await currentUser(request, env) || await currentAdmin(request, env)) return go(url, "/home");
-    return go(url, "/login" + url.search);
-  }
   if (OPEN.some(r => r.test(path))) return next();
 
   const admin = await currentAdmin(request, env);

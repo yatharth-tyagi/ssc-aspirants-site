@@ -1,0 +1,224 @@
+{
+ "lists": {
+  "data/guides.js": {
+   "name": "GUIDES",
+   "add": [
+    {
+     "id": "ssc-cgl",
+     "name": "SSC CGL (Combined Graduate Level)",
+     "short": "SSC CGL",
+     "intro": "Group B and C posts for graduates – Inspector, Assistant Section Officer, Auditor, Tax Assistant and more, Pay Level-4 to Level-8",
+     "source": "SSC notice of Combined Graduate Level Examination, 2026 (uploaded 21.05.2026)",
+     "tabs": [
+      {
+       "t": "Overview",
+       "html": "<p><b>SSC CGL</b> fills Group 'B' and Group 'C' posts in ministries, departments and offices of the Government of India.</p><table><thead><tr><th>Item</th><th>Details</th></tr></thead><tbody><tr><td>Conducting body</td><td>Staff Selection Commission (SSC)</td></tr><tr><td>Qualification</td><td>Bachelor's degree (a few posts need special subjects – see Eligibility)</td></tr><tr><td>Age</td><td>18–27, 20–30, 18–30 or 18–32 years, depending on the post, on 01-08-2026</td></tr><tr><td>Pay</td><td>Level-4 (₹25,500–81,100) to Level-8 (₹47,600–1,51,100)</td></tr><tr><td>Stages</td><td>Tier-I (qualifying) → Tier-II (merit) → document verification</td></tr><tr><td>Application fee</td><td>₹100 (no fee for women, SC, ST, PwBD and eligible Ex-Servicemen)</td></tr><tr><td>Apply online (2026)</td><td>21.05.2026 to 22.06.2026</td></tr><tr><td>Tier-I (2026)</td><td>Held from 30.09.2026 to 28.10.2026</td></tr><tr><td>Tier-II (2026)</td><td>December 2026 (tentative, as per the notice)</td></tr><tr><td>Official website</td><td>ssc.gov.in</td></tr></tbody></table><p><i>Source: SSC notice of Combined Graduate Level Examination, 2026 (uploaded 21.05.2026); SSC notice dated 04.11.2026 on Tier-I answer keys, ssc.gov.in.</i></p>"
+      },
+      {
+       "t": "Exam pattern",
+       "html": "<h3>Tier-I (qualifying)</h3><p><b>100 questions, 200 marks, 60 minutes</b> (15 minutes for each section). <b>0.50 marks</b> are cut for each wrong answer.</p><table><thead><tr><th>Section</th><th>Questions</th><th>Marks</th></tr></thead><tbody><tr><td>General Intelligence and Reasoning</td><td>25</td><td>50</td></tr><tr><td>General Awareness</td><td>25</td><td>50</td></tr><tr><td>Quantitative Aptitude</td><td>25</td><td>50</td></tr><tr><td>English Comprehension</td><td>25</td><td>50</td></tr><tr><td><b>Total</b></td><td><b>100</b></td><td><b>200</b></td></tr></tbody></table><h3>Tier-II, Paper-I (all posts)</h3><p>Each question carries 3 marks; <b>1 mark</b> is cut for each wrong answer.</p><table><thead><tr><th>Section</th><th>Subject</th><th>Questions</th><th>Marks</th><th>Time</th></tr></thead><tbody><tr><td>I</td><td>Mathematical Abilities</td><td>30</td><td>90</td><td>1 hour for Section I (30 min each part)</td></tr><tr><td>I</td><td>Reasoning and General Intelligence</td><td>30</td><td>90</td><td></td></tr><tr><td>II</td><td>English Language and Comprehension</td><td>45</td><td>135</td><td>1 hour for Section II (40 + 20 min)</td></tr><tr><td>II</td><td>General Awareness</td><td>25</td><td>75</td><td></td></tr><tr><td>III</td><td>Computer Knowledge Test (qualifying)</td><td>20</td><td>60</td><td>15 minutes</td></tr><tr><td>IV</td><td>Data Entry Speed Test (qualifying)</td><td>–</td><td>–</td><td>15 minutes</td></tr></tbody></table><p><b>Paper-II (Statistics)</b> – only for Junior Statistical Officer and Statistical Investigator Grade-II: 100 questions, 200 marks, 2 hours, −0.50 per wrong answer.<br><b>Paper-III (General Studies – Finance and Economics)</b> – only for Assistant Audit Officer and Assistant Accounts Officer: 100 questions, 200 marks, 2 hours, −0.50 per wrong answer.</p><p><i>Source: SSC notice of Combined Graduate Level Examination, 2026 (uploaded 21.05.2026), ssc.gov.in.</i></p>"
+      },
+      {
+       "t": "Syllabus",
+       "html": "<ul><li><b>Reasoning:</b> analogies, classification, series, coding-decoding, Venn diagrams, space visualisation, embedded figures, critical thinking.</li><li><b>General Awareness:</b> current events, history, culture, geography, economic scene, general policy and scientific research.</li><li><b>Quantitative Aptitude:</b> number system, percentage, ratio and proportion, profit and loss, time and work, algebra, geometry, trigonometry, mensuration, data graphs and charts.</li><li><b>English:</b> correct usage, comprehension and writing ability.</li><li><b>Computer Knowledge (Tier-II):</b> computer basics, Windows and MS Office, internet and e-mail, networking and cyber security.</li><li><b>Statistics (Paper-II):</b> collection and presentation of data, central tendency and dispersion, correlation and regression, probability and distributions, sampling, statistical inference, ANOVA, time series, index numbers.</li><li><b>Finance and Economics (Paper-III):</b> financial accounting, journals and ledgers, trial balance, depreciation; microeconomics, Indian economy, economic reforms, money and banking, CAG and Finance Commission, IT in governance.</li></ul><p><i>Source: SSC notice of Combined Graduate Level Examination, 2026 (uploaded 21.05.2026), ssc.gov.in.</i></p>"
+      },
+      {
+       "t": "Eligibility",
+       "html": "<h3>Age on 01-08-2026</h3><table><thead><tr><th>Age band</th><th>Born between (both dates included)</th><th>Example posts</th></tr></thead><tbody><tr><td>18–27</td><td>02-08-1999 and 01-08-2008</td><td>Auditor, Accountant, Postal / Sorting Assistant, UDC, Tax Assistant</td></tr><tr><td>18–30</td><td>02-08-1996 and 01-08-2008</td><td>Most Level-6 and Level-7 posts, Assistant Audit Officer</td></tr><tr><td>20–30</td><td>02-08-1996 and 01-08-2006</td><td>ASO in CSS / Railways / MEA / AFHQ, Sub Inspector in CBI</td></tr><tr><td>18–32</td><td>02-08-1994 and 01-08-2008</td><td>Junior Statistical Officer</td></tr></tbody></table><p>The age of every post is listed in the notice.</p><h3>Age relaxation</h3><table><thead><tr><th>Category</th><th>Extra years on the upper age limit</th></tr></thead><tbody><tr><td>SC / ST</td><td>5 years</td></tr><tr><td>OBC</td><td>3 years</td></tr><tr><td>PwBD (UR / EWS)</td><td>10 years</td></tr><tr><td>PwBD (OBC)</td><td>13 years</td></tr><tr><td>PwBD (SC / ST)</td><td>15 years</td></tr><tr><td>Ex-Servicemen</td><td>3 years after deducting military service</td></tr><tr><td>Defence personnel disabled in hostilities</td><td>3 years (SC / ST: 8 years)</td></tr></tbody></table><h3>Qualification</h3><ul><li><b>All posts:</b> Bachelor's degree from a recognised university, held on 01.08.2026 (final-year students can apply if the result is declared by then).</li><li><b>Junior Statistical Officer:</b> any degree with at least 60% in Mathematics in Class 12, <i>or</i> a degree with Statistics as a subject.</li><li><b>Statistical Investigator Grade-II:</b> degree in Statistics, Mathematics, Economics, Demography, Population Studies, Operation Research, IT, Computer Science / Engineering / Application, Data Science or AI.</li><li><b>State-cadre AAO posts:</b> also need the State's language at matriculation level.</li></ul><p><i>Source: SSC notice of Combined Graduate Level Examination, 2026 (uploaded 21.05.2026), ssc.gov.in.</i></p>"
+      },
+      {
+       "t": "Physical test",
+       "html": "<p>Needed only for some posts (Inspector in CBIC and CBN, and a few others); checked by the department after selection.</p><table><thead><tr><th></th><th>Male</th><th>Female</th></tr></thead><tbody><tr><td>Height</td><td>157.5 cm (5 cm less for Garhwalis, Assamese, Gorkhas and STs)</td><td>152 cm (2.5 cm less for the same groups)</td></tr><tr><td>Chest</td><td>81 cm expanded, 5 cm expansion</td><td>–</td></tr><tr><td>Weight</td><td>–</td><td>48 kg (2 kg less for the same groups)</td></tr><tr><td>Walking</td><td>1,600 m in 15 minutes</td><td>1 km in 20 minutes</td></tr><tr><td>Cycling</td><td>8 km in 30 minutes</td><td>3 km in 25 minutes</td></tr></tbody></table><p><i>Source: SSC notice of Combined Graduate Level Examination, 2026 (uploaded 21.05.2026), Annexure-XV, ssc.gov.in.</i></p>"
+      },
+      {
+       "t": "Selection & salary",
+       "html": "<ol><li><b>Tier-I</b> – qualifying. Minimum marks to qualify: <b>UR 30%</b>, <b>OBC / EWS 25%</b>, <b>all other categories 20%</b>.</li><li><b>Tier-II</b> – merit; every section must be qualified. The Computer Knowledge Test and DEST are qualifying only.</li><li><b>Post allotment</b> on Tier-II merit and the post preferences you give in the online option form.</li><li><b>Document verification</b> by the department.</li></ol><table><thead><tr><th>Pay level</th><th>Pay range</th><th>Examples</th></tr></thead><tbody><tr><td>Level-8</td><td>₹47,600 – 1,51,100</td><td>Assistant Audit Officer, Assistant Accounts Officer</td></tr><tr><td>Level-7</td><td>₹44,900 – 1,42,400</td><td>ASO, Inspector (Income Tax / Central Excise / Examiner / Preventive Officer / Posts), AEO, SI in CBI</td></tr><tr><td>Level-6</td><td>₹35,400 – 1,12,400</td><td>Executive Assistant, JSO, Statistical Investigator, Divisional Accountant, SI in NIA</td></tr><tr><td>Level-5</td><td>₹29,200 – 92,300</td><td>Auditor, Accountant</td></tr><tr><td>Level-4</td><td>₹25,500 – 81,100</td><td>Postal / Sorting Assistant, UDC / SSA, Tax Assistant</td></tr></tbody></table><p>See the <a href=\"salary-calculator.html\">salary calculator</a> for in-hand pay with DA, HRA and TA.</p><p><i>Source: SSC notice of Combined Graduate Level Examination, 2026 (uploaded 21.05.2026), ssc.gov.in.</i></p>"
+      }
+     ]
+    },
+    {
+     "id": "ssc-chsl",
+     "name": "SSC CHSL (10+2 Level)",
+     "short": "SSC CHSL",
+     "intro": "LDC / Junior Secretariat Assistant and Data Entry Operator posts for 12th pass, Pay Level-2 to Level-5",
+     "source": "SSC notice of Combined Higher Secondary (10+2) Level Examination, 2026 (applications 07.09.2026 to 07.10.2026)",
+     "tabs": [
+      {
+       "t": "Overview",
+       "html": "<p><b>SSC CHSL</b> fills Lower Division Clerk / Junior Secretariat Assistant and Data Entry Operator posts in central ministries, departments and offices.</p><table><thead><tr><th>Item</th><th>Details</th></tr></thead><tbody><tr><td>Posts</td><td>LDC / JSA (Level-2), DEO (Level-4 and Level-5), DEO Grade 'A' (Level-4)</td></tr><tr><td>Qualification</td><td>12th pass</td></tr><tr><td>Age</td><td>18–27 years on 01-08-2026</td></tr><tr><td>Tentative vacancies (2026)</td><td>About 2,536 (as given in the notice)</td></tr><tr><td>Stages</td><td>Tier-I → Tier-II (with skill / typing test) → document verification</td></tr><tr><td>Application fee</td><td>₹100 (no fee for women, SC, ST, PwBD and eligible Ex-Servicemen)</td></tr><tr><td>Apply online (2026)</td><td>07.09.2026 to 07.10.2026</td></tr><tr><td>Tier-I (2026)</td><td>03.12.2026 to 31.12.2026</td></tr><tr><td>Official website</td><td>ssc.gov.in</td></tr></tbody></table><p><i>Source: SSC notice of Combined Higher Secondary (10+2) Level Examination, 2026 (applications 07.09.2026 to 07.10.2026); SSC notice dated 23.11.2026 on exam city, ssc.gov.in.</i></p>"
+      },
+      {
+       "t": "Exam pattern",
+       "html": "<h3>Tier-I</h3><p><b>100 questions, 200 marks, 60 minutes</b> (15 minutes per section). <b>0.50 marks</b> are cut for each wrong answer.</p><table><thead><tr><th>Section</th><th>Questions</th><th>Marks</th></tr></thead><tbody><tr><td>English Language (Basic Knowledge)</td><td>25</td><td>50</td></tr><tr><td>General Intelligence</td><td>25</td><td>50</td></tr><tr><td>Quantitative Aptitude (Basic Arithmetic Skill)</td><td>25</td><td>50</td></tr><tr><td>General Awareness</td><td>25</td><td>50</td></tr></tbody></table><h3>Tier-II</h3><p>Each question carries 3 marks; <b>1 mark</b> is cut for each wrong answer.</p><table><thead><tr><th>Section</th><th>Subject</th><th>Questions</th><th>Marks</th><th>Time</th></tr></thead><tbody><tr><td>I</td><td>Mathematical Abilities + Reasoning and General Intelligence</td><td>30 + 30</td><td>180</td><td>1 hour (30 + 30 min)</td></tr><tr><td>II</td><td>English Language and Comprehension + General Awareness</td><td>40 + 20</td><td>180</td><td>1 hour (40 + 20 min)</td></tr><tr><td>III</td><td>Computer Knowledge Test (qualifying)</td><td>15</td><td>45</td><td>15 minutes</td></tr><tr><td>IV</td><td>Skill test / typing test (qualifying)</td><td>–</td><td>–</td><td>Same day, Session-II</td></tr></tbody></table><h3>Skill and typing test</h3><ul><li><b>DEO (Ministries named in the notice):</b> 15,000 key depressions per hour, 15 minutes.</li><li><b>Other DEO posts:</b> 8,000 key depressions per hour, 15 minutes.</li><li><b>LDC / JSA typing:</b> 10 minutes – English 35 words a minute, Hindi 30 words a minute (Mangal font).</li></ul><p><i>Source: SSC notice of Combined Higher Secondary (10+2) Level Examination, 2026 (applications 07.09.2026 to 07.10.2026), ssc.gov.in.</i></p>"
+      },
+      {
+       "t": "Syllabus",
+       "html": "<ul><li><b>English:</b> spotting errors, fill in the blanks, synonyms / antonyms, spelling, idioms, one-word substitution, sentence improvement, voice and narration, sentence shuffling, cloze test, comprehension.</li><li><b>General Intelligence:</b> verbal and non-verbal reasoning – analogies, classification, series, coding-decoding, Venn diagrams, figure patterns, critical thinking.</li><li><b>Quantitative Aptitude:</b> number system, percentage, ratio, average, interest, profit and loss, time and work, algebra, geometry, mensuration, trigonometry, charts. Tier-II adds statistics and probability.</li><li><b>General Awareness:</b> current events, India and its neighbours – history, culture, geography, economy, polity and science.</li><li><b>Computer Knowledge:</b> computer basics, Windows and MS Office, internet and e-mail, networking and cyber security.</li></ul><p><i>Source: SSC notice of Combined Higher Secondary (10+2) Level Examination, 2026 (applications 07.09.2026 to 07.10.2026), ssc.gov.in.</i></p>"
+      },
+      {
+       "t": "Eligibility",
+       "html": "<p><b>Age:</b> 18–27 years on 01-08-2026 – born between 02-08-1999 and 01-08-2008 (both dates included).</p><table><thead><tr><th>Category</th><th>Extra years on the upper age limit</th></tr></thead><tbody><tr><td>SC / ST</td><td>5 years</td></tr><tr><td>OBC</td><td>3 years</td></tr><tr><td>PwBD (UR / EWS)</td><td>10 years</td></tr><tr><td>PwBD (OBC)</td><td>13 years</td></tr><tr><td>PwBD (SC / ST)</td><td>15 years</td></tr><tr><td>Ex-Servicemen</td><td>3 years after deducting military service</td></tr><tr><td>Defence personnel disabled in hostilities</td><td>3 years (SC / ST: 8 years)</td></tr></tbody></table><p>Central Government civilian employees with 3 years' regular service: up to 40 years (SC / ST 45). Widows / divorced / judicially separated women not remarried: up to 35 years (SC / ST 40).</p><p><b>Qualification:</b> 12th pass from a recognised board by 07-10-2026. DEO and DEO Grade 'A' in the Ministry of Consumer Affairs, Food &amp; Public Distribution, the Staff Selection Commission and the Ministry of Culture need 12th in Science with Mathematics.</p><p><i>Source: SSC notice of Combined Higher Secondary (10+2) Level Examination, 2026 (applications 07.09.2026 to 07.10.2026), ssc.gov.in.</i></p>"
+      },
+      {
+       "t": "Selection & salary",
+       "html": "<ol><li><b>Tier-I</b> – Minimum marks to qualify: <b>UR 30%</b>, <b>OBC / EWS 25%</b>, <b>all other categories 20%</b>.</li><li><b>Tier-II</b> – all four sections must be qualified; merit on Sections I and II.</li><li><b>Post allotment</b> on merit and the preferences in the online option form (preferences are final).</li><li><b>Document verification</b> by the department.</li></ol><table><thead><tr><th>Post</th><th>Pay level</th><th>Pay range</th></tr></thead><tbody><tr><td>LDC / JSA</td><td>Level-2</td><td>₹19,900 – 63,200</td></tr><tr><td>DEO</td><td>Level-4 / Level-5</td><td>₹25,500 – 81,100 / ₹29,200 – 92,300</td></tr><tr><td>DEO Grade 'A'</td><td>Level-4</td><td>₹25,500 – 81,100</td></tr></tbody></table><p>See the <a href=\"salary-calculator.html\">salary calculator</a> for in-hand pay with DA, HRA and TA.</p><p><i>Source: SSC notice of Combined Higher Secondary (10+2) Level Examination, 2026 (applications 07.09.2026 to 07.10.2026), ssc.gov.in.</i></p>"
+      }
+     ]
+    },
+    {
+     "id": "ssc-mts",
+     "name": "SSC MTS and Havaldar",
+     "short": "SSC MTS",
+     "intro": "Multi-Tasking Staff and Havaldar (CBIC and CBN) for 10th pass, Pay Level-1",
+     "source": "SSC notice of Multi-Tasking (Non-Technical) Staff and Havaldar (CBIC & CBN) Examination, 2025 (uploaded 26.06.2025)",
+     "tabs": [
+      {
+       "t": "Overview",
+       "html": "<p><b>SSC MTS</b> fills Multi-Tasking (Non-Technical) Staff posts in central offices and Havaldar posts in CBIC and CBN.</p><p><b>Note:</b> this guide follows the 2025 notice, the latest full notice. SSC's calendar for 2026-27 lists the 2026 notice for June 2026 – check ssc.gov.in for the current notice.</p><table><thead><tr><th>Item</th><th>Details</th></tr></thead><tbody><tr><td>Pay</td><td>Level-1 (7th Pay Commission) for MTS and Havaldar</td></tr><tr><td>Qualification</td><td>10th pass (matriculation)</td></tr><tr><td>Age</td><td>MTS 18–25 years; Havaldar (and a few MTS posts) 18–27 years</td></tr><tr><td>Stages</td><td>Computer-based exam; Havaldar also has PET / PST</td></tr><tr><td>Application fee</td><td>₹100 (no fee for women, SC, ST, PwBD and eligible Ex-Servicemen)</td></tr><tr><td>Official website</td><td>ssc.gov.in</td></tr></tbody></table><p><i>Source: SSC notice of Multi-Tasking (Non-Technical) Staff and Havaldar (CBIC & CBN) Examination, 2025 (uploaded 26.06.2025); SSC tentative calendar 2026-27, ssc.gov.in.</i></p>"
+      },
+      {
+       "t": "Exam pattern",
+       "html": "<p>One computer-based exam in <b>two sessions on the same day</b>, 45 minutes each. Each question carries 3 marks.</p><table><thead><tr><th>Session</th><th>Subject</th><th>Questions</th><th>Marks</th><th>Wrong answer</th></tr></thead><tbody><tr><td>I</td><td>Numerical and Mathematical Ability</td><td>20</td><td>60</td><td>No negative marking</td></tr><tr><td>I</td><td>Reasoning Ability and Problem Solving</td><td>20</td><td>60</td><td>No negative marking</td></tr><tr><td>II</td><td>General Awareness</td><td>25</td><td>75</td><td>−1 mark</td></tr><tr><td>II</td><td>English Language and Comprehension</td><td>25</td><td>75</td><td>−1 mark</td></tr></tbody></table><p>Session-II is checked only for candidates who qualify Session-I.</p><p><i>Source: SSC notice of Multi-Tasking (Non-Technical) Staff and Havaldar (CBIC & CBN) Examination, 2025 (uploaded 26.06.2025), ssc.gov.in.</i></p>"
+      },
+      {
+       "t": "Syllabus",
+       "html": "<ul><li><b>Maths:</b> numbers, LCM / HCF, decimals and fractions, BODMAS, percentage, ratio and proportion, time and work, average, simple interest, profit and loss, basic geometry, graphs, square roots.</li><li><b>Reasoning:</b> alpha-numeric series, coding-decoding, analogy, directions, classification, jumbling, non-verbal reasoning, calendar and clock, age problems.</li><li><b>General Awareness:</b> history, geography, civics, economics, general science and environment up to Class 10.</li><li><b>English:</b> vocabulary, grammar, sentence structure, synonyms and antonyms, paragraph comprehension.</li></ul><p><i>Source: SSC notice of Multi-Tasking (Non-Technical) Staff and Havaldar (CBIC & CBN) Examination, 2025 (uploaded 26.06.2025), ssc.gov.in.</i></p>"
+      },
+      {
+       "t": "Eligibility",
+       "html": "<p><b>Age (2025 notice, on 01-08-2025):</b> MTS 18–25 years; Havaldar 18–27 years.</p><table><thead><tr><th>Category</th><th>Extra years on the upper age limit</th></tr></thead><tbody><tr><td>SC / ST</td><td>5 years</td></tr><tr><td>OBC</td><td>3 years</td></tr><tr><td>PwBD (UR / EWS)</td><td>10 years</td></tr><tr><td>PwBD (OBC)</td><td>13 years</td></tr><tr><td>PwBD (SC / ST)</td><td>15 years</td></tr><tr><td>Ex-Servicemen</td><td>3 years after deducting military service</td></tr><tr><td>Defence personnel disabled in hostilities</td><td>3 years (SC / ST: 8 years)</td></tr></tbody></table><p><b>Qualification:</b> 10th pass from a recognised board by the crucial date given in the notice.</p><p><i>Source: SSC notice of Multi-Tasking (Non-Technical) Staff and Havaldar (CBIC & CBN) Examination, 2025 (uploaded 26.06.2025), ssc.gov.in.</i></p>"
+      },
+      {
+       "t": "Physical test",
+       "html": "<p>Only for <b>Havaldar</b> (qualifying).</p><table><thead><tr><th></th><th>Male</th><th>Female</th></tr></thead><tbody><tr><td>Walking (PET)</td><td>1,600 m in 15 minutes</td><td>1 km in 20 minutes</td></tr><tr><td>Height (PST)</td><td>157.5 cm (5 cm less for specified groups)</td><td>152 cm (2.5 cm less for specified groups)</td></tr><tr><td>Chest</td><td>81 cm expanded, 5 cm expansion</td><td>–</td></tr><tr><td>Weight</td><td>–</td><td>48 kg (2 kg less for specified groups)</td></tr></tbody></table><p><i>Source: SSC notice of Multi-Tasking (Non-Technical) Staff and Havaldar (CBIC & CBN) Examination, 2025 (uploaded 26.06.2025), ssc.gov.in.</i></p>"
+      },
+      {
+       "t": "Selection & salary",
+       "html": "<ol><li>Minimum marks to qualify: <b>UR 30%</b>, <b>OBC / EWS 25%</b>, <b>all other categories 20%</b>. (in each session)</li><li><b>MTS:</b> merit on normalised Session-II marks and your post-cum-state preference.</li><li><b>Havaldar:</b> about 7 candidates per vacancy are called for PET / PST on Session-II marks; failing PET / PST removes you from Havaldar only, not from MTS.</li></ol><p><b>Pay:</b> Level-1.</p><p>See the <a href=\"salary-calculator.html\">salary calculator</a> for in-hand pay with DA, HRA and TA.</p><p><i>Source: SSC notice of Multi-Tasking (Non-Technical) Staff and Havaldar (CBIC & CBN) Examination, 2025 (uploaded 26.06.2025), ssc.gov.in.</i></p>"
+      }
+     ]
+    },
+    {
+     "id": "ssc-cpo",
+     "name": "SSC CPO (Sub-Inspector in Delhi Police and CAPFs)",
+     "short": "SSC CPO",
+     "intro": "Sub-Inspector in Delhi Police, CAPFs (BSF, CISF, CRPF, ITBP, SSB) and SI (Fire) in CISF, Pay Level-6",
+     "source": "SSC notice of Sub-Inspector in Delhi Police and Central Armed Police Forces Examination, 2026 (applications 10.09.2026 to 30.09.2026)",
+     "tabs": [
+      {
+       "t": "Overview",
+       "html": "<table><thead><tr><th>Item</th><th>Details</th></tr></thead><tbody><tr><td>Posts</td><td>SI (GD) in CAPFs, SI (Executive) in Delhi Police (male and female), SI (Fire) in CISF (male)</td></tr><tr><td>Pay</td><td>Level-6 (₹35,400 – 1,12,400)</td></tr><tr><td>Qualification</td><td>Bachelor's degree (SI Fire: B.Sc. with PCM or a 3-year engineering diploma as listed)</td></tr><tr><td>Age</td><td>20–25 years on 01-08-2026 (SI Fire: 18–30)</td></tr><tr><td>Stages</td><td>Paper-I → PST / PET → Paper-II → medical exam → document verification</td></tr><tr><td>Application fee</td><td>₹100 (no fee for women, SC, ST and eligible Ex-Servicemen)</td></tr><tr><td>Paper-I (2026)</td><td>23 to 28 November 2026 (re-exam for Shift-I of 26.11.2026 held on 02.12.2026)</td></tr><tr><td>Official website</td><td>ssc.gov.in</td></tr></tbody></table><p><i>Source: SSC notice of Sub-Inspector in Delhi Police and Central Armed Police Forces Examination, 2026 (applications 10.09.2026 to 30.09.2026); SSC notices dated 26.10.2026 and 27.11.2026, ssc.gov.in.</i></p>"
+      },
+      {
+       "t": "Exam pattern",
+       "html": "<h3>Paper-I</h3><p><b>100 questions, 100 marks, 1 hour</b> (15 minutes per part). <b>0.25 marks</b> are cut for each wrong answer.</p><table><thead><tr><th>Part</th><th>Subject</th><th>Questions</th><th>Marks</th></tr></thead><tbody><tr><td>I</td><td>General Intelligence and Reasoning</td><td>25</td><td>25</td></tr><tr><td>II</td><td>General Knowledge and General Awareness</td><td>25</td><td>25</td></tr><tr><td>III</td><td>Quantitative Aptitude</td><td>25</td><td>25</td></tr><tr><td>IV</td><td>English Comprehension</td><td>25</td><td>25</td></tr></tbody></table><h3>Paper-II</h3><p><b>0.50 marks</b> are cut for each wrong answer.</p><table><thead><tr><th>Part</th><th>Subject</th><th>Questions</th><th>Marks</th><th>Time</th></tr></thead><tbody><tr><td>I</td><td>General Intelligence and Reasoning</td><td>20</td><td>40</td><td>1 hour for Parts I–III (20 min each)</td></tr><tr><td>II</td><td>General Knowledge and General Awareness</td><td>20</td><td>40</td><td></td></tr><tr><td>III</td><td>Quantitative Aptitude</td><td>20</td><td>40</td><td></td></tr><tr><td>IV</td><td>English Comprehension</td><td>100</td><td>200</td><td>1 hour</td></tr></tbody></table><p>NCC certificate holders get bonus marks in each paper: 'C' 5%, 'B' 3%, 'A' 2% of the maximum marks.</p><p><i>Source: SSC notice of Sub-Inspector in Delhi Police and Central Armed Police Forces Examination, 2026 (applications 10.09.2026 to 30.09.2026), ssc.gov.in.</i></p>"
+      },
+      {
+       "t": "Syllabus",
+       "html": "<ul><li><b>Reasoning:</b> analogies, classification, series, coding-decoding, Venn diagrams, space visualisation, non-verbal reasoning.</li><li><b>General Knowledge:</b> current affairs, history, geography, economy, polity and the Constitution, science.</li><li><b>Quantitative Aptitude:</b> number system, percentage, ratio, average, profit and loss, time and work, algebra, geometry, trigonometry, mensuration, data interpretation.</li><li><b>English:</b> error spotting, fill in the blanks, vocabulary, synonyms and antonyms, sentence structure, reading comprehension.</li></ul><p><i>Source: SSC notice of Sub-Inspector in Delhi Police and Central Armed Police Forces Examination, 2026 (applications 10.09.2026 to 30.09.2026), ssc.gov.in.</i></p>"
+      },
+      {
+       "t": "Eligibility",
+       "html": "<p><b>Age:</b> 20–25 years on 01-08-2026 – born between 02-08-2001 and 01-08-2006. SI (Fire) in CISF: 18–30 years.</p><table><thead><tr><th>Category</th><th>Relaxation</th></tr></thead><tbody><tr><td>SC / ST</td><td>5 years</td></tr><tr><td>OBC</td><td>3 years</td></tr><tr><td>Ex-Servicemen</td><td>3 years after deducting military service</td></tr><tr><td>Widows / divorced / judicially separated women (Delhi Police)</td><td>Up to 35 years (SC / ST 40)</td></tr><tr><td>Delhi Police departmental candidates</td><td>Up to 30 (UR / EWS), 33 (OBC), 35 (SC / ST)</td></tr></tbody></table><p><b>Qualification:</b> Bachelor's degree by 30.09.2026. <b>Driving licence:</b> male candidates for Delhi Police need a valid LMV (motorcycle and car) licence on the PE&amp;MT date; without it you can be considered for CAPFs only.</p><p><i>Source: SSC notice of Sub-Inspector in Delhi Police and Central Armed Police Forces Examination, 2026 (applications 10.09.2026 to 30.09.2026), ssc.gov.in.</i></p>"
+      },
+      {
+       "t": "Physical test",
+       "html": "<h3>PET (qualifying)</h3><table><thead><tr><th>Event</th><th>Male</th><th>Female</th></tr></thead><tbody><tr><td>Race</td><td>100 m in 16 seconds</td><td>100 m in 18 seconds</td></tr><tr><td>Run</td><td>1.6 km in 6.5 minutes</td><td>800 m in 4 minutes</td></tr><tr><td>Long jump</td><td>3.65 m</td><td>2.7 m</td></tr><tr><td>High jump</td><td>1.2 m</td><td>0.9 m</td></tr><tr><td>Shot put (16 lb)</td><td>4.5 m</td><td>–</td></tr></tbody></table><p>Three chances in each jump and the shot put. Ex-Servicemen do not take the PET.</p><h3>PST</h3><table><thead><tr><th></th><th>Male</th><th>Female</th></tr></thead><tbody><tr><td>Height</td><td>170 cm (lower for hill-area and tribal candidates)</td><td>157 cm (lower for hill-area and tribal candidates)</td></tr><tr><td>Chest</td><td>80 cm, 85 cm expanded (SI Fire: 81 / 86 cm)</td><td>–</td></tr><tr><td>Weight</td><td>In proportion to height</td><td>In proportion to height</td></tr></tbody></table><p><i>Source: SSC notice of Sub-Inspector in Delhi Police and Central Armed Police Forces Examination, 2026 (applications 10.09.2026 to 30.09.2026), ssc.gov.in.</i></p>"
+      },
+      {
+       "t": "Selection & salary",
+       "html": "<ol><li><b>Paper-I</b> – Minimum marks to qualify: <b>UR 30%</b>, <b>OBC / EWS 25%</b>, <b>all other categories 20%</b>. Candidates are shortlisted for PST / PET.</li><li><b>PST / PET</b> – qualifying.</li><li><b>Paper-II</b> – shortlists for the medical exam.</li><li><b>Medical exam and document verification</b> – qualifying.</li><li><b>Final merit</b> on Paper-II marks and your post preference.</li></ol><p><b>Pay:</b> Level-6, ₹35,400 – 1,12,400.</p><p>See the <a href=\"salary-calculator.html\">salary calculator</a> for in-hand pay with DA, HRA and TA.</p><p><i>Source: SSC notice of Sub-Inspector in Delhi Police and Central Armed Police Forces Examination, 2026 (applications 10.09.2026 to 30.09.2026), ssc.gov.in.</i></p>"
+      }
+     ]
+    },
+    {
+     "id": "ssc-stenographer",
+     "name": "SSC Stenographer Grade C and D",
+     "short": "SSC Steno",
+     "intro": "Stenographer Grade 'C' (Group B) and Grade 'D' (Group C) for 12th pass",
+     "source": "SSC notice of Stenographer Grade 'C' & 'D' Examination, 2026 (uploaded 24.04.2026)",
+     "tabs": [
+      {
+       "t": "Overview",
+       "html": "<table><thead><tr><th>Item</th><th>Details</th></tr></thead><tbody><tr><td>Posts</td><td>Stenographer Grade 'C' (Group 'B', Non-Gazetted) and Grade 'D' (Group 'C')</td></tr><tr><td>Qualification</td><td>12th pass</td></tr><tr><td>Age</td><td>Grade C: 18–30 years; Grade D: 18–27 years, on 01-08-2026</td></tr><tr><td>Tentative vacancies (2026)</td><td>About 731 (as given in the notice)</td></tr><tr><td>Stages</td><td>Computer-based exam → skill test in stenography (qualifying)</td></tr><tr><td>Application fee</td><td>₹100 (no fee for women, SC, ST, PwBD and eligible Ex-Servicemen)</td></tr><tr><td>Apply online (2026)</td><td>24.04.2026 to 15.05.2026</td></tr><tr><td>CBE (2026)</td><td>09.09.2026 to 12.09.2026</td></tr><tr><td>Official website</td><td>ssc.gov.in</td></tr></tbody></table><p><i>Source: SSC notice of Stenographer Grade 'C' & 'D' Examination, 2026 (uploaded 24.04.2026); SSC notice dated 12.08.2026, ssc.gov.in.</i></p>"
+      },
+      {
+       "t": "Exam pattern",
+       "html": "<p><b>200 questions, 200 marks, 2 hours.</b> <b>0.25 marks</b> are cut for each wrong answer.</p><table><thead><tr><th>Part</th><th>Subject</th><th>Questions</th><th>Marks</th><th>Time</th></tr></thead><tbody><tr><td>I</td><td>General Intelligence and Reasoning</td><td>50</td><td>50</td><td>30 minutes</td></tr><tr><td>II</td><td>General Awareness</td><td>50</td><td>50</td><td>30 minutes</td></tr><tr><td>III</td><td>English Language and Comprehension</td><td>100</td><td>100</td><td>60 minutes</td></tr></tbody></table><h3>Skill test (qualifying)</h3><p>Dictation for 10 minutes – <b>100 words a minute for Grade 'C'</b> and <b>80 words a minute for Grade 'D'</b> – then typed on a computer.</p><table><thead><tr><th>Post</th><th>English</th><th>Hindi</th></tr></thead><tbody><tr><td>Grade 'C' – transcription time</td><td>40 minutes</td><td>55 minutes</td></tr><tr><td>Grade 'D' – transcription time</td><td>50 minutes</td><td>65 minutes</td></tr></tbody></table><p><i>Source: SSC notice of Stenographer Grade 'C' & 'D' Examination, 2026 (uploaded 24.04.2026), ssc.gov.in.</i></p>"
+      },
+      {
+       "t": "Syllabus",
+       "html": "<ul><li><b>Reasoning:</b> verbal and non-verbal – analogies, classification, series, space visualisation, coding, arithmetical reasoning, analytical judgement.</li><li><b>General Awareness:</b> current events, everyday science, India and its neighbours – sports, history, culture, geography, economy, polity and the Constitution, scientific research.</li><li><b>English:</b> vocabulary, grammar, sentence structure, synonyms, antonyms, correct usage, writing ability.</li></ul><p><i>Source: SSC notice of Stenographer Grade 'C' & 'D' Examination, 2026 (uploaded 24.04.2026), ssc.gov.in.</i></p>"
+      },
+      {
+       "t": "Eligibility",
+       "html": "<table><thead><tr><th>Post</th><th>Age on 01-08-2026</th><th>Born between</th></tr></thead><tbody><tr><td>Grade 'C'</td><td>18–30 years</td><td>02-08-1996 and 01-08-2008</td></tr><tr><td>Grade 'D'</td><td>18–27 years</td><td>02-08-1999 and 01-08-2008</td></tr></tbody></table><table><thead><tr><th>Category</th><th>Extra years on the upper age limit</th></tr></thead><tbody><tr><td>SC / ST</td><td>5 years</td></tr><tr><td>OBC</td><td>3 years</td></tr><tr><td>PwBD (UR / EWS)</td><td>10 years</td></tr><tr><td>PwBD (OBC)</td><td>13 years</td></tr><tr><td>PwBD (SC / ST)</td><td>15 years</td></tr><tr><td>Ex-Servicemen</td><td>3 years after deducting military service</td></tr><tr><td>Defence personnel disabled in hostilities</td><td>3 years (SC / ST: 8 years)</td></tr></tbody></table><p><b>Qualification:</b> 12th pass from a recognised board on or before 01.08.2026.</p><p><i>Source: SSC notice of Stenographer Grade 'C' & 'D' Examination, 2026 (uploaded 24.04.2026), ssc.gov.in.</i></p>"
+      },
+      {
+       "t": "Selection & salary",
+       "html": "<ol><li><b>CBE</b> – Minimum marks to qualify: <b>UR 30%</b>, <b>OBC / EWS 25%</b>, <b>all other categories 20%</b>.</li><li><b>Skill test</b> – qualifying.</li><li><b>Post allotment</b> on CBE merit and your post preference.</li></ol><p>See the <a href=\"salary-calculator.html\">salary calculator</a> for in-hand pay with DA, HRA and TA.</p><p><i>Source: SSC notice of Stenographer Grade 'C' & 'D' Examination, 2026 (uploaded 24.04.2026), ssc.gov.in.</i></p>"
+      }
+     ]
+    },
+    {
+     "id": "ssc-je",
+     "name": "SSC JE (Junior Engineer)",
+     "short": "SSC JE",
+     "intro": "Junior Engineer (Civil, Electrical, Mechanical, E&M, Telecom) and Scientific Assistant (IMD), Pay Level-6",
+     "source": "SSC notice of Junior Engineer Examination, 2026 (applications 02.09.2026 to 22.09.2026)",
+     "tabs": [
+      {
+       "t": "Overview",
+       "html": "<table><thead><tr><th>Item</th><th>Details</th></tr></thead><tbody><tr><td>Posts</td><td>JE (Civil), JE (Electrical), JE (Mechanical), JE (Electrical &amp; Mechanical), JE (Telecom), Scientific Assistant in IMD</td></tr><tr><td>Pay</td><td>Group 'B', Level-6 (₹35,400 – 1,12,400)</td></tr><tr><td>Qualification</td><td>Engineering diploma or degree as needed by the post (see Eligibility)</td></tr><tr><td>Age</td><td>Up to 30 or 32 years on 01-08-2026, depending on the department</td></tr><tr><td>Stages</td><td>Paper-I (qualifying) → Paper-II (merit) → document verification</td></tr><tr><td>Application fee</td><td>₹100 (no fee for women, SC, ST, PwBD and Ex-Servicemen)</td></tr><tr><td>Paper-I (2026)</td><td>02–06 November 2026 and 30 November – 01 December 2026</td></tr><tr><td>Official website</td><td>ssc.gov.in</td></tr></tbody></table><p><i>Source: SSC notice of Junior Engineer Examination, 2026 (applications 02.09.2026 to 22.09.2026); SSC corrigendum dated 26.10.2026, ssc.gov.in.</i></p>"
+      },
+      {
+       "t": "Exam pattern",
+       "html": "<h3>Paper-I (qualifying)</h3><p><b>200 questions, 200 marks, 2 hours.</b> <b>0.25 marks</b> are cut for each wrong answer.</p><table><thead><tr><th>Subject</th><th>Questions</th><th>Marks</th></tr></thead><tbody><tr><td>General Intelligence and Reasoning</td><td>50</td><td>50</td></tr><tr><td>General Awareness</td><td>50</td><td>50</td></tr><tr><td>Your subject part (A–G)</td><td>100</td><td>100</td></tr></tbody></table><h3>Paper-II (merit)</h3><p>Your subject part only – <b>100 questions, 300 marks, 2 hours</b>, <b>1 mark</b> cut for each wrong answer.</p><p><b>Subject parts:</b> A Civil &amp; Structural, B Electrical, C Mechanical, D Computer Science &amp; IT (SA, IMD), E Electronics &amp; Telecommunication (SA, IMD), F Physics (SA, IMD), G Telecommunication (JE Telecom). SA (IMD) candidates choose D, E or F in the form; it cannot be changed later.</p><p><i>Source: SSC notice of Junior Engineer Examination, 2026 (applications 02.09.2026 to 22.09.2026), ssc.gov.in.</i></p>"
+      },
+      {
+       "t": "Syllabus",
+       "html": "<ul><li><b>Reasoning:</b> verbal and non-verbal – analogies, classification, series, spatial visualisation, arithmetical reasoning.</li><li><b>General Awareness:</b> current affairs, everyday science, India and its neighbours – history, culture, geography, economy, polity, scientific research.</li><li><b>Civil:</b> mechanics, structures, surveying, soil, fluids, environmental engineering.</li><li><b>Electrical:</b> circuits, machines, power systems, electronics.</li><li><b>Mechanical:</b> strength of materials, thermal engineering, machine design, manufacturing.</li><li><b>Parts D–G</b> are at graduation level (for example, Part-D: discrete maths, algorithms, operating systems, databases, networks; Part-F: mechanics, optics, electricity, modern physics).</li></ul><p>Paper-I subject questions are at about diploma level; Paper-II goes deeper.</p><p><i>Source: SSC notice of Junior Engineer Examination, 2026 (applications 02.09.2026 to 22.09.2026), ssc.gov.in.</i></p>"
+      },
+      {
+       "t": "Eligibility",
+       "html": "<table><thead><tr><th>Age on 01-08-2026</th><th>Born between</th><th>Departments</th></tr></thead><tbody><tr><td>Up to 30 years</td><td>02-08-1996 and 01-08-2008</td><td>BRO, Brahmaputra Board, CWC, CWPRS, DGQA-Naval, Farakka Barrage, MES, NTRO, DoT, IMD (SA), Fisheries JE (C)</td></tr><tr><td>Up to 32 years</td><td>02-08-1994 and 01-08-2008</td><td>CPWD, Directorate General of Lighthouses &amp; Lightships</td></tr></tbody></table><table><thead><tr><th>Category</th><th>Extra years on the upper age limit</th></tr></thead><tbody><tr><td>SC / ST</td><td>5 years</td></tr><tr><td>OBC</td><td>3 years</td></tr><tr><td>PwBD (UR / EWS)</td><td>10 years</td></tr><tr><td>PwBD (OBC)</td><td>13 years</td></tr><tr><td>PwBD (SC / ST)</td><td>15 years</td></tr><tr><td>Ex-Servicemen</td><td>3 years after deducting military service</td></tr><tr><td>Defence personnel disabled in hostilities</td><td>3 years (SC / ST: 8 years)</td></tr></tbody></table><p><b>Qualification</b> depends on the department – for example, CPWD needs a diploma in Civil / Electrical / Mechanical; BRO and MES accept a degree, or a 3-year diploma with 2 years' experience; JE (Telecom) needs a B.E. / B.Tech in Electrical, Electronics, Telecom, Computer Science, IT, Instrumentation or a related branch; SA (IMD) needs a B.Sc. with Physics, or a degree in Computer Science / Applications, Electronics, Telecom or related engineering. The full list is in the notice. Experience counts only after the qualification.</p><p><i>Source: SSC notice of Junior Engineer Examination, 2026 (applications 02.09.2026 to 22.09.2026), ssc.gov.in.</i></p>"
+      },
+      {
+       "t": "Selection & salary",
+       "html": "<ol><li><b>Paper-I</b> – qualifying. Minimum marks to qualify: <b>UR 30%</b>, <b>OBC / EWS 25%</b>, <b>all other categories 20%</b>.</li><li><b>Paper-II</b> – final merit on normalised Paper-II marks (separate lists for JE Civil, JE E&amp;M, SA IMD and JE Telecom).</li><li><b>Document verification</b> by the department.</li></ol><p><b>Pay:</b> Level-6, ₹35,400 – 1,12,400.</p><p>See the <a href=\"salary-calculator.html\">salary calculator</a> for in-hand pay with DA, HRA and TA.</p><p><i>Source: SSC notice of Junior Engineer Examination, 2026 (applications 02.09.2026 to 22.09.2026), ssc.gov.in.</i></p>"
+      }
+     ]
+    },
+    {
+     "id": "ssc-selection-post",
+     "name": "SSC Selection Post",
+     "short": "Selection Post",
+     "intro": "Many different posts at Matriculation, 10+2 and Graduation level, each with its own age, qualification and pay",
+     "source": "SSC notice of Selection Posts Examination, Phase-XIV, 2026 (uploaded 13.04.2026)",
+     "tabs": [
+      {
+       "t": "Overview",
+       "html": "<p><b>Selection Posts</b> are separate posts in ministries and departments. Each post has its own qualification, age limit and pay, listed in Annexure-III of the notice. The exam is held at three levels: <b>Matriculation</b>, <b>Higher Secondary (10+2)</b> and <b>Graduation &amp; above</b>.</p><table><thead><tr><th>Item</th><th>Details</th></tr></thead><tbody><tr><td>Apply online (Phase-XIV, 2026)</td><td>13.04.2026 to 04.05.2026</td></tr><tr><td>Age</td><td>Set for each post (bands from 18–25 to 23–28 years), counted on 01-01-2026</td></tr><tr><td>Application fee</td><td>₹100 (no fee for women, SC, ST, PwBD and eligible Ex-Servicemen)</td></tr><tr><td>Stages</td><td>Computer-based exam → document upload and scrutiny → skill test (if the post needs one) → document verification</td></tr><tr><td>Official website</td><td>ssc.gov.in</td></tr></tbody></table><p><i>Source: SSC notice of Selection Posts Examination, Phase-XIV, 2026 (uploaded 13.04.2026), ssc.gov.in.</i></p>"
+      },
+      {
+       "t": "Exam pattern",
+       "html": "<p>One computer-based exam for each level – <b>100 questions, 200 marks, 60 minutes</b> (15 minutes per part). <b>0.50 marks</b> are cut for each wrong answer.</p><table><thead><tr><th>Part</th><th>Subject</th><th>Questions</th><th>Marks</th></tr></thead><tbody><tr><td>A</td><td>General Intelligence</td><td>25</td><td>50</td></tr><tr><td>B</td><td>General Awareness</td><td>25</td><td>50</td></tr><tr><td>C</td><td>Quantitative Aptitude (Basic Arithmetic Skill)</td><td>25</td><td>50</td></tr><tr><td>D</td><td>English Language (Basic Knowledge)</td><td>25</td><td>50</td></tr></tbody></table><p><i>Source: SSC notice of Selection Posts Examination, Phase-XIV, 2026 (uploaded 13.04.2026), ssc.gov.in.</i></p>"
+      },
+      {
+       "t": "Syllabus",
+       "html": "<ul><li><b>Matriculation level:</b> non-verbal reasoning; general awareness (environment, current affairs, India and neighbours, polity); maths (number system, percentage, average, mensuration, time and work); basic English.</li><li><b>10+2 level:</b> verbal and non-verbal reasoning; maths adds algebra, geometry, trigonometry and statistical charts; English with error spotting, cloze test and comprehension.</li><li><b>Graduation level:</b> reasoning includes syllogism and statement-conclusion; maths includes degree and radian measure and heights and distances; English at graduation level.</li></ul><p><i>Source: SSC notice of Selection Posts Examination, Phase-XIV, 2026 (uploaded 13.04.2026), ssc.gov.in.</i></p>"
+      },
+      {
+       "t": "Eligibility",
+       "html": "<p><b>Age</b> is counted on 01-01-2026; each post has its own band. <b>Qualification and experience</b> are counted on the closing date, 04.05.2026.</p><table><thead><tr><th>Category</th><th>Extra years on the upper age limit</th></tr></thead><tbody><tr><td>SC / ST</td><td>5 years</td></tr><tr><td>OBC</td><td>3 years</td></tr><tr><td>PwBD (UR / EWS)</td><td>10 years</td></tr><tr><td>PwBD (OBC)</td><td>13 years</td></tr><tr><td>PwBD (SC / ST)</td><td>15 years</td></tr><tr><td>Ex-Servicemen</td><td>3 years after deducting military service</td></tr><tr><td>Defence personnel disabled in hostilities</td><td>3 years (SC / ST: 8 years)</td></tr></tbody></table><p>Central Government civilian employees (Group 'C' posts only) with 3 years' regular service: up to 40 years (SC / ST 45). Widows / divorced / judicially separated women not remarried: up to 35 years (SC / ST 40).</p><p><i>Source: SSC notice of Selection Posts Examination, Phase-XIV, 2026 (uploaded 13.04.2026), ssc.gov.in.</i></p>"
+      },
+      {
+       "t": "Selection & salary",
+       "html": "<ol><li><b>CBE</b> – Minimum marks to qualify: <b>UR 30%</b>, <b>OBC / EWS 25%</b>, <b>all other categories 20%</b>.</li><li><b>Shortlisting</b> – 30 candidates per vacancy for posts with up to 5 vacancies; 15 per vacancy (at least 150) for more.</li><li><b>Document upload and scrutiny</b>, then a <b>skill test</b> where the post needs one (qualifying).</li><li><b>Document verification</b> by the department.</li></ol><p><b>Pay</b> is different for each post – see the post list in the notice.</p><p>See the <a href=\"salary-calculator.html\">salary calculator</a> for in-hand pay with DA, HRA and TA.</p><p><i>Source: SSC notice of Selection Posts Examination, Phase-XIV, 2026 (uploaded 13.04.2026), ssc.gov.in.</i></p>"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

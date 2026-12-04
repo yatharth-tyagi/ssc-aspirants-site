@@ -59,9 +59,13 @@ ${same.length ? `<section class="card" style="margin-top:16px"><h2 style="font-s
     const name = list[0].topic || list[0].subject, pages = Math.ceil(list.length / PER), p = Math.min(pages, Math.max(1, +url.searchParams.get("p") || 1));
     const main = `<p class="qa-crumb"><a href="home.html">Home</a> › <a href="q/">Questions</a> › ${E(name)}</p>
 <section class="card"><div class="sec-head"><h2>${E(name)} – questions with answers</h2><p>${list.length} question${list.length === 1 ? "" : "s"} with answers and solutions</p></div>
-<ul class="qa-list">${list.slice((p - 1) * PER, p * PER).map(x => `<li><a href="q/${E(x.slug)}">${E(x.q.replace(/\s+/g, " ").slice(0, 160))}</a></li>`).join("")}</ul>
-${pages > 1 ? `<nav class="qa-pager">${p > 1 ? `<a class="btn btn-out" href="q/?t=${encodeURIComponent(t)}&p=${p - 1}">← Previous</a>` : ""}<span class="muted" style="align-self:center">Page ${p} of ${pages}</span>${p < pages ? `<a class="btn btn-out" href="q/?t=${encodeURIComponent(t)}&p=${p + 1}">Next →</a>` : ""}</nav>` : ""}</section>`;
-    return shell(env, request, { title: `${name} questions with answers`, desc: `${list.length} ${name} questions for SSC exams with answers and solutions – free.`, canonical: `${origin}/q/?t=${encodeURIComponent(t)}${p > 1 ? "&p=" + p : ""}`, main });
+${B.intros.get(t) ? `<p class="qa-intro">${E(B.intros.get(t))}</p>` : ""}
+<p class="fr-noprint" style="margin:0 0 12px"><button class="btn btn-out" type="button" onclick="FREE.pdf()">⬇ Download PDF</button></p>
+${list.slice((p - 1) * PER, p * PER).map((x, n) => `<article class="qa-item"><h3><span>Q${(p - 1) * PER + n + 1}.</span> <a href="q/${E(x.slug)}">${E(x.q)}</a></h3>
+<ol class="qa-opts">${x.opts.map((o, k) => `<li class="${k === x.a ? "ok" : ""}"><b>${L(k)}</b><span>${E(o)}</span></li>`).join("")}</ol>
+<p class="qa-ans">Answer: ${E(L(x.a) + ". " + x.opts[x.a])}</p>${x.why ? `<div class="qa-sol">${E(x.why)}</div>` : ""}</article>`).join("")}
+${pages > 1 ? `<nav class="qa-pager fr-noprint">${p > 1 ? `<a class="btn btn-out" href="q/?t=${encodeURIComponent(t)}&p=${p - 1}">← Previous</a>` : ""}<span class="muted" style="align-self:center">Page ${p} of ${pages}</span>${p < pages ? `<a class="btn btn-out" href="q/?t=${encodeURIComponent(t)}&p=${p + 1}">Next →</a>` : ""}</nav>` : ""}</section>`;
+    return shell(env, request, { title: `${name} MCQ questions with answers`, desc: (B.intros.get(t) || `${list.length} ${name} MCQ questions for SSC exams with answers and solutions – free, with PDF.`).slice(0, 158), canonical: `${origin}/q/?t=${encodeURIComponent(t)}${p > 1 ? "&p=" + p : ""}`, main });
   }
 
   // ---------- all subjects and topics ----------

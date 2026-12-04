@@ -933,7 +933,7 @@
   const NAVD = (window.SSC_NAV_DEF || []).map(([h, n]) => [h, n]);
   let navRows = [];
   function drawWebsite() {
-    const FREEP = [["free.html", "Free Resources"], ["calculation-booster.html", "Calculation booster"], ["calendar.html", "Exam calendar"], ["exam-guide.html", "Exam guides"], ["cutoffs.html", "Cut-offs"], ["physical-test.html", "Physical test"], ["age-calculator.html", "Age calculator"], ["salary-calculator.html", "Salary calculator"], ["current-affairs.html", "Current affairs"], ["quizzes.html", "Topic quizzes"], ["gk.html", "Static GK"], ["vocab.html", "Word of the day"], ["formulas.html", "Formulas"], ["typing-test.html", "Typing test"], ["study-planner.html", "Study planner"], ["blog.html", "Blog"]];
+    const FREEP = [["free.html", "Free Resources"], ["calculation-booster.html", "Calculation booster"], ["calendar.html", "Exam calendar"], ["exam-guide.html", "Exam guides"], ["cutoffs.html", "Cut-offs"], ["physical-test.html", "Physical test"], ["age-calculator.html", "Age calculator"], ["salary-calculator.html", "Salary calculator"], ["current-affairs.html", "Current affairs"], ["quizzes.html", "Topic quizzes"], ["gk.html", "Static GK"], ["vocab.html", "Word of the day"], ["formulas.html", "Formulas"], ["typing-test.html", "Typing test"], ["study-planner.html", "Study planner"], ["blog.html", "Blog"], ["papers.html", "Question papers"]];
     const seen = new Set(), pages = [...NAVD.filter(([h]) => !h.includes("#")), ["privacy.html", "Privacy Policy"], ["terms.html", "Terms of Use"], ["contact.html", "Contact"], ["account.html", "Account details"], ...FREEP, ...D.EXAMS.map(x => [x.page || "exam.html?e=" + x.id, x.name + " page"])]
       .filter(([u]) => !seen.has(u) && seen.add(u));
     const edited = (D.SITE.pages || {});

@@ -32,11 +32,11 @@ window.CALENDAR = {
   {
    "exam": "Combined Higher Secondary (CHSL) 2026",
    "stage": "Tier-I (CBE)",
-   "adv": "April 2026",
-   "close": "May 2026",
-   "when": "30 Nov – 31 Dec 2026",
-   "status": "Dates announced (notice 01.10.2026)",
-   "link": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_01102026.pdf"
+   "adv": "07.09.2026",
+   "close": "07.10.2026",
+   "when": "03 Dec – 31 Dec 2026",
+   "status": "Exam dates fixed (notice 23.11.2026)",
+   "link": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/notice_23112026.pdf"
   },
   {
    "exam": "Stenographer Grade 'C' & 'D' 2026",

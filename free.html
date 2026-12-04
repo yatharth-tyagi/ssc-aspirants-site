@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1E1B6B"><link rel="apple-touch-icon" href="assets/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Mukta:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="assets/site.css?v=2612032144">
+<link rel="stylesheet" href="assets/site.css?v=2612040920">
 
 <script>document.documentElement.classList.add("no-anim");try{document.documentElement.dataset.read=localStorage.getItem("ssc-read")==="dark"?"dark":"light";document.documentElement.style.setProperty("--scale",localStorage.getItem("ssc-scale")||1)}catch(e){}</script>
 </head>
@@ -20,14 +20,16 @@
 <div data-join></div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script src="data/cpages.js"></script>
 <script src="data/exams.js"></script>
 <script src="data/site.js"></script>
-<script src="assets/site.js?v=2612032144"></script>
-<script src="assets/free.js?v=2612032144"></script>
+<script src="assets/site.js?v=2612040920"></script>
+<script src="assets/free.js?v=2612040920"></script>
 <script>
 {
 const E=FREE.esc;
 const L=[["calendar.html","Exam calendar","Notification, form and exam months of all SSC exams","Calendar","calendar","#1D4ED8"],
+["papers.html","Question papers (PDF)","Previous year question papers of SSC exams – free PDFs, exam-wise and year-wise","PDFs","scroll","#B45309"],
 ["exam-guide.html","Exam guides","Syllabus, pattern, eligibility, salary and selection – exam by exam","Guides","book","#1E1B6B"],
 ["cutoffs.html","Previous year cut-offs","Category-wise and state-wise cut-off marks","Cut-offs","chart","#0F766E"],
 ["physical-test.html","Physical test guide","Height, chest and race standards for GD, CPO and more","Physical","run","#9F1239"],
@@ -42,6 +44,8 @@ const L=[["calendar.html","Exam calendar","Notification, form and exam months of
 ["typing-test.html","Typing test","English and Hindi typing practice with speed and accuracy","Skill test","keyboard","#7C3AED"],
 ["study-planner.html","Study planner","Your day-by-day timetable till the exam","Planner","clipboard","#047857"],
 ["blog.html","Blog","Strategy, exam news and how-to-prepare articles","Articles","pen","#9A3412"]];
+// pages made in Admin → Free pages → My pages
+for(const p of FREE.visible(window.CPAGES)) L.push(["page.html?p="+encodeURIComponent(p.id),p.title,p.summary||"",p.tag||"Article","pen","#7C3AED"]);
 document.getElementById("hub").innerHTML=L.map(([h,t,s,k,ic,col])=>`<a class="card fr-card" href="${h}"><span style="display:flex;gap:10px;align-items:center">${SSCIcons.named(ic,col,40)}<span class="k">${E(k)}</span></span><b>${E(t)}</b><span class="muted">${E(s)}</span></a>`).join("");
 }
 </script>

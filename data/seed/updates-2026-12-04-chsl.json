@@ -1,0 +1,75 @@
+{
+ "lists": {
+  "data/jobs.js": {
+   "name": "JOBS",
+   "fix": [
+    {
+     "id": "ssc-chsl-2026-tier1-dates",
+     "was": [
+      [
+       "Tier-I exam starts",
+       "2026-11-30"
+      ],
+      [
+       "Tier-I exam ends",
+       "2026-12-31"
+      ]
+     ],
+     "item": {
+      "id": "ssc-chsl-2026-tier1-dates",
+      "cat": "date",
+      "title": "SSC CHSL 2026 (Tier-I) – exam from 03 Dec to 31 Dec 2026",
+      "org": "Staff Selection Commission",
+      "group": "SSC",
+      "posted": "2026-11-23",
+      "dates": [
+       [
+        "Tier-I exam starts",
+        "2026-12-03"
+       ],
+       [
+        "Tier-I exam ends",
+        "2026-12-31"
+       ]
+      ],
+      "desc": "Combined Higher Secondary (10+2) Level Examination, 2026 (CBE) (Tier-I) is scheduled to be held from 03.12.2026 to 31.12.2026. Candidates can see their exam city by logging in on ssc.gov.in; the Admission Certificate comes about 2–3 days before the exam date. Notice dated 23.11.2026 (this replaces the earlier proposed dates of 30 November to 31 December, 2026).",
+      "links": [
+       [
+        "Official notice (PDF)",
+        "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/notice_23112026.pdf"
+       ],
+       [
+        "SSC website",
+        "https://ssc.gov.in/"
+       ]
+      ]
+     }
+    }
+   ]
+  }
+ },
+ "rowfix": {
+  "data/calendar.js": {
+   "name": "CALENDAR",
+   "root": "rows",
+   "fix": [
+    {
+     "match": {
+      "exam": "Combined Higher Secondary (CHSL) 2026",
+      "stage": "Tier-I (CBE)"
+     },
+     "was": {
+      "when": "30 Nov – 31 Dec 2026"
+     },
+     "set": {
+      "adv": "07.09.2026",
+      "close": "07.10.2026",
+      "when": "03 Dec – 31 Dec 2026",
+      "status": "Exam dates fixed (notice 23.11.2026)",
+      "link": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/notice_23112026.pdf"
+     }
+    }
+   ]
+  }
+ }
+}
