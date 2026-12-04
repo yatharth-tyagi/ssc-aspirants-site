@@ -1,0 +1,304 @@
+{
+ "lists": {
+  "data/jobs.js": {
+   "name": "JOBS",
+   "add": [
+    {
+     "id": "ssc-chsl-2026-tier1-dates",
+     "cat": "date",
+     "title": "SSC CHSL 2026 (Tier-I) – exam from 30 Nov to 31 Dec 2026",
+     "org": "Staff Selection Commission",
+     "group": "SSC",
+     "posted": "2026-10-01",
+     "dates": [
+      [
+       "Tier-I (CBE)",
+       "30th November to 31st December, 2026"
+      ]
+     ],
+     "desc": "The Commission decided to conduct the Combined Higher Secondary (10+2) Level Examination, 2026 (Tier-I) as per this schedule. The dates are proposed – check the SSC website regularly for updates. Notice dated 01.10.2026.",
+     "links": [
+      [
+       "Official notice (PDF)",
+       "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_01102026.pdf"
+      ],
+      [
+       "SSC website",
+       "https://ssc.gov.in/"
+      ]
+     ]
+    },
+    {
+     "id": "ssc-je-2026-revised-dates",
+     "cat": "date",
+     "title": "SSC JE 2026 (Paper-I) – revised exam dates",
+     "org": "Staff Selection Commission",
+     "group": "SSC",
+     "posted": "2026-10-26",
+     "dates": [
+      [
+       "Paper-I (CBE)",
+       "02nd to 06th November, 2026 and 30th November to 01st December, 2026"
+      ]
+     ],
+     "desc": "Corrigendum dated 26.10.2026 to the Important Notice of 01.10.2026: revised proposed dates for the Junior Engineer Examination, 2026 (Paper-I).",
+     "links": [
+      [
+       "Official notice (PDF)",
+       "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Important%20notice_revised_dated_26_10_2026.pdf"
+      ],
+      [
+       "SSC website",
+       "https://ssc.gov.in/"
+      ]
+     ]
+    },
+    {
+     "id": "ssc-cpo-2026-reexam",
+     "cat": "date",
+     "title": "SSC SI (Delhi Police & CAPFs) 2026 Paper-1 – re-exam for Shift-I of 26.11.2026 on 02.12.2026",
+     "org": "Staff Selection Commission",
+     "group": "SSC",
+     "posted": "2026-11-27",
+     "dates": [
+      [
+       "Exam (revised)",
+       "23rd to 28th November, 2026"
+      ],
+      [
+       "Re-exam (Shift-I of 26.11.2026 only)",
+       "2nd December, 2026"
+      ]
+     ],
+     "desc": "Questions were repeated in the Shift-I paper of 26.11.2026, so that shift was cancelled. Candidates of that shift had a re-exam on 2nd December, 2026; venue details and Admission Certificates were on the SSC website from 28.11.2026. Notice dated 27.11.2026.",
+     "links": [
+      [
+       "Official notice (PDF)",
+       "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_for_re-exam_SICPO_2026_27112026.pdf"
+      ],
+      [
+       "SSC website",
+       "https://ssc.gov.in/"
+      ]
+     ]
+    },
+    {
+     "id": "ssc-steno-c-ldce-2026",
+     "cat": "job",
+     "title": "Grade 'C' Stenographers Limited Departmental Competitive Examination 2026 (for serving employees)",
+     "org": "Staff Selection Commission",
+     "group": "SSC",
+     "posted": "2026-11-17",
+     "dates": [
+      [
+       "Apply online",
+       "17.11.2026 to 08.12.2026"
+      ],
+      [
+       "Last date",
+       "08.12.2026 (2300 hours)"
+      ],
+      [
+       "Exam (CBE)",
+       "Feb–Mar 2027, Delhi-NCR only"
+      ]
+     ],
+     "desc": "A departmental exam only for eligible serving Stenographers (not an open recruitment), for additions to the Select List of Grade 'C' Stenographers. Check eligibility in the official notice.",
+     "links": [
+      [
+       "Official notice (PDF)",
+       "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_STENO-LDC_2026.pdf"
+      ],
+      [
+       "SSC website",
+       "https://ssc.gov.in/"
+      ]
+     ]
+    },
+    {
+     "id": "ssc-chsl-2025-tier2-final-key",
+     "cat": "key",
+     "title": "SSC CHSL 2025 (Tier-II) – Final answer keys, response sheets and marks",
+     "org": "Staff Selection Commission",
+     "group": "SSC",
+     "posted": "2026-11-17",
+     "dates": [
+      [
+       "Open from",
+       "17.11.2026 (23:00 hrs)"
+      ],
+      [
+       "Open till",
+       "16.12.2026 (23:00 hrs)"
+      ]
+     ],
+     "desc": "Candidates can see the final answer keys, their response sheets and marks of the Combined Higher Secondary (10+2) Level Examination, 2025 (Tier-II) by logging in with their Registered ID and Password. Notice dated 17.11.2026.",
+     "links": [
+      [
+       "Official notice (PDF)",
+       "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/answer_key_17112026.pdf"
+      ],
+      [
+       "SSC website",
+       "https://ssc.gov.in/"
+      ]
+     ]
+    },
+    {
+     "id": "ssc-je-2026-paper1-tentative-key",
+     "cat": "key",
+     "title": "SSC JE 2026 (Paper-I) – Tentative answer keys",
+     "org": "Staff Selection Commission",
+     "group": "SSC",
+     "posted": "2026-11-19",
+     "dates": [
+      [
+       "Challenge window",
+       "19.11.2026 (06:00 PM) to 22.11.2026 (06:00 PM) – closed"
+      ],
+      [
+       "Fee",
+       "Rs. 50/- per question"
+      ]
+     ],
+     "desc": "Tentative answer keys of the Junior Engineer Examination, 2026 (Paper-I) were uploaded. The window to challenge answers is now closed. The key for Electronics & Telecommunication Engineering is to come separately – check the official notice. Notice dated 19.11.2026.",
+     "links": [
+      [
+       "Official notice (PDF)",
+       "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Tentative%20answer%20key%20of%20JE_2026_P_1_19112026.pdf"
+      ],
+      [
+       "SSC website",
+       "https://ssc.gov.in/"
+      ]
+     ]
+    },
+    {
+     "id": "ssc-gd-2026-final-key-marks",
+     "cat": "key",
+     "title": "SSC GD Constable 2026 – Final answer keys and marks",
+     "org": "Staff Selection Commission",
+     "group": "SSC",
+     "posted": "2026-11-03",
+     "dates": [
+      [
+       "Result declared",
+       "12.10.2026"
+      ],
+      [
+       "Keys and marks open",
+       "03.11.2026 (1700 hrs) to 17.11.2026 (1700 hrs) – closed"
+      ]
+     ],
+     "desc": "Final answer keys, response sheets and marks of the Constable (GD) in CAPFs and SSF, and Rifleman (GD) in Assam Rifles Examination, 2026 were available from 03.11.2026 to 17.11.2026. This window is now closed. Notice dated 03.11.2026.",
+     "links": [
+      [
+       "Official notice (PDF)",
+       "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/writeup_03112026.pdf"
+      ],
+      [
+       "SSC website",
+       "https://ssc.gov.in/"
+      ]
+     ]
+    }
+   ],
+   "removeSamples": true
+  }
+ },
+ "files": {
+  "data/calendar.js": {
+   "name": "CALENDAR",
+   "value": {
+    "note": "From the SSC Tentative Calendar of Examinations 2026-27 and later official SSC notices (ssc.gov.in). Rows marked 'Dates announced' come from an official notice; the rest are tentative. SSC often changes dates – always check the latest notice on ssc.gov.in.",
+    "updated": "2026-12-04",
+    "rows": [
+     {
+      "exam": "Combined Graduate Level (CGL) 2026",
+      "stage": "Tier-I (CBE)",
+      "adv": "March 2026",
+      "close": "April 2026",
+      "when": "May – June 2026",
+      "status": "Tentative"
+     },
+     {
+      "exam": "Junior Engineer (Civil, Mechanical & Electrical) 2026",
+      "stage": "Paper-I (CBE)",
+      "adv": "March 2026",
+      "close": "April 2026",
+      "when": "02–06 Nov 2026 and 30 Nov – 01 Dec 2026",
+      "status": "Dates announced (revised notice 26.10.2026)",
+      "link": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Important%20notice_revised_dated_26_10_2026.pdf"
+     },
+     {
+      "exam": "Selection Post Phase-XIV 2026",
+      "stage": "CBE",
+      "adv": "March 2026",
+      "close": "April 2026",
+      "when": "May – July 2026",
+      "status": "Tentative"
+     },
+     {
+      "exam": "Combined Higher Secondary (CHSL) 2026",
+      "stage": "Tier-I (CBE)",
+      "adv": "April 2026",
+      "close": "May 2026",
+      "when": "30 Nov – 31 Dec 2026",
+      "status": "Dates announced (notice 01.10.2026)",
+      "link": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_01102026.pdf"
+     },
+     {
+      "exam": "Stenographer Grade 'C' & 'D' 2026",
+      "stage": "CBE",
+      "adv": "April 2026",
+      "close": "May 2026",
+      "when": "August – September 2026",
+      "status": "Tentative"
+     },
+     {
+      "exam": "Combined Hindi Translators 2026",
+      "stage": "Paper-I (CBE)",
+      "adv": "April 2026",
+      "close": "May 2026",
+      "when": "August – September 2026",
+      "status": "Tentative"
+     },
+     {
+      "exam": "MTS (Non-Technical) & Havaldar (CBIC & CBN) 2026",
+      "stage": "CBE",
+      "adv": "June 2026",
+      "close": "July 2026",
+      "when": "September – November 2026",
+      "status": "Tentative"
+     },
+     {
+      "exam": "Sub-Inspector in Delhi Police & CAPFs (CPO) 2026",
+      "stage": "Paper-I (CBE)",
+      "adv": "May 2026",
+      "close": "June 2026",
+      "when": "23–28 Nov 2026 (re-exam for Shift-I of 26.11.2026 held on 02.12.2026)",
+      "status": "Dates announced (notices 26.10.2026 and 27.11.2026)",
+      "link": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_for_re-exam_SICPO_2026_27112026.pdf"
+     },
+     {
+      "exam": "Constable (GD) in CAPFs, NIA, SSF & Rifleman (GD) in Assam Rifles 2027",
+      "stage": "CBE",
+      "adv": "September 2026",
+      "close": "October 2026",
+      "when": "January – March 2027",
+      "status": "Tentative – check ssc.gov.in for the notification"
+     },
+     {
+      "exam": "Grade 'C' Stenographers Limited Departmental Competitive Examination 2026 (departmental)",
+      "stage": "CBE",
+      "adv": "17.11.2026",
+      "close": "08.12.2026 (23:00 hrs)",
+      "when": "Feb – Mar 2027 (Delhi-NCR only)",
+      "status": "Applications open",
+      "link": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_STENO-LDC_2026.pdf"
+     }
+    ]
+   }
+  }
+ }
+}

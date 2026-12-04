@@ -231,6 +231,25 @@ async function addPack(env, origin, P, by) {
       env.DB.prepare("INSERT INTO chist (path, item, body, at, by, msg) VALUES (?, ?, ?, ?, ?, ?)").bind(path, id, JSON.stringify(add[id]), Date.now(), "Starting content", "Starting content added – " + String(add[id].title || id).slice(0, 60))]);
     for (let i = 0; i < st.length; i += 50) await env.DB.batch(st.slice(i, i + 50));
   }
+  // list files (jobs, what's new …): { "lists": { "data/jobs.js": { "name": "JOBS", "add": [ {id …} ], "removeSamples": true } } }
+  for (const path in P.lists || {}) {
+    const L = P.lists[path]; if (!/^data\/[\w-]+\.js$/.test(path) || !/^[A-Z_]+$/.test(L.name || "")) continue;
+    const text = await getTextRaw(env, origin, path); let head = "", value = [];
+    if (text) { try { ({ head, value } = parseData(text, L.name)); } catch (e) { continue; } }
+    if (!Array.isArray(value)) continue;
+    if (L.removeSamples) value = value.filter(x => !(x && /^sample-/.test(x.id || "") && /^Sample:/.test(x.title || "")));
+    const have = new Set(value.map(x => x && x.id));
+    const add = (L.add || []).filter(x => x && x.id && !have.has(x.id));
+    await putText(env, origin, path, build(head, L.name, [...add, ...value]), by, "Starting content: " + by);
+  }
+  // whole files that the owner has not edited on the server yet: { "files": { "data/calendar.js": { "name": "CALENDAR", "value": {…} } } }
+  for (const path in P.files || {}) {
+    const F = P.files[path]; if (!/^data\/[\w-]+\.js$/.test(path) || !/^[A-Z_]+$/.test(F.name || "") || F.value == null) continue;
+    if (await env.DB.prepare("SELECT 1 FROM cfile WHERE path = ?").bind(path).first()) continue; // edited in Admin – keep the owner's version
+    const text = await staticText(env, origin, path); let head = "";
+    if (text) { try { head = parseData(text, F.name).head; } catch (e) {} }
+    await putText(env, origin, path, build(head, F.name, F.value), by, "Starting content: " + by);
+  }
   if (P.chapters) {
     const path = "data/subjects.js", text = await getTextRaw(env, origin, path); if (!text) return;
     const { head, value } = parseData(text, "SUBJECTS");
