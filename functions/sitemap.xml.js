@@ -2,6 +2,7 @@ import { fetchData } from "./_lib/store.js";
 // /sitemap.xml – the list of pages Google should know about. Built from the data files, so new notes,
 // tests, test series, blog posts and free pages appear in it by themselves.
 import { readData } from "./_lib/data.js";
+import { bank } from "./_lib/qbank.js";
 
 const STATIC = ["home", "jobs", "courses", "series", "live-tests", "notes", "rank-calculator", "free", "calendar",
   "exam-guide", "cutoffs", "physical-test", "age-calculator", "salary-calculator", "current-affairs", "quizzes", "gk", "vocab", "formulas",
@@ -26,6 +27,10 @@ export async function onRequestGet({ request, env }) {
   for (const q of quizzes || []) if (q && !q.hide) urls.add(`${base}/quizzes.html?q=${encodeURIComponent(q.id)}`);
   for (const l of gk || []) if (l && !l.hide) urls.add(`${base}/gk.html?l=${encodeURIComponent(l.id)}`);
   for (const f of formulas || []) if (f && !f.hide) urls.add(`${base}/formulas.html?f=${encodeURIComponent(f.id)}`);
+  // free question pages (one page per question, and one per topic)
+  try { const B = await bank(env, request); if (!B.off) { if (B.list.length) urls.add(`${base}/q/`); const tp = new Set();
+    for (const q of B.list.slice(0, 45000)) { urls.add(`${base}/q/${q.slug}`); tp.add(B.topicSlug(q.topic || q.subject)); }
+    for (const t of tp) urls.add(`${base}/q/?t=${encodeURIComponent(t)}`); } } catch (e) {}
   const body = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[...urls].map(u => `  <url><loc>${x(u)}</loc></url>`).join("\n")}\n</urlset>\n`;
   return new Response(body, { headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
 }

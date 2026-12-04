@@ -17,6 +17,8 @@ const OPEN = [/^\/login(\.html)?\/?$/, /^\/admin-login(\.html)?\/?$/, /^\/api\/a
   /^\/(free|exam-guide|cutoffs|physical-test|age-calculator|salary-calculator|current-affairs|quizzes|gk|vocab|formulas|typing-test|calculation-booster|study-planner|blog)(\.html)?\/?$/,
   /^\/data\/(guides|cutoffs|physical|age-rules|pay|ca|quizzes|gk|vocab|formulas|typing|planner|blog|series|calendar)\.js$/, /^\/(series|calendar)(\.html)?\/?$/, /^\/assets\/uploads\/free-[^/]+$/, /^\/assets\/uploads\/series-[^/]+\.(png|jpe?g|gif|webp)$/i,
   // install-as-app files
+  // free question pages (functions/q/) and their page design
+  /^\/q(\/.*)?$/, /^\/q-page(\.html)?$/,
   /^\/manifest\.webmanifest$/, /^\/sw\.js$/, /^\/offline(\.html)?\/?$/];
 // drafts of notes are only for admins
 const ADMIN_FILES = [/^\/data\/docs\//];

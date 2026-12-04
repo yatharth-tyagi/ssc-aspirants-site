@@ -801,7 +801,7 @@
     fillExamSel(); if (P.exam && [...$("tExam").options].some(o => o.value === P.exam)) $("tExam").value = P.exam; fillTierSel(P.tier || "");
     $("tType").value = P.type || "Full mock test"; typeUi();
     ["tTitle", "tYear", "tShift"].forEach(k => $(k).value = ""); $("tMin").value = 60; $("tPlus").value = 2; $("tMinus").value = 0.5;
-    $("tLive").checked = true; $("tSect").checked = false; $("tStrict").checked = false; whenSet("tWhen", null);
+    $("tLive").checked = true; $("tSect").checked = false; $("tStrict").checked = false; $("tPub").checked = false; whenSet("tWhen", null);
     fillSubjSel("");
     if (curTier() && !isTeacher()) $("tPreset").click(); else { drawSecs(); drawQs(); }
     // suggested name, e.g. "SSC GD – Full mock test 2" (change it if you like)
@@ -815,7 +815,7 @@
     $("tType").value = t.type; typeUi(); if (t.section) fillSecPick(t.section); fillSubjSel(t.subject || "");
     $("tFormTitle").textContent = "Edit test"; $("tTitle").value = t.title; $("tYear").value = t.year || ""; $("tShift").value = t.shift || "";
     $("tMin").value = t.minutes; $("tPlus").value = t.plus; $("tMinus").value = t.minus; $("tLive").checked = D.LIVE.some(l => l.link === "test.html?id=" + id);
-    $("tSect").checked = !!t.sectional; $("tStrict").checked = !!t.strict; whenSet("tWhen", t.publishAt);
+    $("tSect").checked = !!t.sectional; $("tStrict").checked = !!t.strict; $("tPub").checked = t.publicQs === true || (t.publicQs === undefined && !!t.free); whenSet("tWhen", t.publishAt);
     const names = t.sections && t.sections.length ? t.sections.map(s => s.name) : [...new Set(tQs.map(q => q.section).filter(Boolean))];
     tSecs = names.map(n => ({ name: n, minutes: ((t.sections || []).find(s => s.name === n) || {}).minutes || 0, n: (t.plan || {})[n] || 0 }));
     $("tOpen").href = "test.html?id=" + encodeURIComponent(id); $("tOpen").hidden = false;
@@ -835,6 +835,7 @@
     if (type === "Section-wise test") t.section = $("tSecPick").value;
     if (type === "PYQ paper") { if ($("tYear").value.trim()) t.year = $("tYear").value.trim(); if ($("tShift").value.trim()) t.shift = $("tShift").value.trim(); }
     if ($("tStrict").checked) t.strict = true;
+    t.publicQs = $("tPub").checked;
     const tw = whenVal("tWhen"); if (tw && tw > Date.now()) t.publishAt = tw;
     const order = tSecs.map(s => s.name); qs.sort((a, b) => { const x = order.indexOf(a.section), y = order.indexOf(b.section); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y); });
     if (tSecs.length) t.plan = Object.fromEntries(tSecs.filter(s => s.n).map(s => [s.name, s.n]));
