@@ -12,8 +12,12 @@
      "posted": "2026-10-01",
      "dates": [
       [
-       "Tier-I (CBE)",
-       "30th November to 31st December, 2026"
+       "Tier-I exam starts",
+       "2026-11-30"
+      ],
+      [
+       "Tier-I exam ends",
+       "2026-12-31"
       ]
      ],
      "desc": "The Commission decided to conduct the Combined Higher Secondary (10+2) Level Examination, 2026 (Tier-I) as per this schedule. The dates are proposed – check the SSC website regularly for updates. Notice dated 01.10.2026.",
@@ -37,8 +41,20 @@
      "posted": "2026-10-26",
      "dates": [
       [
-       "Paper-I (CBE)",
-       "02nd to 06th November, 2026 and 30th November to 01st December, 2026"
+       "Paper-I (1st spell) starts",
+       "2026-11-02"
+      ],
+      [
+       "Paper-I (1st spell) ends",
+       "2026-11-06"
+      ],
+      [
+       "Paper-I (2nd spell) starts",
+       "2026-11-30"
+      ],
+      [
+       "Paper-I (2nd spell) ends",
+       "2026-12-01"
       ]
      ],
      "desc": "Corrigendum dated 26.10.2026 to the Important Notice of 01.10.2026: revised proposed dates for the Junior Engineer Examination, 2026 (Paper-I).",
@@ -62,12 +78,16 @@
      "posted": "2026-11-27",
      "dates": [
       [
-       "Exam (revised)",
-       "23rd to 28th November, 2026"
+       "Paper-1 starts (revised)",
+       "2026-11-23"
       ],
       [
-       "Re-exam (Shift-I of 26.11.2026 only)",
-       "2nd December, 2026"
+       "Paper-1 ends (revised)",
+       "2026-11-28"
+      ],
+      [
+       "Re-exam for Shift-I of 26.11.2026",
+       "2026-12-02"
       ]
      ],
      "desc": "Questions were repeated in the Shift-I paper of 26.11.2026, so that shift was cancelled. Candidates of that shift had a re-exam on 2nd December, 2026; venue details and Admission Certificates were on the SSC website from 28.11.2026. Notice dated 27.11.2026.",
@@ -91,16 +111,16 @@
      "posted": "2026-11-17",
      "dates": [
       [
-       "Apply online",
-       "17.11.2026 to 08.12.2026"
+       "Apply online from",
+       "2026-11-17"
       ],
       [
-       "Last date",
-       "08.12.2026 (2300 hours)"
+       "Last date to apply (23:00 hrs)",
+       "2026-12-08"
       ],
       [
-       "Exam (CBE)",
-       "Feb–Mar 2027, Delhi-NCR only"
+       "Exam (CBE, Delhi-NCR)",
+       "Feb–Mar 2027"
       ]
      ],
      "desc": "A departmental exam only for eligible serving Stenographers (not an open recruitment), for additions to the Select List of Grade 'C' Stenographers. Check eligibility in the official notice.",
@@ -124,12 +144,12 @@
      "posted": "2026-11-17",
      "dates": [
       [
-       "Open from",
-       "17.11.2026 (23:00 hrs)"
+       "Keys and marks open from",
+       "2026-11-17"
       ],
       [
-       "Open till",
-       "16.12.2026 (23:00 hrs)"
+       "Keys and marks open till (23:00 hrs)",
+       "2026-12-16"
       ]
      ],
      "desc": "Candidates can see the final answer keys, their response sheets and marks of the Combined Higher Secondary (10+2) Level Examination, 2025 (Tier-II) by logging in with their Registered ID and Password. Notice dated 17.11.2026.",
@@ -153,11 +173,15 @@
      "posted": "2026-11-19",
      "dates": [
       [
-       "Challenge window",
-       "19.11.2026 (06:00 PM) to 22.11.2026 (06:00 PM) – closed"
+       "Challenge window opens",
+       "2026-11-19"
       ],
       [
-       "Fee",
+       "Challenge window closes (06:00 PM)",
+       "2026-11-22"
+      ],
+      [
+       "Challenge fee",
        "Rs. 50/- per question"
       ]
      ],
@@ -183,11 +207,15 @@
      "dates": [
       [
        "Result declared",
-       "12.10.2026"
+       "2026-10-12"
       ],
       [
-       "Keys and marks open",
-       "03.11.2026 (1700 hrs) to 17.11.2026 (1700 hrs) – closed"
+       "Keys and marks open from",
+       "2026-11-03"
+      ],
+      [
+       "Keys and marks open till (1700 hrs)",
+       "2026-11-17"
       ]
      ],
      "desc": "Final answer keys, response sheets and marks of the Constable (GD) in CAPFs and SSF, and Rifleman (GD) in Assam Rifles Examination, 2026 were available from 03.11.2026 to 17.11.2026. This window is now closed. Notice dated 03.11.2026.",
