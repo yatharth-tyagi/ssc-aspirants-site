@@ -238,6 +238,8 @@ async function addPack(env, origin, P, by) {
     if (text) { try { ({ head, value } = parseData(text, L.name)); } catch (e) { continue; } }
     if (!Array.isArray(value)) continue;
     if (L.removeSamples) value = value.filter(x => !(x && /^sample-/.test(x.id || "") && /^Sample:/.test(x.title || "")));
+    // "fix": replace items with the same id (used to correct an earlier pack), only if the owner has not changed them since
+    for (const f of L.fix || []) { const i = value.findIndex(x => x && x.id === f.id); if (i >= 0 && (!f.was || JSON.stringify(value[i].dates) === JSON.stringify(f.was))) value[i] = f.item; }
     const have = new Set(value.map(x => x && x.id));
     const add = (L.add || []).filter(x => x && x.id && !have.has(x.id));
     await putText(env, origin, path, build(head, L.name, [...add, ...value]), by, "Starting content: " + by);
