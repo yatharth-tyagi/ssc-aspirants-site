@@ -36,6 +36,11 @@
       fields: [{ k: "da", l: "DA %", t: "number" }, { k: "updated", l: "DA rate from", t: "date" }, { k: "hra.X", l: "HRA % – X city", t: "number" }, { k: "hra.Y", l: "HRA % – Y city", t: "number" }, { k: "hra.Z", l: "HRA % – Z city", t: "number" },
         { k: "nps", l: "NPS % (of basic + DA)", t: "number" }, { k: "other", l: "Other monthly deductions ₹", t: "number" },
         { k: "ta", l: "Transport allowance (from level | to level | big cities ₹ | other places ₹)", t: "table", fixed: ["From level", "To level", "Big cities ₹", "Other places ₹"], obj: ["from", "to", "big", "other"], num: 1 },
+        { k: "hraMin.X", l: "Minimum HRA ₹ – X city", t: "number" }, { k: "hraMin.Y", l: "Minimum HRA ₹ – Y city", t: "number" }, { k: "hraMin.Z", l: "Minimum HRA ₹ – Z city", t: "number" },
+        { k: "empNps", l: "Government's NPS share % (shown in CTC)", t: "number" },
+        { k: "gis.A", l: "CGEGIS ₹ – Group A", t: "number" }, { k: "gis.B", l: "CGEGIS ₹ – Group B", t: "number" }, { k: "gis.C", l: "CGEGIS ₹ – Group C", t: "number" },
+        { k: "cghs", l: "CGHS contribution (from level | to level | ₹ a month)", t: "table", fixed: ["From level", "To level", "₹ a month"], obj: ["from", "to", "amt"], num: 1 },
+        { k: "tax.std", l: "Income tax – standard deduction ₹ (new regime)", t: "number" }, { k: "tax.rebate", l: "Income tax – no tax up to ₹ (rebate limit)", t: "number" }, { k: "tax.cess", l: "Income tax – cess %", t: "number" },
         { k: "note", l: "Note shown under the calculator", t: "textarea" }] },
     { id: "posts", label: "Salary posts", page: "salary-calculator.html", file: "data/pay.js", v: "PAY", root: "posts", def: { posts: [] }, sub: x => `${x.exam || ""} · Level ${x.level} · ₹${x.basic}`, name: x => x.post,
       fields: [T("post", "Post", { req: 1, wide: 1 }), T("exam", "Exam", { ph: "SSC CGL" }), { k: "level", l: "Pay level", t: "number" }, { k: "basic", l: "Starting basic pay ₹", t: "number" }, { k: "hide", l: "Hide", t: "check" }] },
@@ -60,9 +65,9 @@
     { id: "formulas", label: "Formulas & tricks", page: "formulas.html", file: "data/formulas.js", v: "FORMULAS", def: [], idFrom: "title", open: x => "formulas.html?f=" + x.id, sub: x => x.subject || "",
       note: "Formula sheets and tricks (Admin → Free pages → Formulas). html = rich text.",
       fields: [T("title", "Topic", { req: 1, wide: 1 }), T("subject", "Subject", { list: ["Mathematics", "Reasoning", "English", "General Awareness"] }), { k: "html", l: "Formulas and tricks", t: "rich" }, { k: "hide", l: "Hide", t: "check" }] },
-    { id: "typing", label: "Typing test", page: "typing-test.html", file: "data/typing.js", v: "TYPING", def: [], idFrom: "title", sub: x => `${x.lang === "hi" ? "Hindi" : "English"} · ${x.minutes || 10} min · ${(x.text || "").split(/\s+/).filter(Boolean).length} words`,
+    { id: "typing", label: "Typing test", page: "typing-test.html", file: "data/typing.js", v: "TYPING", def: [], idFrom: "title", sub: x => `${x.lang === "hi" ? "Hindi" : "English"}${x.level ? " · " + x.level : ""}${x.access === "paid" ? " · 🔒 Paid" : x.access === "soon" ? " · Coming soon" : ""} · ${x.minutes || 10} min · ${(x.text || "").split(/\s+/).filter(Boolean).length} words`,
       note: "Typing test passages (Admin → Free pages → Typing test). lang: en | hi. minutes: test time.",
-      fields: [T("title", "Passage name", { req: 1 }), { k: "lang", l: "Language", t: "select", opts: [["en", "English"], ["hi", "Hindi"]] }, { k: "minutes", l: "Time (minutes)", t: "number" }, { k: "text", l: "Passage", t: "textarea", big: 1 }, { k: "hide", l: "Hide", t: "check" }] },
+      fields: [T("title", "Passage name", { req: 1 }), { k: "lang", l: "Language", t: "select", opts: [["en", "English"], ["hi", "Hindi"]] }, { k: "minutes", l: "Time (minutes)", t: "number" }, { k: "level", l: "Level", t: "select", opts: [["easy", "Easy"], ["moderate", "Moderate"], ["hard", "Hard"]] }, { k: "access", l: "Access", t: "select", opts: [["", "Free"], ["paid", "Paid – needs subscription"], ["soon", "Coming soon"]] }, { k: "text", l: "Passage", t: "textarea", big: 1 }, { k: "hide", l: "Hide", t: "check" }] },
     { id: "planner", label: "Study planner", page: "study-planner.html", file: "data/planner.js", v: "PLANNER", def: [], idFrom: "exam", name: x => x.exam, sub: x => (x.table && x.table.rows || []).map(r => r[0]).join(", "),
       note: "Study planner (Admin → Free pages → Study planner). table rows: [subject, topics separated by ; , share %].",
       fields: [T("exam", "Exam", { req: 1 }), { k: "table", l: "Subjects (subject | topics separated by ; | share %)", t: "table", fixed: ["Subject", "Topics (separate with ;)", "Share %"] }, { k: "tips", l: "Tips under the plan", t: "rich" }, { k: "hide", l: "Hide", t: "check" }] },
@@ -74,6 +79,10 @@
       fields: [T("exam", "Exam", { req: 1, list: ["SSC CGL", "SSC CHSL", "SSC MTS", "SSC GD", "SSC CPO", "SSC Stenographer", "SSC JE", "SSC Selection Post", "SSC JHT", "Delhi Police Constable", "Delhi Police Head Constable (Ministerial)", "Delhi Police Head Constable (AWO/TPO)", "Steno LDCE"] }), { k: "year", l: "Year", t: "number" },
         T("title", "Paper name", { req: 1, wide: 1, ph: "Tier-I – 12 September 2025, Shift 1" }), { k: "kind", l: "Type", t: "select", opts: [["official", "Official (from ssc.gov.in)"], ["memory", "Memory-based (not official)"]] },
         T("lang", "Language", { list: ["English", "Hindi", "English + Hindi"] }), { k: "file", l: "PDF file (upload, or paste a link)", t: "file", accept: "application/pdf" }, T("source", "Source", { wide: 1, ph: "ssc.gov.in" }), { k: "hide", l: "Hide", t: "check" }] },
+    { id: "plans", label: "Subscription plans", page: "subscribe.html", file: "data/plans.js", v: "PLANS", root: "plans", def: { plans: [] }, idFrom: "name", name: x => x.name, sub: x => `₹${x.price || 0}${x.days ? " · " + x.days + " days" : ""}`,
+      note: "Subscription plans (Admin → Free pages → Subscription plans). Each plan: id, name, tag, price, mrp, days, features (one per line), hide.",
+      fields: [T("name", "Plan name", { req: 1, wide: 1, ph: "SSC Pass – 1 year" }), T("tag", "Tag (optional)", { ph: "Best value" }), { k: "price", l: "Price ₹", t: "number" }, { k: "mrp", l: "Cut price ₹ (optional)", t: "number" }, { k: "days", l: "Valid for (days)", t: "number" },
+        { k: "features", l: "What's included (one per line)", t: "textarea" }, { k: "hide", l: "Hide", t: "check" }] },
     { id: "cpages", label: "My pages (create a new page)", page: "free.html", file: "data/cpages.js", v: "CPAGES", def: [], idFrom: "title", open: x => "page.html?p=" + x.id, sub: x => [x.tag, x.updated].filter(Boolean).join(" · "),
       note: "Your own free pages (Admin → Free pages → My pages), e.g. Latest amendments. Each page gets its own address (page.html?p=…), a card on Free Resources and a place in the Google sitemap.",
       fields: [T("title", "Page title", { req: 1, wide: 1, ph: "Latest Constitutional Amendments" }), T("tag", "Label on the card", { ph: "Polity" }), { k: "updated", l: "Last updated on", t: "date", now: 1 }, { k: "cover", l: "Cover picture", t: "image" },
@@ -297,5 +306,14 @@
   }
   // loads when the tab is first opened (keeps the admin page quick)
   const tab = document.querySelector('#atabs [data-t="free"]'); if (tab) tab.addEventListener("click", () => { if (!init.done) init(); });
-  window.AdminFree = { init };
+  // open a section straight away (used by the "＋ Add / ✎ Edit" buttons on the student pages – admin.html?go=free&…)
+  async function open(o) {
+    const S = SECTIONS.find(x => x.id === o.sec) || SECTIONS.find(x => o.page && x.page === o.page && !x.single) || SECTIONS.find(x => o.page && x.page === o.page);
+    if (S) sec = S.id; edit = null; work = null;
+    await init(); if (!S) return;
+    const click = q => { const b = $("freeBody").querySelector(q); if (b) b.click(); };
+    if (o.isNew && !S.single) click('[data-fp="new"]');
+    else if (o.id && !S.single) { const i = coll(S).findIndex(x => x && x.id === o.id); if (i >= 0) click(`[data-fp="edit"][data-i="${i}"]`); }
+  }
+  window.AdminFree = { init, open };
 })();

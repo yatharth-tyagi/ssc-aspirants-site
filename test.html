@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1E1B6B"><link rel="apple-touch-icon" href="assets/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Mukta:wght@400;500;600;700&family=Hind:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="assets/site.css?v=2612032144">
+<link rel="stylesheet" href="assets/site.css?v=2612051012">
 <script>document.documentElement.classList.add("no-anim");try{document.documentElement.dataset.read=localStorage.getItem("ssc-read")==="dark"?"dark":"light";document.documentElement.style.setProperty("--scale",localStorage.getItem("ssc-scale")||1)}catch(e){}</script>
 <style>
 /* Test screen in the style of SSC's Eduquity CBT, Testbook and Oliveboard */
@@ -358,7 +358,7 @@ html[data-read="dark"] #intro::before,html[data-read="dark"] #result::before,htm
 <script src="data/exams.js"></script>
 <script src="data/instructions.js"></script>
 <script src="data/site.js"></script>
-<script src="assets/site.js?v=2612032144"></script>
+<script src="assets/site.js?v=2612051012"></script>
 <script>
 main: {
 const $ = id => document.getElementById(id), E = SSC.esc;
@@ -366,7 +366,7 @@ const $ = id => document.getElementById(id), E = SSC.esc;
 // test.html?id=<id> opens a test from data/tests.js; without an id it is the Indian Polity chapter test.
 const tid = new URLSearchParams(location.search).get("id");
 let T = tid && window.TESTS && TESTS[tid];
-if (T && (T.soonLock || T.seriesLock)) { const paid = T.seriesLock === "paid"; document.body.innerHTML = `<div class="screen" style="text-align:center;padding:60px 16px"><img src="assets/logo.png" alt="" width="90" style="border-radius:50%"><h1>${E(T.title || "Test")}</h1><p class="muted">${E(SSCL(paid ? "ser.paidTest" : "ser.soonTest"))}</p><p style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">${paid ? `<a class="btn btn-pri" href="series.html">${E(SSCL("ser.seeSeries"))}</a>` : ""}<a class="btn btn-out" href="series.html">See all test series</a></p></div>`; break main; }
+if (T && (T.soonLock || T.seriesLock)) { const paid = T.seriesLock === "paid"; document.body.innerHTML = `<div class="screen" style="text-align:center;padding:60px 16px"><img src="assets/logo.png" alt="" width="90" style="border-radius:50%"><h1>${E(T.title || "Test")}</h1><p class="muted">${E(SSCL(paid ? "ser.paidTest" : "ser.soonTest"))}</p><p style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">${paid ? `<a class="btn btn-pri" href="subscribe.html">${E(SSCL("ser.seeSeries"))}</a>` : ""}<a class="btn btn-out" href="series.html">See all test series</a></p></div>`; break main; }
 if (tid && !T) { document.body.innerHTML = `<div class="screen" style="text-align:center;padding:60px 16px"><img src="assets/logo.png" alt="" width="90" style="border-radius:50%"><h1>This test is not open yet</h1><p class="muted">It may be scheduled for later. Please check again soon.</p><p><a class="btn btn-pri" href="series.html">See all test series</a></p></div>`; break main; }
 if (!T) {
   const order = SUBJECTS.find(s => s.id === "polity").chapters.map(c => c.id).filter(id => NOTES[id]);
@@ -483,7 +483,7 @@ const paintLogin = u => { const r = rollOf(u); $("logRoll").textContent = r; $("
 paintLogin(null);
 $("signIn").onclick = () => { $("clog").remove(); window.scrollTo(0, 0); };
 const paintCand = d => { const u = d && d.user; if (!u) return; $("candName").textContent = u.name; paintLogin(u);
-  $("candAv").innerHTML = u.photo ? `<img src="${window.__pp ? __pp() : "/api/me/photo?v=" + u.photo}" alt="">` : E(u.name.charAt(0).toUpperCase());
+  $("candAv").innerHTML = u.photo ? `<img src="${window.__pp ? __pp() : "/api/me/photo?v=2612051000" + u.photo}" alt="">` : E(u.name.charAt(0).toUpperCase());
   const la = $("logAv"); if (la) la.innerHTML = $("candAv").innerHTML; };
 if (SSC.user !== undefined) paintCand({ user: SSC.user }); else document.addEventListener("ssc:user", e => paintCand(e.detail));
 fetch("/api/auth/me").then(r => r.ok ? r.json() : null).then(d => d && paintCand(d)).catch(() => {});

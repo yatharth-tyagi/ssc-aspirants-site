@@ -7,15 +7,15 @@ import { isStored, serve as serveStored, fetchData } from "./_lib/store.js";
 import { currentUser, currentAdmin, json, safeNext } from "./_lib/auth.js";
 import { myCourses } from "./_lib/enrol.js";
 import { stripTest, isFree } from "./_lib/tests.js";
-import { seriesLocks } from "./_lib/series.js";
+import { seriesLocks, accessLock } from "./_lib/series.js";
 
 const OPEN = [/^\/login(\.html)?\/?$/, /^\/admin-login(\.html)?\/?$/, /^\/api\/auth\//, /^\/assets\/(?!uploads\/)/, /^\/favicon/, /^\/robots\.txt$/, /^\/sitemap\.xml$/,
   /^\/(privacy|terms|contact)(\.html)?\/?$/, /^\/data\/(site|exams)\.js$/,
   // Jobs Update is open to everyone (it shows Login / Create account buttons to visitors)
   /^\/jobs(\.html)?\/?$/, /^\/data\/(jobs|instructions)\.js$/,
   // Free pages (Admin → Free pages) are open to everyone, with their data files and uploads
-  /^\/(free|page|papers|exam-guide|cutoffs|physical-test|age-calculator|salary-calculator|current-affairs|quizzes|gk|vocab|formulas|typing-test|calculation-booster|study-planner|blog)(\.html)?\/?$/,
-  /^\/data\/(guides|cutoffs|physical|age-rules|pay|ca|quizzes|gk|vocab|formulas|typing|planner|blog|series|calendar|cpages|qtopics|papers)\.js$/, /^\/(series|calendar)(\.html)?\/?$/, /^\/assets\/uploads\/free-[^/]+$/, /^\/assets\/uploads\/series-[^/]+\.(png|jpe?g|gif|webp)$/i,
+  /^\/(free|page|papers|subscribe|exam-guide|cutoffs|physical-test|age-calculator|salary-calculator|current-affairs|quizzes|gk|vocab|formulas|typing-test|calculation-booster|study-planner|blog)(\.html)?\/?$/,
+  /^\/data\/(guides|cutoffs|physical|age-rules|pay|ca|quizzes|gk|vocab|formulas|typing|planner|blog|series|calendar|cpages|qtopics|papers|plans)\.js$/, /^\/(series|calendar)(\.html)?\/?$/, /^\/assets\/uploads\/free-[^/]+$/, /^\/assets\/uploads\/series-[^/]+\.(png|jpe?g|gif|webp)$/i,
   // install-as-app files
   // free question pages (functions/q/) and their page design
   /^\/q(\/.*)?$/, /^\/q-page(\.html)?$/,
@@ -60,7 +60,7 @@ async function handle(context) {
   const { request, env } = context;
   const url = new URL(request.url);
   // content saved on the server (D1) is served from there; everything else as before
-  const next = request.method === "GET" && env.DB && isStored(url.pathname.slice(1)) ? async () => (await serveStored(env, url)) || context.next() : context.next;
+  const next = request.method === "GET" && env.DB && isStored(url.pathname.slice(1)) ? async () => (await serveStored(env, url, { cache: !/(^|;\s*)asid=/.test(request.headers.get("Cookie") || "") })) || context.next() : context.next;
   const path = url.pathname;
   const isApi = path.startsWith("/api/");
   const isAdmin = ADMIN.some(r => r.test(path));
@@ -91,6 +91,14 @@ async function handle(context) {
   // already logged in → the login page sends you on
   if (/^\/login/.test(path) && await currentUser(request, env)) return go(url, safeNext(url.searchParams.get("next")));
   if (/^\/admin-login/.test(path) && await currentAdmin(request, env)) return go(url, safeNext(url.searchParams.get("next") || "/admin"));
+  // typing passages marked Paid / Coming soon: students get the name, not the passage (Admin → Free pages → Typing test)
+  if (path === "/data/typing.js" && request.method === "GET" && !(await currentAdmin(request, env))) {
+    const res = await next();
+    try { if (res.ok) { const text = await res.text(), { head, data } = readData(text, "TYPING"), L = await seriesLocks(env, request);
+      const out = (Array.isArray(data) ? data : []).map(p => { const lk = accessLock(p, L); return lk ? { ...p, text: "", locked: lk } : p; });
+      return noStore(new Response((head || "") + "window.TYPING = " + JSON.stringify(out) + ";\n", { headers: { "Content-Type": "application/javascript; charset=utf-8" } })); } } catch (e) {}
+    return noStore(new Response("window.TYPING = [];\n", { headers: { "Content-Type": "application/javascript; charset=utf-8" } }));
+  }
   if (OPEN.some(r => r.test(path))) return next();
 
   const admin = await currentAdmin(request, env);
@@ -162,8 +170,8 @@ async function guestData(res, name, locks) {
     if (!res.ok) throw new Error("missing");
     text = await res.text();
     const { data } = readData(text, name);
-    if (name === "NOTES") for (const k in data) { const n = data[k]; if (!later(n)) out[k] = L.notes[k] ? lockNote(n, L.notes[k]) : n.soon ? soonNote(n) : n.free ? n : preview(n); }
-    if (name === "TESTS") for (const k in data) { const t = data[k]; if (t && L.tests[k]) out[k] = lockTest(t, L.tests[k]); else if (t && t.free && !t.soon && !later(t)) out[k] = t; }
+    if (name === "NOTES") for (const k in data) { const n = data[k], lk = L.notes[k] || accessLock(n, L); if (!later(n)) out[k] = lk ? lockNote(n, lk) : n.soon ? soonNote(n) : n.free ? n : preview(n); }
+    if (name === "TESTS") for (const k in data) { const t = data[k], lk = L.tests[k] || accessLock(t, L, k); if (t && lk) out[k] = lockTest(t, lk); else if (t && t.free && !t.soon && !later(t)) out[k] = t; }
     if (name === "SUBJECTS") out = data.map(s => ({ ...s, chapters: s.chapters.map(c => later(c) ? { ...c, ready: false } : c) }));
   } catch (e) {
     // the chapter list holds no notes, so if it can't be read it is sent as it is; notes and tests are never sent unread
@@ -190,9 +198,9 @@ async function hideScheduled(res, name, locks) {
   const body = text.slice(i + mark.length).trim().replace(/;\s*$/, "");
   const data = JSON.parse(body), now = Date.now(), later = o => o && o.publishAt && +o.publishAt > now;
   let out = data;
-  if (name === "NOTES") { out = {}; for (const k in data) if (!later(data[k])) out[k] = data[k] && L.notes[k] ? lockNote(data[k], L.notes[k]) : data[k] && data[k].soon ? soonNote(data[k]) : data[k]; }
+  if (name === "NOTES") { out = {}; for (const k in data) if (!later(data[k])) { const lk = L.notes[k] || accessLock(data[k], L); out[k] = data[k] && lk ? lockNote(data[k], lk) : data[k] && data[k].soon ? soonNote(data[k]) : data[k]; } }
   // tests: no answers or solutions for students (they come from /api/tests/key after submitting); Free tests stay complete
-  if (name === "TESTS") { out = {}; for (const k in data) if (!later(data[k])) { const t = data[k]; out[k] = t && L.tests[k] ? lockTest(t, L.tests[k]) : t && t.soon ? soonTest(t) : t && !isFree(t) ? stripTest(t) : t; } }
+  if (name === "TESTS") { out = {}; for (const k in data) if (!later(data[k])) { const t = data[k]; const lk = L.tests[k] || accessLock(t, L, k); out[k] = t && lk ? lockTest(t, lk) : t && t.soon ? soonTest(t) : t && !isFree(t) ? stripTest(t) : t; } }
   // scheduled live tests stay in the list as "Upcoming" (name, time and size only – the test itself opens at its time)
   if (name === "LIVE_TESTS") out = data.map(x => later(x) ? { name: x.name, type: x.type, exams: x.exams, questions: x.questions, minutes: x.minutes, marking: x.marking, publishAt: x.publishAt, upcoming: true } : x);
   if (name === "SUBJECTS") out = data.map(s => ({ ...s, chapters: s.chapters.map(c => later(c) ? { ...c, ready: false } : c) }));

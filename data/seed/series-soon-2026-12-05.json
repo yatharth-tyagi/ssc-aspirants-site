@@ -1,0 +1,121 @@
+{
+ "rowfix": {
+  "data/series.js": {
+   "name": "SERIES",
+   "root": "list",
+   "top": {
+    "openPaid": true
+   },
+   "fix": [
+    {
+     "match": {
+      "exam": "cgl",
+      "subject": null
+     },
+     "set": {
+      "status": "soon"
+     }
+    },
+    {
+     "match": {
+      "exam": "chsl",
+      "subject": null
+     },
+     "set": {
+      "status": "soon"
+     }
+    },
+    {
+     "match": {
+      "exam": "mts",
+      "subject": null
+     },
+     "set": {
+      "status": "soon"
+     }
+    },
+    {
+     "match": {
+      "exam": "gd",
+      "subject": null
+     },
+     "set": {
+      "status": "soon"
+     }
+    },
+    {
+     "match": {
+      "exam": "cpo",
+      "subject": null
+     },
+     "set": {
+      "status": "soon"
+     }
+    },
+    {
+     "match": {
+      "exam": "steno",
+      "subject": null
+     },
+     "set": {
+      "status": "soon"
+     }
+    },
+    {
+     "match": {
+      "exam": "sp",
+      "subject": null
+     },
+     "set": {
+      "status": "soon"
+     }
+    },
+    {
+     "match": {
+      "exam": "je",
+      "subject": null
+     },
+     "set": {
+      "status": "soon"
+     }
+    },
+    {
+     "match": {
+      "exam": "dpc",
+      "subject": null
+     },
+     "set": {
+      "status": "soon"
+     }
+    },
+    {
+     "match": {
+      "exam": "dpd",
+      "subject": null
+     },
+     "set": {
+      "status": "soon"
+     }
+    },
+    {
+     "match": {
+      "exam": "dphcm",
+      "subject": null
+     },
+     "set": {
+      "status": "soon"
+     }
+    },
+    {
+     "match": {
+      "exam": "dpawo",
+      "subject": null
+     },
+     "set": {
+      "status": "soon"
+     }
+    }
+   ]
+  }
+ }
+}

@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1E1B6B"><link rel="apple-touch-icon" href="assets/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Mukta:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="assets/site.css?v=2612041547">
+<link rel="stylesheet" href="assets/site.css?v=2612051012">
 
 <script>document.documentElement.classList.add("no-anim");try{document.documentElement.dataset.read=localStorage.getItem("ssc-read")==="dark"?"dark":"light";document.documentElement.style.setProperty("--scale",localStorage.getItem("ssc-scale")||1)}catch(e){}</script>
 </head>
@@ -39,7 +39,7 @@
 @media(max-width:560px){.sr-item{flex-wrap:wrap}.sr-item .btn{width:100%}}
 </style>
 <section id="exSec"><div class="sec-head"><h2>Choose your exam</h2><p>Each exam has its full series – full mocks, section-wise, subject-wise and chapter tests</p></div>
-<div class="grid" data-exams="count"></div></section>
+<div class="grid" data-exams="count" data-groups></div></section>
 <section id="latestSec" hidden><div class="sec-head"><h2>Latest tests</h2><p>Newly added tests for all exams</p></div><div class="lt-grid" id="latest"></div></section>
 <div id="box"></div>
 <div data-join></div>
@@ -50,8 +50,8 @@
 <script src="data/series.js"></script>
 <script src="data/exams.js"></script>
 <script src="data/site.js"></script>
-<script src="assets/site.js?v=2612041547"></script>
-<script src="assets/free.js?v=2612041547"></script>
+<script src="assets/site.js?v=2612051012"></script>
+<script src="assets/free.js?v=2612051012"></script>
 <script>
 {
 const F=FREE, E=F.esc, L=(k,v)=>SSCL(k,v), S=window.SERIES||{}, openPaid=!!S.openPaid, T=F.today();
@@ -65,7 +65,7 @@ const priceHtml=s=>s.status==="paid"?(openPaid?`<b>${E(L("ser.freeNow"))}</b>${s
 const ban=(s,big)=>`<div class="sr-ban" style="--c:${/^#[0-9a-f]{6}$/i.test(s.color||"")?s.color:"#1E1B6B"}">${s.banner?`<img src="${E(s.banner)}" alt="" loading="lazy">`:""}${s.tag?`<span class="sr-tag">${E(s.tag)}</span>`:""}<b>${s.banner||big?"":E(s.title)}</b></div>`;
 const box=document.getElementById("box"), id=F.param("s");
 // exams and latest tests (what the Mock Tests page had) – only on the main Test Series page
-if(id) document.getElementById("exSec").hidden=true;
+if(id){document.getElementById("exSec").hidden=true;document.querySelectorAll("[data-exgroup]").forEach(x=>x.hidden=true);}
 else { const TT=window.TESTS||{}, lt=Object.entries(TT).filter(([,t])=>t&&!t.soonLock&&EX.some(e=>e.id===t.exam&&!e.hide)).map(([k,t],i)=>({k,t,i})).sort((a,b)=>(b.t.added||"").localeCompare(a.t.added||"")||b.i-a.i).slice(0,6);
   if(lt.length){document.getElementById("latestSec").hidden=false;
     document.getElementById("latest").innerHTML=lt.map(({k,t})=>{const e=EX.find(x=>x.id===t.exam);return `<div class="card lt-card" data-tcard="${E(k)}"><div class="lt-top">${SSCIcons.exam(e,38)}<span class="pill">${E(e.name)}</span></div><b>${E(t.title)}</b><div class="meta"><span>${E(t.type||"")}</span><span>${(t.questions||[]).length} questions</span><span>${t.minutes} min</span></div><a class="btn btn-pri" href="test.html?id=${encodeURIComponent(k)}" target="_blank" rel="noopener">Start test</a></div>`;}).join("");}}

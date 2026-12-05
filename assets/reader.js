@@ -20,7 +20,7 @@
   if (n.soonLock || n.seriesLock) { document.title = n.title + " – SSCAspirants_Official";
     const paid = n.seriesLock === "paid", L = window.SSCL || (k => k);
     box.innerHTML = `<div style="text-align:center;padding:40px 10px"><div style="font-size:2.6rem">${paid ? "🔒" : "⏳"}</div><h1>${esc(n.title)}</h1><p class="muted">${esc(paid ? L("ser.paidNote") : L("ser.soonNote"))}</p>
-      <p style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">${paid ? `<a class="btn btn-pri" href="series.html">${esc(L("ser.seeSeries"))}</a>` : ""}<a class="btn btn-out" href="notes.html">${esc(L("ser.allNotes"))}</a></p></div>`; return; }
+      <p style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">${paid ? `<a class="btn btn-pri" href="subscribe.html">${esc(L("ser.seeSeries"))}</a>` : ""}<a class="btn btn-out" href="notes.html">${esc(L("ser.allNotes"))}</a></p></div>`; return; }
   const sub = (window.SUBJECTS || []).find(s => s.chapters.some(c => c.id === id)) || { id: "polity", name: "Notes", chapters: [] };
   const list = sub.chapters.filter(c => window.NOTES[c.id]);
   const i = list.findIndex(c => c.id === id), prev = list[i - 1], next = list[i + 1];

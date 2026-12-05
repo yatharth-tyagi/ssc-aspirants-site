@@ -22,10 +22,10 @@ export async function onRequestPost({ request, env, data }) {
     if (!okEmail(email)) return json({ error: "Enter a valid email." }, 400);
     if (isOwner(env, email)) return json({ error: "That's the owner's email." }, 400);
     if (await env.DB.prepare("SELECT id FROM admins WHERE email = ?1").bind(email).first()) return json({ error: "This person is already an admin." }, 409);
-    const role = b.role === "teacher" ? "teacher" : "admin", subs = role === "teacher" ? cleanSubjects(b.subjects) : [], instr = role === "teacher" && b.canInstr ? 1 : 0;
+    const role = b.role === "teacher" ? "teacher" : "admin", subs = role === "teacher" ? cleanSubjects(b.subjects) : [], instr = role === "teacher" && b.canInstr ? 1 : 0, site = role === "teacher" && b.canSite ? 1 : 0;
     if (role === "teacher" && !subs.length) return json({ error: "Tick at least one subject for the teacher." }, 400);
     const temp = tempPassword(), { salt, hash } = await hashPassword(temp);
-    await env.DB.prepare("INSERT INTO admins (email, name, pass, salt, created, role, subjects, can_instr) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)").bind(email, name, hash, salt, Date.now(), role, JSON.stringify(subs), instr).run();
+    await env.DB.prepare("INSERT INTO admins (email, name, pass, salt, created, role, subjects, can_instr, can_site) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)").bind(email, name, hash, salt, Date.now(), role, JSON.stringify(subs), instr, site).run();
     return json({ ok: true, temp });
   }
   const a = await env.DB.prepare("SELECT * FROM admins WHERE id = ?1").bind(Number(b.id) || 0).first();
@@ -34,7 +34,7 @@ export async function onRequestPost({ request, env, data }) {
   if (b.action === "subjects") {
     if (a.role !== "teacher") return json({ error: "Subjects are only for teachers." }, 400);
     const subs = cleanSubjects(b.subjects); if (!subs.length) return json({ error: "Tick at least one subject." }, 400);
-    await env.DB.prepare("UPDATE admins SET subjects = ?2, can_instr = ?3 WHERE id = ?1").bind(a.id, JSON.stringify(subs), b.canInstr ? 1 : 0).run(); forgetUser(a.id, "admin");
+    await env.DB.prepare("UPDATE admins SET subjects = ?2, can_instr = ?3, can_site = ?4 WHERE id = ?1").bind(a.id, JSON.stringify(subs), b.canInstr ? 1 : 0, b.canSite ? 1 : 0).run(); forgetUser(a.id, "admin");
     return json({ ok: true });
   }
   if (b.action === "remove") {

@@ -3,41 +3,130 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Salary calculator – SSCAspirants_Official</title>
-<meta name="description" content="SSC salary calculator: basic pay, DA, HRA, transport allowance, deductions and in-hand salary for SSC posts (7th Pay Commission).">
+<title>7th CPC salary calculator – SSCAspirants_Official</title>
+<meta name="description" content="7th Pay Commission salary calculator: basic pay from the pay matrix, DA, HRA, transport allowance, NPS, CGHS, CGEGIS, income tax and in-hand salary for SSC and central government posts.">
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1E1B6B"><link rel="apple-touch-icon" href="assets/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Mukta:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="assets/site.css?v=2612032144">
+<link rel="stylesheet" href="assets/site.css?v=2612051012">
 
 <script>document.documentElement.classList.add("no-anim");try{document.documentElement.dataset.read=localStorage.getItem("ssc-read")==="dark"?"dark":"light";document.documentElement.style.setProperty("--scale",localStorage.getItem("ssc-scale")||1)}catch(e){}</script>
 </head>
 <body data-page="free" data-title="Salary calculator">
 <main id="content" class="content">
-<section class="card"><div class="sec-head"><h2>Salary calculator</h2><p>Starting salary of SSC posts under the 7th Pay Commission</p></div>
-<div class="fr-form"><label>Post<select id="sp"></select></label><label>City type (for HRA)<select id="sc"><option value="X">X city (big metro)</option><option value="Y">Y city</option><option value="Z" selected>Z city / town</option></select></label>
-<label>Transport allowance city<select id="st"><option value="big">One of the big cities (higher TA)</option><option value="other" selected>Any other place</option></select></label></div>
-<div id="sout" style="margin-top:16px"></div><p class="muted" id="snote" style="font-size:.86rem;margin:10px 0 0"></p></section>
+<style>
+.sc-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.sc-grid label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:.92rem}
+.sc-grid select,.sc-grid input[type=number]{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--surface);color:var(--ink);font:inherit}
+.sc-ck{flex-direction:row!important;align-items:center;gap:8px!important;font-weight:500!important;min-height:44px}
+.sc-ck input{width:18px;height:18px}
+.sc-big{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));margin:16px 0}
+.sc-big div{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--surface)}
+.sc-big span{display:block;color:var(--muted);font-size:.86rem}.sc-big b{font:800 1.5rem var(--fh)}
+.sc-big .ok{background:#E6F6EE;border-color:#BFE8D2}.sc-big .ok b{color:#1E8E5A}
+.sc-two{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.sc-t{width:100%;border-collapse:collapse}.sc-t td{padding:9px 4px;border-bottom:1px solid var(--line)}.sc-t td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.sc-t tr.tot td{font-weight:800;border-bottom:0}.sc-t small{color:var(--muted);font-weight:400}
+.sc-cells{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:thin}
+.sc-cells button{flex:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:6px 10px;font:600 .85rem var(--fb);cursor:pointer;text-align:center}
+.sc-cells button small{display:block;color:var(--muted);font-weight:500;font-size:.72rem}
+.sc-cells button[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:var(--pri-ink)}.sc-cells button[aria-pressed=true] small{color:inherit;opacity:.85}
+.sc-wrap{overflow-x:auto}.sc-g{width:100%;border-collapse:collapse;min-width:560px}.sc-g th,.sc-g td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}.sc-g th:first-child,.sc-g td:first-child{text-align:left}
+.sc-g th{font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+</style>
+<section class="card"><div class="sec-head"><h2>7th CPC salary calculator</h2><p>Pay matrix, DA, HRA, TA, NPS, CGHS, income tax and in-hand salary</p></div>
+<div class="sc-grid">
+ <label>SSC post (optional)<select id="sp"></select></label>
+ <label>Pay level<select id="sl"></select></label>
+ <label>Basic pay (cell of the pay matrix)<select id="sb"></select></label>
+ <label>DA %<input id="sd" type="number" min="0" max="300" step="1"></label>
+ <label>City class (for HRA)<select id="sc"><option value="X">X – big metro cities</option><option value="Y">Y – other big cities</option><option value="Z" selected>Z – other places</option></select></label>
+ <label>Transport allowance city<select id="st"><option value="big">Higher TA city (Delhi, Mumbai, Kolkata, Chennai and others)</option><option value="other" selected>Any other place</option></select></label>
+ <label>Pension scheme<select id="sn"><option value="nps">NPS – 10% of basic + DA</option><option value="ups">UPS – 10% of basic + DA</option><option value="gpf">Old pension (GPF)</option></select></label>
+ <label id="sgw" hidden>GPF contribution ₹ / month<input id="sg" type="number" min="0" step="100" value="0"></label>
+ <label>Group (for CGEGIS)<select id="sgp"><option value="A">Group A</option><option value="B">Group B</option><option value="C">Group C</option></select></label>
+ <label>Other allowances ₹ / month<input id="sa" type="number" min="0" step="100" value="0"></label>
+ <label>Other deductions ₹ / month<input id="so" type="number" min="0" step="100" value="0"></label>
+</div>
+<div class="sc-grid" style="margin-top:8px">
+ <label class="sc-ck"><input type="checkbox" id="sh"> Living in government quarters (no HRA)</label>
+ <label class="sc-ck"><input type="checkbox" id="scg"> CGHS contribution</label>
+ <label class="sc-ck"><input type="checkbox" id="sv"> Person with disability (double TA)</label>
+ <label class="sc-ck"><input type="checkbox" id="sx" checked> Deduct income tax (new regime estimate)</label>
+</div>
+<div id="sout"></div>
+<p class="muted fr-noprint" id="sfoot" style="margin:6px 0 0"></p>
+</section>
+<section class="card" style="margin-top:14px"><div class="sec-head"><h2 id="mtitle">Pay matrix</h2><p>Tap a cell to see the salary at that basic pay. Each annual increment moves you one cell to the right (+3%).</p></div><div class="sc-cells" id="cells"></div></section>
+<section class="card" style="margin-top:14px"><div class="sec-head"><h2>Salary growth over the years</h2><p>One increment a year in the same level, at today's DA – before any promotion or new pay commission</p></div><div class="sc-wrap" id="grow"></div></section>
+<p class="muted" id="snote" style="font-size:.86rem;margin:12px 0 0"></p>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
 <script src="data/pay.js"></script>
 <script src="data/exams.js"></script>
 <script src="data/site.js"></script>
-<script src="assets/site.js?v=2612032144"></script>
-<script src="assets/free.js?v=2612032144"></script>
+<script src="assets/site.js?v=2612051012"></script>
+<script src="assets/free.js?v=2612051012"></script>
 <script>
 {
 const F=FREE, E=F.esc, P=window.PAY||{}, posts=F.visible(P.posts), $=id=>document.getElementById(id), INR=n=>"₹"+Math.round(n).toLocaleString("en-IN");
-$("sp").innerHTML=posts.map((p,i)=>`<option value="${i}">${E(p.post)}${p.exam?` (${E(p.exam)})`:""} – Level ${E(p.level)}</option>`).join("");
-function calc(){const p=posts[+$("sp").value]; if(!p){$("sout").innerHTML=F.empty("Posts are coming soon.");return;}
-  const basic=+p.basic||0, da=basic*(+P.da||0)/100, hra=basic*(+((P.hra||{})[$("sc").value])||0)/100, lv=+p.level||1;
-  const tab=(P.ta||[]).find(t=>lv>=+t.from&&lv<=+t.to)||{big:0,other:0}, taBase=+tab[$("st").value]||0, ta=taBase+taBase*(+P.da||0)/100;
-  const gross=basic+da+hra+ta, nps=(basic+da)*(+P.nps||0)/100, other=+P.other||0, inhand=gross-nps-other;
-  $("sout").innerHTML=`<div class="fr-out"><div><span>Basic pay (Level ${E(p.level)})</span><b>${INR(basic)}</b></div><div><span>DA (${E(P.da)}%)</span><b>${INR(da)}</b></div><div><span>HRA (${E((P.hra||{})[$("sc").value])}%)</span><b>${INR(hra)}</b></div><div><span>Transport allowance + DA</span><b>${INR(ta)}</b></div>
-    <div><span>Gross salary</span><b>${INR(gross)}</b></div><div><span>NPS (${E(P.nps)}% of basic + DA)</span><b>− ${INR(nps)}</b></div>${other?`<div><span>Other deductions</span><b>− ${INR(other)}</b></div>`:""}<div style="background:#E6F6EE"><span>In-hand (approx.)</span><b style="color:#1E8E5A">${INR(inhand)}</b></div></div>`;
-  $("snote").textContent=(P.note||"")+(P.updated?` Rates as of ${F.fmtDate(P.updated)}.`:"");}
-[$("sp"),$("sc"),$("st")].forEach(s=>s.onchange=calc); calc();
+// 7th CPC pay matrix: first cell and number of cells of each level; each next cell = previous + 3%, rounded to the nearest ₹100
+const LV=[["1",18000,40],["2",19900,40],["3",21700,40],["4",25500,40],["5",29200,40],["6",35400,40],["7",44900,40],["8",47600,40],["9",53100,40],["10",56100,40],["11",67700,39],["12",78800,34],["13",123100,20],["13A",131100,18],["14",144200,15],["15",182200,8],["16",205400,4],["17",225000,1],["18",250000,1]];
+const MATRIX={}; for(const [l,s,n] of LV){const a=[s]; while(a.length<n) a.push(Math.round(a[a.length-1]*1.03/100)*100); MATRIX[l]=a;}
+const lvNum=l=>parseFloat(l)+(l==="13A"?.5:0);
+// settings (Admin → Free pages → Salary settings), with 7th CPC defaults
+const num=(v,d)=>v===""||v==null||isNaN(+v)?d:+v, pick=(o,d)=>Object.fromEntries(Object.entries(d).map(([k,v])=>[k,num((o||{})[k],v)]));
+const HRA=pick(P.hra,{X:30,Y:20,Z:10}), HMIN=pick(P.hraMin,{X:5400,Y:3600,Z:1800});
+const TA=(P.ta&&P.ta.length?P.ta:[{from:1,to:2,big:1350,other:900},{from:3,to:8,big:3600,other:1800},{from:9,to:18,big:7200,other:3600}]);
+const CGHS=(P.cghs&&P.cghs.length?P.cghs:[{from:1,to:5,amt:250},{from:6,to:6,amt:450},{from:7,to:11,amt:650},{from:12,to:18,amt:1000}]);
+const GIS=pick(P.gis,{A:120,B:60,C:30});
+// new tax regime (FY 2026-27): slabs, standard deduction, rebate and cess
+const TAX={...pick(P.tax,{std:75000,rebate:1200000,cess:4}),slabs:(P.tax&&Array.isArray(P.tax.slabs)&&P.tax.slabs.length?P.tax.slabs:[[400000,0],[800000,5],[1200000,10],[1600000,15],[2000000,20],[2400000,25],[1e15,30]])};
+const empNps=num(P.empNps,14), npsPc=num(P.nps,10);
+// form
+$("sp").innerHTML=`<option value="">— choose a post —</option>`+posts.map((p,i)=>`<option value="${i}">${E(p.post)}${p.exam?` (${E(p.exam)})`:""} – Level ${E(p.level)}</option>`).join("");
+$("sl").innerHTML=LV.map(([l,s])=>`<option value="${l}">Level ${l} (from ${INR(s)})</option>`).join("");
+$("sd").value=num(P.da,0);
+const groupOf=l=>lvNum(l)>=10?"A":lvNum(l)>=6?"B":"C";
+function fillCells(keep){const l=$("sl").value, M=MATRIX[l]; $("sb").innerHTML=M.map((v,i)=>`<option value="${i}">Cell ${i+1} – ${INR(v)}${i?"":" (entry pay)"}</option>`).join(""); $("sb").value=keep!=null&&keep<M.length?keep:0; $("sgp").value=groupOf(l);}
+function taxOf(y){const t=Math.max(0,y-(+TAX.std||0)); let tax=0,prev=0; for(const [up,rate] of TAX.slabs){ if(t>prev) tax+=(Math.min(t,up)-prev)*rate/100; prev=up; }
+  if(t<=+TAX.rebate) tax=0; else tax=Math.min(tax,t-(+TAX.rebate)); return tax*(1+(+TAX.cess||0)/100);}
+function pay(l,basic){const da=+$("sd").value||0, lv=lvNum(l), city=$("sc").value;
+  const D=basic*da/100, H=$("sh").checked?0:Math.max(basic*(+HRA[city]||0)/100,+HMIN[city]||0);
+  let row=TA.find(t=>lv>=+t.from&&lv<=+t.to)||{big:0,other:0}; if(lv<3&&basic>=24200) row=TA.find(t=>+t.from<=3&&+t.to>=3)||row;
+  let ta=+row[$("st").value]||0; if($("sv").checked) ta=Math.max(ta*2,2250); const T=ta+ta*da/100;
+  const other=+$("sa").value||0, gross=basic+D+H+T+other;
+  const pen=$("sn").value==="gpf"?(+$("sg").value||0):(basic+D)*npsPc/100;
+  const ch=$("scg").checked?(+((CGHS.find(c=>lv>=+c.from&&lv<=+c.to)||{}).amt)||0):0, gis=+GIS[$("sgp").value]||0, od=+$("so").value||0;
+  const it=$("sx").checked?taxOf(gross*12)/12:0, ded=pen+ch+gis+od+it, emp=$("sn").value==="gpf"?0:(basic+D)*empNps/100;
+  return {basic,da,D,H,T,other,gross,pen,ch,gis,od,it,ded,net:gross-ded,emp};}
+function draw(){const l=$("sl").value, M=MATRIX[l], i=+$("sb").value, b=M[i], r=pay(l,b), nx=M[i+1], rn=nx?pay(l,nx):null, city=$("sc").value;
+  $("sgw").hidden=$("sn").value!=="gpf";
+  const penL=$("sn").value==="gpf"?"GPF":($("sn").value==="ups"?"UPS":"NPS")+` (${npsPc}% of basic + DA)`;
+  $("sout").innerHTML=`<div class="sc-big"><div><span>Gross salary / month</span><b>${INR(r.gross)}</b></div><div class="ok"><span>In-hand / month (approx.)</span><b>${INR(r.net)}</b></div><div><span>Gross / year</span><b>${INR(r.gross*12)}</b></div><div><span>CTC / year${r.emp?` (with govt ${empNps}% pension share)`:""}</span><b>${INR((r.gross+r.emp)*12)}</b></div></div>
+  <div class="sc-two"><div><h3 style="margin:0 0 6px;font-size:1.05rem">Earnings</h3><table class="sc-t"><tbody>
+   <tr><td>Basic pay <small>Level ${E(l)}, cell ${i+1}</small></td><td>${INR(b)}</td></tr><tr><td>Dearness allowance <small>${r.da}%</small></td><td>${INR(r.D)}</td></tr>
+   <tr><td>House rent allowance <small>${$("sh").checked?"quarters – none":`${E(city)} city, ${E(HRA[city])}%`}</small></td><td>${INR(r.H)}</td></tr><tr><td>Transport allowance + DA on it</td><td>${INR(r.T)}</td></tr>
+   ${r.other?`<tr><td>Other allowances</td><td>${INR(r.other)}</td></tr>`:""}<tr class="tot"><td>Gross</td><td>${INR(r.gross)}</td></tr></tbody></table></div>
+   <div><h3 style="margin:0 0 6px;font-size:1.05rem">Deductions</h3><table class="sc-t"><tbody>
+   <tr><td>${E(penL)}</td><td>− ${INR(r.pen)}</td></tr><tr><td>CGEGIS <small>Group ${E($("sgp").value)}</small></td><td>− ${INR(r.gis)}</td></tr>
+   ${r.ch?`<tr><td>CGHS</td><td>− ${INR(r.ch)}</td></tr>`:""}${r.it?`<tr><td>Income tax <small>new regime, average per month</small></td><td>− ${INR(r.it)}</td></tr>`:""}${r.od?`<tr><td>Other deductions</td><td>− ${INR(r.od)}</td></tr>`:""}
+   <tr class="tot"><td>In-hand</td><td>${INR(r.net)}</td></tr></tbody></table></div></div>
+  ${rn?`<p style="margin:12px 0 0">After your next increment (1 January or 1 July, as per your date of joining or promotion), basic pay becomes <b>${INR(nx)}</b> and in-hand about <b>${INR(rn.net)}</b> (<b>+${INR(rn.net-r.net)}</b> a month).</p>`:`<p style="margin:12px 0 0">This is the last cell of Level ${E(l)}.</p>`}`;
+  $("mtitle").textContent=`Pay matrix – Level ${l}`;
+  $("cells").innerHTML=M.map((v,k)=>`<button type="button" data-c="${k}" aria-pressed="${k===i}">${INR(v)}<small>Cell ${k+1}</small></button>`).join("");
+  const on=$("cells").querySelector('[aria-pressed="true"]'); if(on) on.scrollIntoView({block:"nearest",inline:"center"});
+  const yrs=[0,1,2,3,4,5,6,8,10,15,20].filter(y=>i+y<M.length);
+  $("grow").innerHTML=`<table class="sc-g"><thead><tr><th>After</th><th>Basic pay</th><th>DA</th><th>Gross</th><th>In-hand</th></tr></thead><tbody>${yrs.map(y=>{const g=pay(l,M[i+y]);return `<tr><td>${y?y+" year"+(y>1?"s":""):"Now"}</td><td>${INR(M[i+y])}</td><td>${INR(g.D)}</td><td>${INR(g.gross)}</td><td><b>${INR(g.net)}</b></td></tr>`;}).join("")}</tbody></table>`;
+}
+$("sp").onchange=()=>{const p=posts[+$("sp").value]; if(!p) return; const l=String(p.level); if(MATRIX[l]){$("sl").value=l; fillCells(); const k=MATRIX[l].indexOf(+p.basic); if(k>=0) $("sb").value=k;} draw();};
+$("sl").onchange=()=>{$("sp").value=""; fillCells(); draw();};
+$("cells").onclick=e=>{const b=e.target.closest("[data-c]"); if(b){$("sb").value=b.dataset.c; draw();}};
+["sb","sd","sc","st","sn","sg","sgp","sa","so","sh","scg","sv","sx"].forEach(id=>$(id).addEventListener(id==="sd"||id==="sg"||id==="sa"||id==="so"?"input":"change",draw));
+if(posts.length){$("sp").value="0"; $("sp").onchange();} else {fillCells(); draw();}
+$("sfoot").innerHTML=F.pdfBtn("Download salary slip (PDF)");
+$("snote").textContent=(P.note||"")+(P.updated&&!/DA\s*\d/.test(P.note||"")?` DA ${num(P.da,0)}% from ${F.fmtDate(P.updated)}.`:"")+" Income tax is a rough new-regime estimate (standard deduction, rebate and 4% cess) on this salary alone.";
 }
 </script>
 </body>

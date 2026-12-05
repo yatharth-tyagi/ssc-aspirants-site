@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1E1B6B"><link rel="apple-touch-icon" href="assets/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Mukta:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="assets/site.css?v=2612032144">
+<link rel="stylesheet" href="assets/site.css?v=2612051012">
 
 <script>document.documentElement.classList.add("no-anim");try{document.documentElement.dataset.read=localStorage.getItem("ssc-read")==="dark"?"dark":"light";document.documentElement.style.setProperty("--scale",localStorage.getItem("ssc-scale")||1)}catch(e){}</script>
 </head>
@@ -50,7 +50,8 @@
       <button class="btn btn-pri" id="nAdd" type="button">Add</button>
     </div>
     <div id="nSubsW"><p class="muted" style="margin:0 0 8px">Subjects this teacher can make notes for:</p><div class="subs" id="nSubs"></div>
-      <label class="subs" style="margin-top:-4px"><span style="display:flex;gap:6px;align-items:center;font-weight:600"><input type="checkbox" id="nInstr" style="width:18px;height:18px"> Can edit test instructions</span></label></div>
+      <label class="subs" style="margin-top:-4px"><span style="display:flex;gap:6px;align-items:center;font-weight:600"><input type="checkbox" id="nInstr" style="width:18px;height:18px"> Can edit test instructions</span></label>
+      <label class="subs" style="margin-top:-4px"><span style="display:flex;gap:6px;align-items:center;font-weight:600"><input type="checkbox" id="nSite" style="width:18px;height:18px"> Can edit website pages (headings, tabs, sub-tabs, sections on every page)</span></label></div>
   </div>
   <p class="muted" id="notOwner" hidden>Only the owner can add or remove admins and teachers.</p>
   <div class="note" id="tTemp" hidden></div>
@@ -66,7 +67,7 @@
 <script src="data/subjects.js"></script>
 <script src="data/exams.js"></script>
 <script src="data/site.js"></script>
-<script src="assets/site.js?v=2612032144"></script>
+<script src="assets/site.js?v=2612051012"></script>
 <script>
 (function () {
   const $ = id => document.getElementById(id), E = SSC.esc;
@@ -90,17 +91,17 @@
       $("tList").innerHTML = d.admins.map(a => { const tch = a.role === "teacher", subs = a.subjects || [];
         return `<div class="item"><span class="t"><b>${E(a.name)} ${a.owner ? '<span class="pill ok">Owner</span>' : tch ? '<span class="pill">Teacher</span>' : '<span class="pill">Admin</span>'}</b>
         <span>${E(a.email)} · ${a.owner ? "logs in with ADMIN_PASSWORD" : "added " + day(a.created)} · last login ${day(a.last)}</span>
-        ${tch ? `<span>Notes for: <b>${subs.length ? subs.map(x => E(subName(x))).join(", ") : "no subject yet"}</b>${a.canInstr ? " · can edit test instructions" : ""}</span>` : ""}</span>
+        ${tch ? `<span>Notes for: <b>${subs.length ? subs.map(x => E(subName(x))).join(", ") : "no subject yet"}</b>${a.canInstr ? " · can edit test instructions" : ""}${a.canSite ? " · can edit website pages" : ""}</span>` : ""}</span>
         ${owner && tch ? `<button class="btn btn-out btn-sm" data-act="subs" data-id="${a.id}" data-name="${E(a.name)}">Change subjects</button>` : ""}
         ${owner && !a.owner ? `<button class="btn btn-out btn-sm" data-act="reset" data-id="${a.id}" data-name="${E(a.name)}">Reset password</button>
         <button class="btn btn-out btn-sm" data-act="remove" data-id="${a.id}" data-name="${E(a.name)}">Remove</button>` : ""}
-        ${tch ? `<div class="subedit" data-subedit="${a.id}" hidden><div class="subs">${subBoxes("e" + a.id, subs)}</div><label class="subs"><span style="display:flex;gap:6px;align-items:center;font-weight:600"><input type="checkbox" data-instr ${a.canInstr ? "checked" : ""} style="width:18px;height:18px"> Can edit test instructions</span></label><button class="btn btn-pri btn-sm" data-act="subsave" data-id="${a.id}" data-name="${E(a.name)}">Save subjects</button></div>` : ""}</div>`; }).join("");
+        ${tch ? `<div class="subedit" data-subedit="${a.id}" hidden><div class="subs">${subBoxes("e" + a.id, subs)}</div><label class="subs"><span style="display:flex;gap:6px;align-items:center;font-weight:600"><input type="checkbox" data-instr ${a.canInstr ? "checked" : ""} style="width:18px;height:18px"> Can edit test instructions</span></label><label class="subs"><span style="display:flex;gap:6px;align-items:center;font-weight:600"><input type="checkbox" data-site ${a.canSite ? "checked" : ""} style="width:18px;height:18px"> Can edit website pages</span></label><button class="btn btn-pri btn-sm" data-act="subsave" data-id="${a.id}" data-name="${E(a.name)}">Save subjects</button></div>` : ""}</div>`; }).join("");
     } catch (e) { $("tList").innerHTML = `<p class="muted">Admin tools work on the live website.</p>`; }
   }
   $("nAdd").addEventListener("click", async () => {
-    const role = $("nRole").value, subjects = role === "teacher" ? ticked($("nSubs")) : [], canInstr = role === "teacher" && $("nInstr").checked;
+    const role = $("nRole").value, subjects = role === "teacher" ? ticked($("nSubs")) : [], canInstr = role === "teacher" && $("nInstr").checked, canSite = role === "teacher" && $("nSite").checked;
     if (role === "teacher" && !subjects.length) return say("Tick at least one subject for the teacher.");
-    try { const name = $("nName").value.trim(), d = await post("/api/admin/team", { action: "add", name, email: $("nEmail").value.trim(), role, subjects, canInstr });
+    try { const name = $("nName").value.trim(), d = await post("/api/admin/team", { action: "add", name, email: $("nEmail").value.trim(), role, subjects, canInstr, canSite });
       tempBox($("tTemp"), name, d.temp, "They log in at sscaspirants-official.in/admin-login."); $("nName").value = $("nEmail").value = ""; $("nSubs").innerHTML = subBoxes("n", []);
       say(role === "teacher" ? "Teacher added." : "Admin added.", "ok"); team();
     } catch (e) { say(e.message); }
@@ -109,7 +110,7 @@
     const b = e.target.closest("[data-act]"); if (!b) return;
     if (b.dataset.act === "subs") { const box = $("tList").querySelector(`[data-subedit="${b.dataset.id}"]`); box.hidden = !box.hidden; return; }
     if (b.dataset.act === "subsave") { const subjects = ticked(b.closest("[data-subedit]")); if (!subjects.length) return say("Tick at least one subject.");
-      try { await post("/api/admin/team", { action: "subjects", id: +b.dataset.id, subjects, canInstr: !!b.closest("[data-subedit]").querySelector("[data-instr]:checked") }); say("Subjects saved for " + b.dataset.name + ".", "ok"); team(); } catch (er) { say(er.message); } return; }
+      try { await post("/api/admin/team", { action: "subjects", id: +b.dataset.id, subjects, canInstr: !!b.closest("[data-subedit]").querySelector("[data-instr]:checked"), canSite: !!b.closest("[data-subedit]").querySelector("[data-site]:checked") }); say("Subjects saved for " + b.dataset.name + ".", "ok"); team(); } catch (er) { say(er.message); } return; }
     if (b.dataset.act === "remove" && !confirm("Remove " + b.dataset.name + " from the admin team?")) return;
     if (b.dataset.act === "reset" && !confirm("Reset the password for " + b.dataset.name + "?")) return;
     try { const d = await post("/api/admin/team", { action: b.dataset.act, id: +b.dataset.id });

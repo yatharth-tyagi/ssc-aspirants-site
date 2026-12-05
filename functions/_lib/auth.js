@@ -46,7 +46,7 @@ export async function ensureTables(DB) {
   // tables made by the first login version: add the photo columns once
   for (const col of ["photo TEXT", "photo_v INTEGER"]) { try { await DB.prepare("ALTER TABLE users ADD COLUMN " + col).run(); } catch (e) {} }
   // team roles: admin or teacher (teachers only get the subjects the owner ticked)
-  for (const col of ["role TEXT NOT NULL DEFAULT 'admin'", "subjects TEXT NOT NULL DEFAULT '[]'", "can_instr INTEGER NOT NULL DEFAULT 0"]) { try { await DB.prepare("ALTER TABLE admins ADD COLUMN " + col).run(); } catch (e) {} }
+  for (const col of ["role TEXT NOT NULL DEFAULT 'admin'", "subjects TEXT NOT NULL DEFAULT '[]'", "can_instr INTEGER NOT NULL DEFAULT 0", "can_site INTEGER NOT NULL DEFAULT 0"]) { try { await DB.prepare("ALTER TABLE admins ADD COLUMN " + col).run(); } catch (e) {} }
   ready = true;
 }
 
@@ -58,7 +58,7 @@ export const adminRole = (env, a) => isOwner(env, a.email) ? "owner" : a.role ==
 export const isTeacher = (env, a) => !!a && adminRole(env, a) === "teacher";
 export const publicAdmin = (env, a) => {
   const role = adminRole(env, a), o = { id: a.id, name: a.name, email: a.email, owner: role === "owner", role };
-  if (role === "teacher") { o.subjects = subList(a.subjects); o.canInstr = !!a.can_instr; }
+  if (role === "teacher") { o.subjects = subList(a.subjects); o.canInstr = !!a.can_instr; o.canSite = !!a.can_site; }
   return o;
 };
 export const cleanSubjects = subList;

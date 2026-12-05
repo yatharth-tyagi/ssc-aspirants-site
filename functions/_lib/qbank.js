@@ -9,7 +9,7 @@
 //   • Admin → Website → Home & tools can switch all question pages off (SITE.qpages.off).
 import { readData } from "./data.js";
 import { fetchData } from "./store.js";
-import { seriesLocks } from "./series.js";
+import { seriesLocks, accessLock } from "./series.js";
 
 let CACHE = { at: 0, bank: null };
 const slugify = s => String(s || "").toLowerCase().replace(/<[^>]+>/g, " ").replace(/[^a-z0-9ऀ-ॿ]+/g, "-").replace(/^-+|-+$/g, "").split("-").filter(Boolean).slice(0, 12).join("-").slice(0, 90) || "question";
@@ -26,7 +26,7 @@ export async function bank(env, request) {
   const off = !!(site && site.qpages && site.qpages.off);
   const subName = id => ((subjects || []).find(s => s.id === id) || {}).name || "";
   const exName = id => id === "all" ? "All SSC exams" : ((exams || []).find(e => e.id === id) || {}).name || "";
-  const locks = off ? { tests: {} } : await seriesLocks(env, request).catch(() => ({ tests: {} }));
+  const locks = off ? { tests: {}, notes: {} } : await seriesLocks(env, request).catch(() => ({ tests: {}, notes: {} }));
   async function add(q, meta) {
     const text = String(q.q || "").trim(), opts = q.opts || q.o || [];
     if (!text || !Array.isArray(opts) || opts.length < 2 || !(q.a >= 0 && q.a < opts.length) || /<img|\[img/i.test(text)) return;
@@ -37,11 +37,11 @@ export async function bank(env, request) {
   if (!off) {
     for (const z of quizzes || []) if (z && !z.hide && Array.isArray(z.questions))
       for (const q of z.questions) await add(q, { subject: z.subject || "General Awareness", topic: z.topic || z.title || "", src: { title: z.title, url: "quizzes.html?q=" + encodeURIComponent(z.id), kind: "Quiz" } });
-    for (const [nid, n] of Object.entries(notes || {})) if (n && !n.soon && !(n.publishAt > now) && Array.isArray(n.quiz))
+    for (const [nid, n] of Object.entries(notes || {})) if (n && !n.soon && !(n.publishAt > now) && !(locks.notes && locks.notes[nid]) && !accessLock(n, locks) && Array.isArray(n.quiz))
       for (const q of n.quiz) await add(q, { subject: subName(n.subject) || "General Awareness", topic: n.title || "", src: { title: n.title, url: "note.html?id=" + encodeURIComponent(nid), kind: "Notes" } });
     for (const [tid, t] of Object.entries(tests || {})) {
       if (!t || t.soon || (t.publishAt > now) || !Array.isArray(t.questions)) continue;
-      const lock = locks.tests && locks.tests[tid];
+      const lock = (locks.tests && locks.tests[tid]) || accessLock(t, locks, tid);
       const pub = t.publicQs === true || (t.publicQs === undefined && !!t.free);
       if (!pub || lock === "soon" || (lock === "paid" && t.publicQs !== true)) continue;
       for (const q of t.questions) await add(q, { subject: q.section || subName(t.subject) || "General", topic: q.topic || q.section || "", exam: exName(t.exam), src: { title: t.title, url: "test.html?id=" + encodeURIComponent(tid), kind: "Test" } });

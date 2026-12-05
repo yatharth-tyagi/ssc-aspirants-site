@@ -1,0 +1,201 @@
+{
+ "lists": {
+  "data/typing.js": {
+   "name": "TYPING",
+   "add": [
+    {
+     "id": "en-easy-1",
+     "title": "Easy 1: Morning walk",
+     "level": "easy",
+     "lang": "en",
+     "minutes": 5,
+     "text": "Every morning I go for a walk in the park near my home. The air is fresh and cool, and the birds sing in the tall trees. Many people come to the park at this time. Some of them run, some walk slowly and some sit on the benches and talk with their friends. Old men read the newspaper and children play with a red ball on the green grass. I walk for half an hour and then sit near the small pond to rest. The water is clean and still, and I can see small fish moving under it. A walk in the morning makes my body strong and my mind calm. It also gives me time to plan my day. When I reach home, I drink a glass of water, take a bath and eat a light breakfast. After that I sit down to study with a happy and fresh mind. I feel that a good day always starts with a good morning, so I never miss my walk, even when it is cold or when it rains a little."
+    },
+    {
+     "id": "en-easy-2",
+     "title": "Easy 2: My village",
+     "level": "easy",
+     "lang": "en",
+     "minutes": 5,
+     "text": "I was born in a small village surrounded by green fields. The people of my village are simple and kind. They wake up early and work hard all day on their farms. Most of them grow wheat, rice and vegetables. In the evening, the men sit under a big tree and talk about the crops and the weather. The women meet at the well and share the news of the day. Children go to the village school, which has a large playground and a small library. There is a temple at one end of the village and a pond at the other end. During festivals the whole village comes together, and every house is lit with lamps. Life in the village is slow and quiet, but it is full of love and care. People help each other in good times and in bad times. Whenever I visit my village, I feel at peace. I enjoy the fresh food, the clean air and the warm smiles of the people I have known since I was a child."
+    },
+    {
+     "id": "en-easy-3",
+     "title": "Easy 3: The value of time",
+     "level": "easy",
+     "lang": "en",
+     "minutes": 5,
+     "text": "Time is the most precious thing in our life. Money that is lost can be earned again, but time that is lost never comes back. A wise person knows the value of every hour and uses it well. Students who plan their day and follow a time table always do better than those who waste their time. We should make a list of the work we have to do and finish the most important tasks first. We must not leave our work for tomorrow, because tomorrow brings its own work. Small breaks are good for the mind, but long hours spent on the phone or in useless talk only make us tired and lazy. Good habits are built slowly, one day at a time. If we wake up early, eat on time and sleep on time, our body stays fit and our mind stays sharp. Those who respect time are respected by everyone. So let us use every minute in a good way and make our life useful for ourselves and for others."
+    },
+    {
+     "id": "en-easy-4",
+     "title": "Easy 4: A good friend",
+     "level": "easy",
+     "lang": "en",
+     "minutes": 5,
+     "text": "A good friend is a gift that we should keep with care. A true friend stands with us when things go wrong and is happy when things go right. He tells us the truth even when it is hard to hear, because he wants us to grow. My best friend lives in the same street as me. We have studied in the same class since we were small. We walk to school together, share our lunch and help each other with our home work. When I was ill last year, he came to my house every day and gave me the notes of all the lessons. When he lost his bag, I gave him my old one until he got a new one. We do not always agree, and sometimes we fight, but we never stay angry for long. A good friend makes our joy double and our pain half. We must choose our friends with care, because the people we spend time with shape the way we think, the way we speak and the way we live."
+    },
+    {
+     "id": "en-easy-5",
+     "title": "Easy 5: Rainy season",
+     "level": "easy",
+     "lang": "en",
+     "minutes": 5,
+     "text": "The rainy season is loved by everyone after the long and hot days of summer. Dark clouds cover the sky and a cool wind starts to blow. Soon the first drops of rain fall on the dry earth, and a sweet smell fills the air. Children run out of their houses to play in the rain and float paper boats in the water. Farmers are very happy, because rain is needed for their crops to grow. The trees and plants look fresh and green, and the ponds and rivers fill with water. Birds sing and frogs make loud sounds near the water. But the rainy season also brings some problems. Roads become wet and muddy, and in some places water fills the streets. Many people get cold and fever, so we must keep ourselves dry and drink clean water. We should also not throw waste in the drains, so that the water can flow away easily. If we take a little care, the rainy season can be the most beautiful time of the year."
+    },
+    {
+     "id": "en-easy-6",
+     "title": "Easy 6: Reading books",
+     "level": "easy",
+     "lang": "en",
+     "minutes": 5,
+     "text": "Books are our best teachers and our most faithful friends. They never get angry with us and they are always ready to help. When we read a good book, we learn new words, new ideas and new ways of looking at life. Books take us to places we have never seen and tell us about people who lived long ago. A story can make us laugh, and a poem can make us think. Reading every day makes our language better and helps us to write and speak well. It also improves our memory and our power to focus on one thing for a long time. In this age of mobile phones, many young people have stopped reading books, and that is a big loss. We should keep a book with us and read a few pages every day, even if it is only for ten minutes. We can join a library, share books with friends and talk about the books we like. A house with books is never empty, and a mind that reads is never lonely."
+    },
+    {
+     "id": "en-easy-7",
+     "title": "Easy 7: Clean India",
+     "level": "easy",
+     "lang": "en",
+     "minutes": 5,
+     "text": "Keeping our country clean is the duty of every citizen. A clean place keeps us safe from many diseases and makes our life happy and healthy. We often keep our houses clean but throw waste on the road, in the park or near the river. This is a bad habit that we must change. We should always use a dustbin and keep wet waste and dry waste apart. Plastic bags harm animals, block drains and stay in the soil for many years, so we should carry a cloth bag when we go to the market. Children can learn good habits at school and teach them to their parents at home. Washing our hands before eating and after using the toilet keeps germs away. When we see dirt in our street, we can work with our neighbours to clean it. The government can make plans and rules, but real change comes only when each one of us does a small part every day. A clean India will be a strong and healthy India."
+    },
+    {
+     "id": "en-moderate-1",
+     "title": "Moderate 1: Digital payments",
+     "level": "moderate",
+     "lang": "en",
+     "minutes": 5,
+     "text": "In recent years, digital payments have changed the way Indians buy and sell goods. A few years ago, most people carried cash in their wallets, but today even a small tea seller accepts payment through a mobile phone. With the help of the Unified Payments Interface, money can be transferred from one bank account to another within a few seconds, at any time of the day and on all 7 days of the week. Customers simply scan a code, enter the amount and confirm the payment with a secret number. This system has reduced the need to stand in long queues at banks and has made transactions transparent and easy to track. However, users must remain alert, because cheats try to steal money through fake calls and messages. One should never share a password, a one time password or a secret number with anyone, not even with a person who claims to be a bank officer. With awareness and caution, digital payments can make our economy faster, cleaner and more efficient."
+    },
+    {
+     "id": "en-moderate-2",
+     "title": "Moderate 2: Importance of sports",
+     "level": "moderate",
+     "lang": "en",
+     "minutes": 5,
+     "text": "Sports play an important role in the physical and mental development of a person. Regular exercise keeps the heart healthy, builds strong muscles and improves the quality of sleep. Doctors suggest that young people should be physically active for at least 60 minutes every day. Apart from health, sports teach us valuable lessons such as discipline, teamwork, patience and respect for rules. A player learns to accept defeat with grace and to celebrate victory with humility. In team games like hockey, football and cricket, 11 players must work together as one unit to win a match. India has produced many great sportspersons who have made the country proud at international events. Their success shows that talent, hard work and proper training can overcome difficult conditions. Schools and colleges should therefore give equal importance to studies and sports. When students spend 1 or 2 hours on the playground every day, they return to their books with a fresh mind and better concentration."
+    },
+    {
+     "id": "en-moderate-3",
+     "title": "Moderate 3: Saving water",
+     "level": "moderate",
+     "lang": "en",
+     "minutes": 5,
+     "text": "Water is essential for every form of life on Earth, yet many people waste it without thinking. Although nearly 71 per cent of the surface of our planet is covered with water, only a very small part of it is fresh water that is fit for drinking. In many cities, people have to wait for hours to fill a few buckets, and in summer the shortage becomes even more serious. We can save a large amount of water through small changes in our daily habits. Closing the tap while brushing the teeth can save several litres every day. A leaking tap should be repaired at once, because a slow drip wastes a surprising quantity of water in a month. Rainwater harvesting is another useful method, in which rain falling on rooftops is collected and stored or sent back into the ground. Farmers can use drip irrigation, which supplies water directly to the roots of plants. If every family saves even 20 litres a day, the total saving for the nation will be enormous."
+    },
+    {
+     "id": "en-moderate-4",
+     "title": "Moderate 4: The Indian Railways",
+     "level": "moderate",
+     "lang": "en",
+     "minutes": 5,
+     "text": "The Indian Railways is one of the largest railway networks in the world and is often called the lifeline of the nation. Every day, thousands of trains carry millions of passengers from one corner of the country to another. The first passenger train in India ran between Bombay and Thane on 16 April 1853, covering a distance of about 34 kilometres. Since then, the network has grown enormously and now connects big cities as well as small villages. Railways are not only a means of travel but also an important carrier of goods such as coal, food grains, cement and steel. Travelling by train is comfortable and economical for the common man. In recent years, new and faster trains have been introduced, stations have been modernised and tickets can now be booked online within minutes. Passengers also have a duty to keep the coaches clean, to respect the rights of fellow travellers and to protect railway property, because it belongs to all of us."
+    },
+    {
+     "id": "en-moderate-5",
+     "title": "Moderate 5: Health is wealth",
+     "level": "moderate",
+     "lang": "en",
+     "minutes": 5,
+     "text": "There is an old saying that health is wealth, and it is perfectly true. A person who is not healthy cannot enjoy money, success or comfort. In modern times, many people suffer from problems such as obesity, diabetes and high blood pressure because of an unhealthy lifestyle. Long hours of sitting, fast food and lack of sleep slowly damage the body. To stay fit, we should eat a balanced diet that contains cereals, pulses, fresh fruits and green vegetables. Drinking 8 to 10 glasses of water a day keeps the body hydrated. Adults need about 7 hours of sound sleep every night, and children need even more. Simple activities like walking, cycling, yoga and climbing stairs can keep us active. Mental health is equally important, so we should talk openly about our worries with family and friends. Regular medical check-ups help to detect problems at an early stage. If we take care of our health today, it will take care of us tomorrow."
+    },
+    {
+     "id": "en-moderate-6",
+     "title": "Moderate 6: Role of newspapers",
+     "level": "moderate",
+     "lang": "en",
+     "minutes": 5,
+     "text": "Newspapers have been an important source of information for more than 200 years. They inform us about the events taking place in our city, in our country and in the rest of the world. A newspaper contains news about politics, business, science, sports and entertainment, along with editorials that present different opinions on important issues. Reading a newspaper regularly improves our general knowledge, vocabulary and ability to think critically. For students preparing for competitive examinations, the newspaper is one of the best sources of current affairs. It is a good habit to read the paper for at least 30 minutes every morning and to note down important points in a separate notebook. In the digital age, most newspapers are also available on websites and mobile applications, which makes them easy to access anywhere. However, readers must be careful about fake news that spreads quickly on social media. We should always check facts from reliable sources before believing or sharing any information."
+    },
+    {
+     "id": "en-moderate-7",
+     "title": "Moderate 7: Trees and environment",
+     "level": "moderate",
+     "lang": "en",
+     "minutes": 5,
+     "text": "Trees are the lungs of our planet. They absorb carbon dioxide from the air and release the oxygen that all living beings need to survive. A single large tree can provide shade, shelter and food to hundreds of birds, insects and animals. The roots of trees hold the soil together and prevent it from being washed away during heavy rain. Forests also help to bring rainfall and keep the temperature of an area under control. Unfortunately, in the name of development, a large number of trees are cut down every year to build roads, factories and houses. As a result, many regions face floods, droughts, air pollution and extreme heat. To protect the environment, we must plant more trees and take proper care of them until they grow strong. Every student can plant at least 1 sapling on his birthday and water it regularly. Schools can organise plantation drives on 5 June, which is observed as World Environment Day. A greener Earth is a healthier home for all."
+    },
+    {
+     "id": "en-hard-1",
+     "title": "Hard 1: Constitution of India",
+     "level": "hard",
+     "lang": "en",
+     "minutes": 7,
+     "text": "The Constitution of India was adopted by the Constituent Assembly on 26/11/1949 and came into force on 26/01/1950, a date celebrated every year as Republic Day. The Assembly, chaired by Dr. Rajendra Prasad, took nearly 3 years (2 years, 11 months and 18 days) to complete its deliberations. Dr. B. R. Ambedkar, the Chairman of the Drafting Committee, is widely regarded as the \"chief architect\" of the document. The Preamble declares India to be a \"Sovereign, Socialist, Secular, Democratic Republic\", although the words \"Socialist\" and \"Secular\" were inserted later by the 42nd Amendment Act, 1976. Part III guarantees Fundamental Rights, while Part IV contains the Directive Principles of State Policy, which are non-justiciable but fundamental to governance. The Fundamental Duties, listed in Article 51A, were added on the recommendation of the Swaran Singh Committee. Article 32, described by Ambedkar as the \"heart and soul\" of the Constitution, enables citizens to approach the Supreme Court directly; such remedies include habeas corpus, mandamus, prohibition, certiorari and quo-warranto."
+    },
+    {
+     "id": "en-hard-2",
+     "title": "Hard 2: Union Budget figures",
+     "level": "hard",
+     "lang": "en",
+     "minutes": 7,
+     "text": "The Union Budget is presented in the Lok Sabha by the Finance Minister, usually on 1st February, so that the new financial year can begin smoothly on 1st April. It is formally known as the \"Annual Financial Statement\" under Article 112 of the Constitution. A typical budget speech refers to many technical terms: fiscal deficit, revenue deficit, primary deficit, capital expenditure (capex) and gross domestic product (GDP). For example, if the government's total expenditure is ₹50,00,000 crore and its total receipts, excluding borrowings, are ₹34,00,000 crore, the fiscal deficit is ₹16,00,000 crore; expressed as a ratio, it may be around 4.4% of GDP. Economists closely monitor whether the deficit is moving towards the medium-term target of 3%–4.5%. Tax proposals, such as changes in income-tax slabs, customs duty (on imports) and GST compensation, attract the most public attention. After the speech, the Finance Bill and the Appropriation Bill must be passed by Parliament; without their approval, no money can be withdrawn from the Consolidated Fund of India."
+    },
+    {
+     "id": "en-hard-3",
+     "title": "Hard 3: Office memorandum (sample)",
+     "level": "hard",
+     "lang": "en",
+     "minutes": 7,
+     "text": "No. A-12034/07/2026-Estt. (B)\nGovernment of India, Ministry of Personnel, Public Grievances & Pensions, Department of Personnel & Training.\nNorth Block, New Delhi-110001, dated the 14th August, 2026.\nOFFICE MEMORANDUM\nSubject: Observance of punctuality and maintenance of attendance through the Aadhaar-enabled Biometric Attendance System (AEBAS) - reg.\nThe undersigned is directed to refer to this Department's O.M. of even number dated 21.11.2025 and to say that instances have come to notice where officers/staff are not adhering to the prescribed office timings (9:00 a.m. to 5:30 p.m.). All Ministries/Departments are, therefore, requested to ensure that: (i) every employee marks attendance on arrival and departure; (ii) late attendance beyond 10 minutes is recorded; and (iii) habitual late-comers are counselled and, if necessary, appropriate action is initiated under the CCS (Conduct) Rules, 1964. Half a day's Casual Leave (CL) may be debited for every 2 days of late attendance in a month. Queries, if any, may be addressed to estt-b@example.gov.in or telephone No. 011-2309XXXX.\n(Signature)\nUnder Secretary to the Government of India"
+    },
+    {
+     "id": "en-hard-4",
+     "title": "Hard 4: Scientific achievements",
+     "level": "hard",
+     "lang": "en",
+     "minutes": 7,
+     "text": "India's space programme has achieved remarkable milestones since the Indian Space Research Organisation (ISRO) was established on 15 August 1969. The country's first satellite, \"Aryabhata\", was launched on 19 April 1975 with the help of the erstwhile Soviet Union. In 2008, Chandrayaan-1 discovered evidence of water molecules on the lunar surface, and on 24 September 2014 the Mars Orbiter Mission (Mangalyaan) entered Martian orbit in its very first attempt - a feat accomplished at a fraction of the cost of comparable missions. On 23 August 2023, Chandrayaan-3's lander \"Vikram\" touched down near the Moon's south pole, making India the first nation to land in that region; the date is now observed as National Space Day. The Polar Satellite Launch Vehicle (PSLV) earned the nickname \"workhorse of ISRO\" after launching 104 satellites in a single mission on 15/02/2017. Such accomplishments demonstrate the importance of sustained investment, interdisciplinary research and meticulous engineering in building self-reliant (Atmanirbhar) scientific capabilities."
+    },
+    {
+     "id": "en-hard-5",
+     "title": "Hard 5: Banking terms",
+     "level": "hard",
+     "lang": "en",
+     "minutes": 7,
+     "text": "A student preparing for a competitive examination must understand common banking terminology. The Reserve Bank of India (RBI), established on 01/04/1935 under the RBI Act, 1934, regulates the country's monetary policy. Its Monetary Policy Committee (MPC) consists of 6 members and decides the \"repo rate\" - the rate at which the RBI lends short-term funds to commercial banks. When inflation rises above the tolerance band of 2%-6%, the MPC may increase the repo rate by, say, 25 basis points (0.25%) to reduce liquidity. The Cash Reserve Ratio (CRR) and the Statutory Liquidity Ratio (SLR) are other instruments of control. Customers, meanwhile, deal with terms such as IFSC (Indian Financial System Code), NEFT, RTGS and IMPS. For example, a deposit of ₹1,00,000 at 7.5% p.a. compounded annually amounts to approximately ₹1,15,562.50 after 2 years. Depositors should note that deposit insurance under DICGC covers up to ₹5,00,000 per depositor per bank, including both principal & interest."
+    },
+    {
+     "id": "en-hard-6",
+     "title": "Hard 6: Census and statistics",
+     "level": "hard",
+     "lang": "en",
+     "minutes": 7,
+     "text": "The decennial Census of India is the largest administrative and statistical exercise in the world. According to the Census of 2011, India's population stood at 1,21,08,54,977 (approximately 121.09 crore), with a decadal growth rate of 17.7% between 2001 and 2011. The sex ratio was 943 females per 1,000 males, while the literacy rate was recorded at 74.04%; Kerala (94.0%) topped the list, and Bihar (61.8%) was at the bottom. Uttar Pradesh was the most populous State, whereas Sikkim was the least populous. The population density of the country was 382 persons per sq. km. Statistical terms such as \"mean\", \"median\", \"mode\", \"standard deviation\" and \"coefficient of variation\" are frequently used to analyse such data. For instance, if 5 observations are 12, 15, 18, 21 and 24, their arithmetic mean is (12 + 15 + 18 + 21 + 24) / 5 = 90 / 5 = 18. Accurate, timely and disaggregated data enables policy-makers to design evidence-based welfare schemes and to allocate resources efficiently."
+    },
+    {
+     "id": "en-hard-7",
+     "title": "Hard 7: Letter of complaint",
+     "level": "hard",
+     "lang": "en",
+     "minutes": 7,
+     "text": "To,\nThe Station Master,\nNew Delhi Railway Station,\nNew Delhi - 110 055.\nDate: 03/12/2026\nSubject: Complaint regarding poor cleanliness in Coach B-4 of Train No. 12951 (Mumbai Rajdhani Express) dated 01/12/2026.\nSir/Madam,\nI wish to bring to your kind notice that I travelled from Mumbai Central to New Delhi on 01-12-2026 by Train No. 12951 on PNR No. 845-XXXXXXX, Seat No. 34 & 35. During the journey of nearly 16 hours, the condition of the coach was extremely unsatisfactory: (a) the toilets were not cleaned even once; (b) the dustbins were overflowing; and (c) the air-conditioning failed between 2:30 a.m. and 5:00 a.m. Despite two complaints lodged on the helpline (139) at 2:45 a.m. and 3:20 a.m., no action was taken. I paid ₹4,850/- for two tickets and expected a reasonable standard of service. I, therefore, request you to look into the matter, take suitable action against the concerned staff and ensure that such lapses are not repeated.\nThanking you,\nYours faithfully,\nRamesh Kumar (Mobile: 98XXXXXX10; e-mail: ramesh.k@example.com)"
+    },
+    {
+     "id": "hi-easy-1",
+     "title": "मेरा विद्यालय (आसान)",
+     "level": "easy",
+     "lang": "hi",
+     "minutes": 5,
+     "text": "मेरा विद्यालय मेरे घर के पास है। यह एक बड़ा और सुंदर विद्यालय है। इसमें एक बड़ा खेल का मैदान, एक पुस्तकालय और एक बगीचा है। हमारे शिक्षक बहुत अच्छे हैं और हमें प्यार से पढ़ाते हैं। हर दिन सुबह प्रार्थना होती है और उसके बाद पढ़ाई शुरू होती है। दोपहर में हम मैदान में खेलते हैं। मुझे अपने विद्यालय पर गर्व है क्योंकि यहाँ हमें अच्छी शिक्षा के साथ अच्छे संस्कार भी मिलते हैं। हम सब मिलकर अपने विद्यालय को साफ और सुंदर रखते हैं।"
+    },
+    {
+     "id": "hi-moderate-2",
+     "title": "डिजिटल भारत (मध्यम)",
+     "level": "moderate",
+     "lang": "hi",
+     "minutes": 5,
+     "text": "डिजिटल भारत अभियान का उद्देश्य देश के हर नागरिक तक इंटरनेट और ऑनलाइन सेवाएँ पहुँचाना है। आज गाँव के लोग भी मोबाइल फोन से बिजली का बिल जमा करते हैं, रेल का टिकट बुक करते हैं और सरकारी योजनाओं की जानकारी प्राप्त करते हैं। इससे समय और धन दोनों की बचत होती है तथा भ्रष्टाचार में कमी आती है। विद्यार्थी घर बैठे ऑनलाइन कक्षाओं में पढ़ सकते हैं और परीक्षा के लिए आवेदन कर सकते हैं। फिर भी हमें साइबर ठगी से सावधान रहना चाहिए और अपना पासवर्ड या ओटीपी किसी के साथ साझा नहीं करना चाहिए। यदि प्रत्येक नागरिक जागरूक रहे, तो डिजिटल भारत का सपना शीघ्र पूरा हो सकता है।"
+    },
+    {
+     "id": "hi-hard-3",
+     "title": "भारतीय संविधान (कठिन)",
+     "level": "hard",
+     "lang": "hi",
+     "minutes": 5,
+     "text": "भारतीय संविधान को संविधान सभा ने 26 नवंबर, 1949 को अंगीकृत किया और यह 26 जनवरी, 1950 से लागू हुआ। संविधान सभा के अध्यक्ष डॉ. राजेन्द्र प्रसाद थे, जबकि प्रारूप समिति के अध्यक्ष डॉ. भीमराव अम्बेडकर थे। संविधान निर्माण में लगभग 2 वर्ष, 11 माह और 18 दिन का समय लगा। प्रस्तावना में भारत को \"संप्रभु, समाजवादी, पंथनिरपेक्ष, लोकतांत्रिक गणराज्य\" घोषित किया गया है; \"समाजवादी\" और \"पंथनिरपेक्ष\" शब्द 42वें संशोधन अधिनियम, 1976 द्वारा जोड़े गए। भाग-3 में मौलिक अधिकार तथा भाग-4 में राज्य के नीति-निदेशक तत्त्व दिए गए हैं। अनुच्छेद 51(क) में मौलिक कर्तव्यों का उल्लेख है। अनुच्छेद 32 को डॉ. अम्बेडकर ने संविधान का \"हृदय और आत्मा\" कहा था।"
+    }
+   ]
+  }
+ }
+}

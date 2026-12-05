@@ -154,6 +154,7 @@
       if (window.AdminDash && !isTeacher()) AdminDash.init();
       if (window.AdminStudio && isTeacher()) AdminStudio.init();
       if (!$("atabs").querySelector('[aria-selected="true"]:not([data-t="connect"])')) openTab(isTeacher() ? "studio" : "dash");
+      document.dispatchEvent(new CustomEvent("ssc-admin-ready"));
     } catch (e) {
       $("connInfo").textContent = "";
       say(e.token ? e.message : e.status === 401 || e.status === 403 ? "Please log in on the admin login page." : "Could not load: " + e.message, "err");
@@ -297,6 +298,7 @@
     openSubject: sid => { openTab("notes"); nbShow(false, true); if (!nbExam) nbExams(); nbSub = sid; nbSubjects(); },
     newChapter: (sid, grp) => { openTab("notes"); if (!nbExam) nbExams(); nbSub = sid; nbNewGroup = grp || ""; nbOpen("__new"); },
     newTest: pre => { openTab("tests"); edTo(tEdHome); resetTest(pre); openEd(); },
+    editTest: id => { if (!D.TESTS[id]) return false; openTab("tests"); edTo(tEdHome); loadTest(id); return true; },
     testDraft: () => ({ id: editing, qs: tQs, secs: tSecs, problem: q => qProblem(q) }),
     addTestQs: list => { const sec = tSecs.length ? tSecs[0].name : "General"; list.forEach(x => tQs.push({ section: x.section || sec, q: x.q || "", opts: x.opts && x.opts.length ? x.opts : ["", "", "", ""], a: Number.isInteger(x.a) ? x.a : -1, why: x.why || "", ...(x.topic ? { topic: x.topic } : {}) })); openQ = -1; drawQs(); } };
 
@@ -345,7 +347,7 @@
     const c = s && s.chapters.find(x => x.id === cid), n = D.NOTES[cid] || {};
     nCid = cid === "__new" ? "" : cid;
     $("nTitle").value = n.title || (c ? c.title : ""); $("nDesc").value = c ? c.sub || "" : "";
-    $("nRead").value = n.read || ""; $("nExams").value = (n.exams || []).join(", "); $("nIntro").value = n.intro || "";
+    $("nRead").value = n.read || ""; $("nAcc").value = n.access || ""; $("nExams").value = (n.exams || []).join(", "); $("nIntro").value = n.intro || "";
     $("nPdf").checked = !!n.pdf; whenSet("nWhen", n.publishAt); $("nDel").hidden = !D.NOTES[cid] || isTeacher();
     $("nDet").open = cid === "__new"; $("nDetInfo").textContent = cid === "__new" ? "– type the new chapter's title here" : "";
     $("vUrl").value = n.video ? "https://www.youtube.com/watch?v=" + n.video.id : ""; $("vTitle").value = n.video ? n.video.title || "" : ""; drawVideo();
@@ -453,6 +455,7 @@
     if (vid) note.video = { id: vid, title: $("vTitle").value.trim() };
     if (pQs.length) note.quiz = pQs.map(q => { const c = { ...q }; ["img", "wimg", "tag", "why"].forEach(k => { if (!c[k]) delete c[k]; }); return c; });
     if ($("nPdf").checked) note.pdf = true;
+    if ($("nAcc").value) note.access = $("nAcc").value;
     const nw = whenVal("nWhen"); if (nw && nw > Date.now()) note.publishAt = nw;
     try {
       say("Publishing… saving slides", "info", true);
@@ -801,7 +804,7 @@
     fillExamSel(); if (P.exam && [...$("tExam").options].some(o => o.value === P.exam)) $("tExam").value = P.exam; fillTierSel(P.tier || "");
     $("tType").value = P.type || "Full mock test"; typeUi();
     ["tTitle", "tYear", "tShift"].forEach(k => $(k).value = ""); $("tMin").value = 60; $("tPlus").value = 2; $("tMinus").value = 0.5;
-    $("tLive").checked = true; $("tSect").checked = false; $("tStrict").checked = false; $("tPub").checked = false; whenSet("tWhen", null);
+    $("tLive").checked = true; $("tSect").checked = false; $("tStrict").checked = false; $("tPub").checked = false; $("tAcc").value = ""; whenSet("tWhen", null);
     fillSubjSel("");
     if (curTier() && !isTeacher()) $("tPreset").click(); else { drawSecs(); drawQs(); }
     // suggested name, e.g. "SSC GD – Full mock test 2" (change it if you like)
@@ -815,7 +818,7 @@
     $("tType").value = t.type; typeUi(); if (t.section) fillSecPick(t.section); fillSubjSel(t.subject || "");
     $("tFormTitle").textContent = "Edit test"; $("tTitle").value = t.title; $("tYear").value = t.year || ""; $("tShift").value = t.shift || "";
     $("tMin").value = t.minutes; $("tPlus").value = t.plus; $("tMinus").value = t.minus; $("tLive").checked = D.LIVE.some(l => l.link === "test.html?id=" + id);
-    $("tSect").checked = !!t.sectional; $("tStrict").checked = !!t.strict; $("tPub").checked = t.publicQs === true || (t.publicQs === undefined && !!t.free); whenSet("tWhen", t.publishAt);
+    $("tSect").checked = !!t.sectional; $("tStrict").checked = !!t.strict; $("tAcc").value = t.access || ""; $("tPub").checked = t.publicQs === true || (t.publicQs === undefined && !!t.free); whenSet("tWhen", t.publishAt);
     const names = t.sections && t.sections.length ? t.sections.map(s => s.name) : [...new Set(tQs.map(q => q.section).filter(Boolean))];
     tSecs = names.map(n => ({ name: n, minutes: ((t.sections || []).find(s => s.name === n) || {}).minutes || 0, n: (t.plan || {})[n] || 0 }));
     $("tOpen").href = "test.html?id=" + encodeURIComponent(id); $("tOpen").hidden = false;
@@ -836,6 +839,7 @@
     if (/^PYQ /.test(type)) { if ($("tYear").value.trim()) t.year = $("tYear").value.trim(); if ($("tShift").value.trim()) t.shift = $("tShift").value.trim(); }
     if ($("tStrict").checked) t.strict = true;
     t.publicQs = $("tPub").checked;
+    if ($("tAcc").value) t.access = $("tAcc").value;
     const tw = whenVal("tWhen"); if (tw && tw > Date.now()) t.publishAt = tw;
     const order = tSecs.map(s => s.name); qs.sort((a, b) => { const x = order.indexOf(a.section), y = order.indexOf(b.section); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y); });
     if (tSecs.length) t.plan = Object.fromEntries(tSecs.filter(s => s.n).map(s => [s.name, s.n]));
@@ -933,7 +937,7 @@
   const NAVD = (window.SSC_NAV_DEF || []).map(([h, n]) => [h, n]);
   let navRows = [];
   function drawWebsite() {
-    const FREEP = [["free.html", "Free Resources"], ["calculation-booster.html", "Calculation booster"], ["calendar.html", "Exam calendar"], ["exam-guide.html", "Exam guides"], ["cutoffs.html", "Cut-offs"], ["physical-test.html", "Physical test"], ["age-calculator.html", "Age calculator"], ["salary-calculator.html", "Salary calculator"], ["current-affairs.html", "Current affairs"], ["quizzes.html", "Topic quizzes"], ["gk.html", "Static GK"], ["vocab.html", "Word of the day"], ["formulas.html", "Formulas"], ["typing-test.html", "Typing test"], ["study-planner.html", "Study planner"], ["blog.html", "Blog"], ["papers.html", "Question papers"]];
+    const FREEP = [["free.html", "Free Resources"], ["calculation-booster.html", "Calculation booster"], ["calendar.html", "Exam calendar"], ["exam-guide.html", "Exam guides"], ["cutoffs.html", "Cut-offs"], ["physical-test.html", "Physical test"], ["age-calculator.html", "Age calculator"], ["salary-calculator.html", "Salary calculator"], ["current-affairs.html", "Current affairs"], ["quizzes.html", "Topic quizzes"], ["gk.html", "Static GK"], ["vocab.html", "Word of the day"], ["formulas.html", "Formulas"], ["typing-test.html", "Typing test"], ["study-planner.html", "Study planner"], ["blog.html", "Blog"], ["papers.html", "Question papers"], ["subscribe.html", "Subscription"]];
     const seen = new Set(), pages = [...NAVD.filter(([h]) => !h.includes("#")), ["privacy.html", "Privacy Policy"], ["terms.html", "Terms of Use"], ["contact.html", "Contact"], ["account.html", "Account details"], ...FREEP, ...D.EXAMS.map(x => [x.page || "exam.html?e=" + x.id, x.name + " page"])]
       .filter(([u]) => !seen.has(u) && seen.add(u));
     const edited = (D.SITE.pages || {});

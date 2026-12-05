@@ -46,7 +46,7 @@ window.SSCGroups = function (s) {
     police: '<path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/><path d="M12 8l1.2 2.5 2.8.4-2 2 .5 2.7L12 14.3 9.5 15.6l.5-2.7-2-2 2.8-.4z"/>',
     train: '<rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M9 17l-2 4M15 17l2 4M9 14h.01M15 14h.01"/>'
   };
-  const EXAM_DEF = { cgl: ["graduation", "#1E1B6B"], chsl: ["pen", "#B45309"], mts: ["briefcase", "#0F766E"], gd: ["shield", "#9F1239"], cpo: ["police", "#1D4ED8"], steno: ["keyboard", "#7C3AED"], sp: ["clipboard", "#047857"], je: ["gear", "#B91C1C"] };
+  const EXAM_DEF = { cgl: ["graduation", "#1E1B6B"], chsl: ["pen", "#B45309"], mts: ["briefcase", "#0F766E"], gd: ["shield", "#9F1239"], cpo: ["police", "#1D4ED8"], steno: ["keyboard", "#7C3AED"], sp: ["clipboard", "#047857"], je: ["gear", "#B91C1C"], dpc: ["police", "#1E3A8A"], dpd: ["police", "#C2410C"], dphcm: ["police", "#15803D"], dpawo: ["police", "#7C3AED"] };
   const SUB_DEF = { polity: ["landmark", "#1E1B6B"], history: ["scroll", "#9A3412"], geography: ["globe", "#0E7490"], economy: ["rupee", "#047857"], science: ["flask", "#7C3AED"], maths: ["calculator", "#B45309"], reasoning: ["brain", "#BE185D"], english: ["abc", "#1D4ED8"], hindi: ["hindi", "#C2410C"] };
   const svg = (n, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n] || P.book}</svg>`;
   const okImg = u => /^(https:\/\/|assets\/uploads\/)[^"'<>\s]+$/i.test(u || "");
@@ -109,11 +109,11 @@ window.SSC_LABEL_DEFS = [
   ["Practice", "prac.soon", "Coming soon"], ["Practice", "prac.soonSub", "Practice questions will open here very soon. Till then, try the free tests in Test Series."],
   ["Test series", "ser.title", "Test series"], ["Test series", "ser.sub", "Full test series for every SSC exam – free and premium"],
   ["Test series", "ser.free", "Free"], ["Test series", "ser.paid", "Paid"], ["Test series", "ser.soon", "Coming soon"], ["Test series", "ser.trial", "Free trial"], ["Test series", "ser.opens", "Opens {date}"],
-  ["Test series", "ser.buySoon", "Buy now – coming soon"], ["Test series", "ser.buyNote", "Online payment is starting soon. Free tests inside are open now."], ["Test series", "ser.freeNow", "Free for now"],
+  ["Test series", "ser.buySoon", "Buy now – coming soon"], ["Test series", "ser.buyNote", "Online payment is starting soon. Free tests inside are open now."], ["Test series", "ser.freeNow", "Free for now"], ["Test series", "ser.subSoon", "Subscription coming soon"], ["Test series", "ser.freeAll", "Enjoy everything free"], ["Test series", "ser.buySeries", "Buy the series"], ["Test series", "ser.examSoon", "This test series opens soon"], ["Test series", "ser.examSoonCard", "Mock tests, section-wise tests, PYQs and notes for this exam will open here soon."],
   ["Test series", "ser.validity", "Valid for {days} days"], ["Test series", "ser.items", "{tests} tests · {notes} notes"], ["Test series", "ser.view", "View series"], ["Test series", "ser.empty", "Test series are coming soon."],
-  ["Test series", "ser.paidTest", "This test is part of a paid test series. It opens after you buy the series."], ["Test series", "ser.soonTest", "This test is coming soon. Please check again later."],
-  ["Test series", "ser.paidNote", "These notes are part of a paid test series. They open after you buy the series."], ["Test series", "ser.soonNote", "These notes are coming soon. Please check again later."],
-  ["Test series", "ser.seeSeries", "See test series"], ["Test series", "ser.allNotes", "All notes"], ["Test series", "ser.start", "Start"], ["Test series", "ser.open", "Open"],
+  ["Test series", "ser.paidTest", "This test is part of the paid subscription. It opens after you subscribe."], ["Test series", "ser.soonTest", "This test is coming soon. Please check again later."],
+  ["Test series", "ser.paidNote", "These notes are part of the paid subscription. They open after you subscribe."], ["Test series", "ser.soonNote", "These notes are coming soon. Please check again later."],
+  ["Test series", "ser.seeSeries", "See subscription plans"], ["Test series", "ser.allNotes", "All notes"], ["Test series", "ser.start", "Start"], ["Test series", "ser.open", "Open"],
   ["Home dashboard", "dash.study", "My study"], ["Home dashboard", "dash.streak0", "🔥 Start your streak today"], ["Home dashboard", "dash.streakN", "🔥 {n}-day streak"],
   ["Home dashboard", "dash.studySub", "Small daily steps get the selection."], ["Home dashboard", "dash.live", "Today's live test"], ["Home dashboard", "dash.liveNone", "No live test right now"],
   ["Home dashboard", "dash.liveNoneSub", "New tests are added every week."], ["Home dashboard", "dash.liveBtn0", "See live tests"], ["Home dashboard", "dash.liveBtn", "▶ Start test"],
@@ -194,6 +194,7 @@ window.SSC_LABEL_DEFS = [
     ["practice.html", "Practice", "practice", '<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>'],
     ["live-tests.html", "Live Tests", "live", '<circle cx="12" cy="12" r="3"/><path d="M6.3 6.3a8 8 0 0 0 0 11.4M17.7 6.3a8 8 0 0 1 0 11.4M3.5 3.5a12 12 0 0 0 0 17M20.5 3.5a12 12 0 0 1 0 17"/>'],
     ["notes.html", "Notes", "notes", '<path d="M4 5h7v14H4zM13 5h7v14h-7z"/>'],
+    ["typing-test.html", "Typing Test", "typing", '<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/>'],
     ["rank-calculator.html", "Rank Calculator", "rank", '<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8M8 11h2M14 11h2M8 15h2M14 15h2M8 19h2M14 19h2"/>'],
     ["free.html", "Free Resources", "free", '<path d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>'],
     ["my-progress.html", "My Progress", "progress", '<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-6"/>'],
@@ -315,8 +316,18 @@ window.SSC_LABEL_DEFS = [
     return [e.card || e.level || "", tiers].filter(Boolean).join(" · "); };
   const examHref = e => e.page || "exam.html?e=" + encodeURIComponent(e.id);
   window.SSC_examHref = examHref;
+  // exams with a "group" (e.g. Delhi Police) get their own section after this one where the grid has data-groups
   document.querySelectorAll("[data-exams]").forEach(g => {
-    const T = window.TESTS || {}, withN = g.dataset.exams === "count";
+    const T = window.TESTS || {}, withN = g.dataset.exams === "count", grouped = g.hasAttribute("data-groups");
+    const card = e => { const n = withN ? Object.values(T).filter(t => t && t.exam === e.id && !t.soonLock).length : 0;
+      return `<a class="exam" href="${esc(examHref(e))}">${SSCIcons.exam(e, 54)}<span><b>${esc(e.name)}</b><span>${esc(examSub(e))}</span>${withN ? `<span class="ex-count">${n ? n + (n === 1 ? " test" : " tests") : "Tests coming soon"}</span>` : ""}</span></a>`; };
+    if (grouped) { const all = shownExams(), groups = [...new Set(all.map(e => e.group).filter(Boolean))], sec = g.closest("section") || g;
+      g.innerHTML = all.filter(e => !e.group).map(card).join("");
+      document.querySelectorAll("[data-exgroup]").forEach(x => x.remove());
+      groups.reverse().forEach(name => { const s = document.createElement("section"); s.dataset.exgroup = name;
+        s.innerHTML = `<div class="sec-head"><h2>${esc(name)}</h2><p>${esc(name)} exams conducted by SSC – each has its own series</p></div><div class="grid">${all.filter(e => e.group === name).map(card).join("")}</div>`;
+        sec.after(s); });
+      return; }
     g.innerHTML = shownExams().map(e => { const n = withN ? Object.values(T).filter(t => t && t.exam === e.id && !t.soonLock).length : 0;
       return `<a class="exam" href="${esc(examHref(e))}">${SSCIcons.exam(e, 54)}<span><b>${esc(e.name)}</b><span>${esc(examSub(e))}</span>${withN ? `<span class="ex-count">${n ? n + (n === 1 ? " test" : " tests") : "Tests coming soon"}</span>` : ""}</span></a>`; }).join("");
   });
@@ -338,7 +349,7 @@ window.SSC_LABEL_DEFS = [
   const keyOf = el => { const p = []; for (let n = el; n && n !== content; n = n.parentElement) { const same = [...n.parentElement.children].filter(x => x.tagName === n.tagName); p.unshift(n.tagName.toLowerCase() + (same.length > 1 ? same.indexOf(n) : "")); } return p.join("/"); };
   const hasText = el => [...el.childNodes].some(n => n.nodeType === 3 && n.nodeValue.trim());
   const ED = { page: pageId, texts: [], imgs: [], links: [], blocks: [], pristine: {}, clean, esc, SITE };
-  if (!/^(admin|admin-team)$/.test(pageId)) {
+  if (!/^(admin|admin-team)$/.test(pageId) && !window.SSCExam) {
     (function collect(el) { [...el.children].forEach(c => {
       if (SKIP.test(c.tagName) || (c.id && DYN.has(c.id)) || c.hasAttribute("data-dyn")) { if (c.tagName === "IMG" && !isDyn(c)) ED.imgs.push(c); return; }
       if (hasText(c) && c.tagName !== "BUTTON") { ED.texts.push(c); return; }
@@ -373,6 +384,42 @@ window.SSC_LABEL_DEFS = [
     all.forEach(b => { if ((P.hide || []).includes(b.dataset.b)) { b.hidden = true; b.dataset.hiddenBlock = "1"; } });
   }
   ED.customBlock = customBlock;
+
+  // ---- headings, tabs, sub-tabs and rows drawn from data (lists, cards, exam tabs): renamed or hidden with ✎ Edit page ----
+  // data/site.js → pages[<page>].ren { "original text": "new text" } and pages[<page>].hideT ["original text"]
+  // (exam pages: pages.__exam for all exams, pages["__exam:<id>"] for one exam)
+  const DL_SEL = "h1,h2,h3,h4,[role=tab],[data-sub],.sec-head p,.topic b,.test>b,.card>b,.tc-title,summary";
+  const exId = () => window.SSCExam ? window.SSCExam.ex.id : "";
+  const dlCfgs = () => { const c = window.SSCDynCfg; if (c) return [c.page, c.all].filter(Boolean);
+    const S = SITE.pages || {}, e = exId(); return e ? [S["__exam:" + e], S.__exam].filter(Boolean) : [S[pageId]].filter(Boolean); };
+  const tnOf = el => [...el.childNodes].find(n => n.nodeType === 3 && n.nodeValue.trim());
+  const dlOrig = el => { if (el.dataset.dlo != null) return el.dataset.dlo; const t = tnOf(el); return el.dataset.dlo = t ? t.nodeValue.trim() : ""; };
+  // what "hide" removes: a list row / card, a heading's whole section, a group heading with its list
+  function dlTargets(el) {
+    if (el.matches(".topic b,.test>b,.card>b,.tc-title")) return [el.closest(".topic,.test,.card")];
+    if (el.matches("[role=tab],[data-sub]")) return [el];
+    const sh = el.closest(".sec-head");
+    if (sh) { const sec = sh.parentElement; return sec && sec.tagName === "SECTION" && !sec.classList.contains("panel") && sec !== content && sec.firstElementChild === sh ? [sec] : [sh]; }
+    if (/^H[34]$/.test(el.tagName)) { const out = [el]; let n = el.nextElementSibling; while (n && !/^H[1-4]$/.test(n.tagName) && !n.classList.contains("sec-head")) { out.push(n); n = n.nextElementSibling; } return out; }
+    return [el];
+  }
+  function dlApply() {
+    const C = dlCfgs(), ed = !!window.SSCEditing; if (!C.length && !ed) return;
+    const ren = Object.assign({}, ...C.slice().reverse().map(c => c.ren || {})), hid = new Set(C.flatMap(c => c.hideT || []));
+    content.querySelectorAll(DL_SEL).forEach(el => {
+      if (el.dataset.k || el.closest(".ep-bar,.ep-tools,.ep-dlg,[data-av-row],.av-chip,.custom-block,[contenteditable=true],.x-tools,.x-body")) return;
+      const o = dlOrig(el); if (!o) return;
+      const want = ren[o] != null && ren[o] !== "" ? ren[o] : o, t = tnOf(el);
+      if (t && t.nodeValue.trim() !== want) t.nodeValue = t.nodeValue.replace(t.nodeValue.trim(), want);
+      const h = hid.has(o);
+      dlTargets(el).forEach(x => { if (!x) return; if (ed) { x.classList.toggle("ep-hidden-l", h); if (x.dataset.dlHid) { x.hidden = false; delete x.dataset.dlHid; } } else if (h && !x.hidden) { x.hidden = true; x.dataset.dlHid = "1"; } });
+      if (ed && !el.querySelector(":scope > .ep-pen")) { const pen = document.createElement("span"); pen.className = "ep-pen"; pen.textContent = "✎"; pen.title = "Rename or hide"; pen.dataset.pen = "1"; el.appendChild(pen); }
+    });
+  }
+  let dlT = 0;
+  new MutationObserver(m => { if (m.some(x => [...x.addedNodes].some(n => n.nodeType === 1 && !n.classList.contains("ep-pen")))) { cancelAnimationFrame(dlT); dlT = requestAnimationFrame(dlApply); } }).observe(content, { childList: true, subtree: true });
+  dlApply();
+  ED.dl = { apply: dlApply, orig: dlOrig, targets: dlTargets, exId };
   // exams hidden in Admin → Website disappear from the exam lists too
   (window.EXAMS || []).filter(e => e.hide).forEach(e => content.querySelectorAll(`a[href="${e.page}"]`).forEach(a => { if (a.classList.contains("exam")) a.hidden = true; }));
 
@@ -428,13 +475,13 @@ window.SSC_LABEL_DEFS = [
   // ---- search everything: pages, exams, notes, tests, test series, free pages, GK, quizzes, blog, jobs ----
   //      (data files a page doesn't have are loaded the first time someone types in the search box)
   const q = document.getElementById("q"), res = document.getElementById("results");
-  const NEED = [["subjects", "SUBJECTS"], ["notes", "NOTES"], ["tests", "TESTS"], ["series", "SERIES"], ["jobs", "JOBS"], ["guides", "GUIDES"], ["gk", "GK"], ["quizzes", "QUIZZES"], ["formulas", "FORMULAS"], ["blog", "BLOG"], ["calendar", "CALENDAR"]];
+  const NEED = [["subjects", "SUBJECTS"], ["notes", "NOTES"], ["tests", "TESTS"], ["series", "SERIES"], ["jobs", "JOBS"], ["guides", "GUIDES"], ["blog", "BLOG"], ["calendar", "CALENDAR"]];
   let loading = null;
   const loadAll = () => loading = loading || Promise.all(NEED.filter(([, v]) => !window[v]).map(([f]) => new Promise(ok => { const sc = document.createElement("script"); sc.src = "data/" + f + ".js" + (f === "tests" || f === "notes" ? "?lite=1" : ""); sc.onload = sc.onerror = ok; document.head.appendChild(sc); })));
   const index = () => {
     const T0 = new Date(Date.now() + 19800000).toISOString().slice(0, 10), items = [];
     navItems().forEach(n => items.push({ t: n.n, s: "Page", h: n.h, k: "Page" }));
-    [["free.html", "Free resources"], ["calculation-booster.html", "Calculation booster – speed maths"], ["practice.html", "Practice questions"], ["my-progress.html", "My progress"], ["calendar.html", "Exam calendar"], ["age-calculator.html", "Age calculator"], ["salary-calculator.html", "Salary calculator"], ["typing-test.html", "Typing test"], ["study-planner.html", "Study planner"], ["current-affairs.html", "Current affairs"], ["vocab.html", "Word of the day"], ["cutoffs.html", "Cut-offs"], ["physical-test.html", "Physical test"]]
+    [["free.html", "Free resources"], ["calculation-booster.html", "Calculation booster – speed maths"], ["practice.html", "Practice questions"], ["papers.html", "Question papers (PDF)"], ["exam-guide.html", "Exam guides"], ["my-progress.html", "My progress"], ["calendar.html", "Exam calendar"], ["age-calculator.html", "Age calculator"], ["salary-calculator.html", "Salary calculator"], ["typing-test.html", "Typing test"], ["current-affairs.html", "Current affairs"], ["cutoffs.html", "Cut-offs"], ["physical-test.html", "Physical test"]]
       .forEach(([h, t]) => items.push({ t, s: "Free resource", h, k: "Page" }));
     shownExams().forEach(e => items.push({ t: e.name, s: (e.full || "") + " · pattern, test series", h: examHref(e), k: "Exam" }));
     (window.SUBJECTS || []).forEach(sub => sub.chapters.forEach(c => items.push({ t: c.title, s: sub.name + (c.sub ? " · " + c.sub : ""), h: (window.NOTES && window.NOTES[c.id]) || c.ready ? "note.html?id=" + c.id : "notes.html#" + sub.id, k: "Notes" })));
@@ -442,9 +489,6 @@ window.SSC_LABEL_DEFS = [
     ((window.SERIES || {}).list || []).forEach(x => { if (x && !x.hide) items.push({ t: x.title, s: "Test series", h: window.SSCExamUrl(x.exam), k: "Series" }); });
     (window.JOBS || []).forEach(j => { if (j && !j.hide) items.push({ t: j.title, s: "Jobs update", h: "jobs.html", k: "Job" }); });
     (window.GUIDES || []).forEach(g => { if (g && !g.hide) items.push({ t: g.name + " – exam guide", s: g.intro || "", h: "exam-guide.html?e=" + encodeURIComponent(g.id), k: "Guide" }); });
-    (window.GK || []).forEach(g => { if (g && !g.hide) { items.push({ t: g.title, s: "Static GK", h: "gk.html?l=" + encodeURIComponent(g.id), k: "GK" }); ((g.table || {}).rows || []).forEach(r => items.push({ t: r[0], s: r.slice(1).join(" · ") + " — " + g.title, h: "gk.html?l=" + encodeURIComponent(g.id), k: "GK" })); } });
-    (window.QUIZZES || []).forEach(z => { if (z && !z.hide) items.push({ t: z.title, s: "Quiz · " + (z.subject || ""), h: "quizzes.html?q=" + encodeURIComponent(z.id), k: "Quiz" }); });
-    (window.FORMULAS || []).forEach(f => { if (f && !f.hide) items.push({ t: f.title, s: "Formulas · " + (f.subject || ""), h: "formulas.html?f=" + encodeURIComponent(f.id), k: "Formulas" }); });
     (window.BLOG || []).forEach(b => { if (b && !b.hide && (b.date || "") <= T0) items.push({ t: b.title, s: "Blog", h: "blog.html?p=" + encodeURIComponent(b.id), k: "Blog" }); });
     (((window.CALENDAR || {}).rows) || []).forEach(r => { if (r && !r.hide) items.push({ t: r.exam, s: "Exam calendar · " + (r.when || ""), h: "calendar.html", k: "Calendar" }); });
     return items;
@@ -493,6 +537,8 @@ window.SSC_LABEL_DEFS = [
   };
   fetch("/api/auth/me", { credentials: "same-origin" }).then(r => r.status === 401 ? { out: true } : r.json()).then(d => {
     window.__me = d; window.SSCWatermark && window.SSCWatermark();
+    try { const who = d.user ? "u" + d.user.id : d.admin ? "a" + (d.admin.id || d.admin.email) : "g";
+      if (localStorage.getItem("ssc-who") !== who) { localStorage.setItem("ssc-who", who); navigator.serviceWorker && navigator.serviceWorker.controller && navigator.serviceWorker.controller.postMessage("clear-data"); } } catch (e) {}
     const sa = document.getElementById("sideAcct");
     if (!ACC_ON) d = { ...d, user: null }; // accounts off: no student account parts anywhere
     if (!d.user && !d.admin) { if (d.out && ACC_ON) sa.innerHTML = `<div class="side-label">Account</div><a class="side-link" href="index.html">${svg('<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/>')}Log in</a>`; return; }
@@ -506,13 +552,15 @@ window.SSC_LABEL_DEFS = [
     if (d.user) h += `<button class="side-link" type="button" id="logoutBtn">${svg('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>')}Log out</button>`;
     sa.innerHTML = h;
     if (d.user) document.getElementById("logoutBtn").addEventListener("click", logout);
-    if (d.admin && d.admin.role !== "teacher" && !/^(admin|admin-team)$/.test(pageId)) {
+    if (d.admin && (d.admin.role !== "teacher" || d.admin.canSite) && !/^(admin|admin-team)$/.test(pageId)) {
       const eb = document.createElement("button"); eb.className = "icon-btn"; eb.type = "button"; eb.id = "editPageBtn"; eb.title = "Edit this page (admin)"; eb.style.cssText = "width:auto;padding:0 12px;font-weight:700;color:var(--pri)";
       eb.textContent = "✎ Edit page"; document.querySelector(".top h1").after(eb);
       const go = () => { if (window.SSCEditor) return window.SSCEditor.start(); const sc = document.createElement("script"); sc.src = "assets/editpage.js"; sc.onload = () => window.SSCEditor.start(); document.body.appendChild(sc); };
       eb.onclick = go; if (/[?&]edit=1/.test(location.search)) go();
     }
     window.SSC.user = d.user; window.SSC.admin = d.admin;
+    // Admin view: ＋ Add / ✎ Edit buttons on the pages students see (admins, and teachers for their own subjects)
+    if (d.admin && !/^(admin|admin-team|admin-login|slide-editor|docs-editor)$/.test(pageId)) { const av = document.createElement("script"); av.src = "assets/admin-view.js"; document.body.appendChild(av); }
     document.dispatchEvent(new CustomEvent("ssc:user", { detail: d }));
   }).catch(() => {});
 

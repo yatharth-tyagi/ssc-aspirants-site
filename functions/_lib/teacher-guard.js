@@ -9,6 +9,8 @@
 //       assets/uploads/...               -> add pictures (no deleting)
 //       data/docs/<chapter>.html         -> Doc drafts, only for their own subject's chapters
 //       data/instructions.js             -> only if the owner ticked "Can edit test instructions" (canInstr)
+//       data/site.js                     -> only if the owner ticked "Can edit website pages" (canSite):
+//                                           ✎ Edit page – headings, tabs, sub-tabs, sections and texts on any page
 //       data/tests.js                    -> only subject-wise / chapter tests whose subject is theirs
 //       data/courses.js                  -> only chapters of their own subjects (course details stay as the owner set them)
 //       assets/uploads/*.pdf             -> lesson PDFs (same rule as pictures)
@@ -136,6 +138,9 @@ export async function checkTeacherRequest({ admin, method, path, bodyText, readC
   const mine = new Set(Array.isArray(admin.subjects) ? admin.subjects : (() => { try { return JSON.parse(admin.subjects || "[]"); } catch (e) { return []; } })());
   // test instructions: only teachers the owner allowed (admins.can_instr)
   if (path === "data/instructions.js") return method === "PUT" && admin.canInstr ? ok : no("Ask the owner to let you edit test instructions.");
+  // website pages (✎ Edit page): only teachers the owner allowed (admins.can_site)
+  if (path === "data/site.js") return method === "PUT" && admin.canSite ? ok : no("Ask the owner to let you edit website pages.");
+  if (path.startsWith("assets/uploads/") && admin.canSite && method === "PUT") return ok;
   if (!mine.size) return no("No subject is given to you yet. Ask the owner.");
 
   if (path.startsWith("assets/uploads/")) return method === "PUT" ? ok : no("Teachers can't delete pictures.");

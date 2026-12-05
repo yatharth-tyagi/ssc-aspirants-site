@@ -74,8 +74,14 @@ export function lite(name, v) {
     return o; }
   return v;
 }
+// Speed: what students' pages read is kept in memory for a few seconds, so most page loads skip the database.
+// Admins (asid cookie) always read fresh; any save on this server clears the memory at once.
+const MEM = new Map(), MEM_MS = 20000;
+let WRITES = 0;
+export const forgetMem = () => { MEM.clear(); WRITES++; };
+export const writes = () => WRITES; // goes up on every save (other caches use it to refresh)
 // Response for the middleware (null = not stored, use the normal file)
-export async function serve(env, url) {
+export async function serve(env, url, o = {}) {
   const path = url.pathname.slice(1);
   if (!env.DB || !isStored(path)) return null;
   await ensure(env.DB);
@@ -85,7 +91,10 @@ export async function serve(env, url) {
     return new Response(b.data instanceof ArrayBuffer ? b.data : new Uint8Array(b.data), { headers: { "Content-Type": b.type || typeOf(path), "Cache-Control": "public, max-age=86400" } });
   }
   const opts = SPLIT[path] ? { lite: url.searchParams.has("lite"), id: url.searchParams.get("id") || "" } : {};
-  const text = await getText(env, url.origin, path, opts);
+  const key = path + "|" + (opts.lite ? 1 : 0) + "|" + (opts.id || ""), hit = o.cache && MEM.get(key);
+  let text;
+  if (hit && hit.t > Date.now()) text = hit.text;
+  else { text = await getText(env, url.origin, path, opts); if (o.cache && text != null) { if (MEM.size > 300) MEM.clear(); MEM.set(key, { text, t: Date.now() + MEM_MS }); } }
   if (text == null) return new Response("Not found", { status: 404 });
   return new Response(text, { headers: { "Content-Type": typeOf(path), "Cache-Control": "private, no-cache" } });
 }
@@ -106,7 +115,7 @@ async function moveSplitIn(env, origin, path, by) {
   if (t) { try { ({ head, value } = parseData(t, name)); } catch (e) {} }
   await putSplit(env, path, head, value, "move to server", "Moved to the server", false, true);
 }
-async function putSplit(env, path, head, value, by, msg, only, quiet) {
+async function putSplit(env, path, head, value, by, msg, only, quiet) { MEM.clear(); WRITES++;
   const DB = env.DB, name = SPLIT[path], now = Date.now(), ids = Object.keys(value || {});
   const old = new Map(((await DB.prepare("SELECT id, ord, body FROM citem WHERE file = ?").bind(path).all()).results || []).map(r => [r.id, r]));
   const st = [DB.prepare("INSERT INTO cfile (path, body, split, at, by) VALUES (?, ?, ?, ?, ?) ON CONFLICT(path) DO UPDATE SET body = excluded.body, split = excluded.split, at = excluded.at, by = excluded.by").bind(path, head || "", name, now, by)];
@@ -130,7 +139,7 @@ async function prune(DB, path, item) {
   await DB.prepare("DELETE FROM chist WHERE path = ? AND item IS ? AND id NOT IN (SELECT id FROM chist WHERE path = ? AND item IS ? ORDER BY id DESC LIMIT " + KEEP + ")").bind(path, item, path, item).run();
 }
 // whole file text (what the admin page sends)
-export async function putText(env, origin, path, text, by, msg) {
+export async function putText(env, origin, path, text, by, msg) { MEM.clear(); WRITES++;
   await ensure(env.DB);
   if (SPLIT[path]) {
     await moveSplitIn(env, origin, path, by);
@@ -158,7 +167,7 @@ export function applyPatch(value, patch) {
   for (const id of ids) { const v = id in items ? items[id] : value[id]; if (v) out[id] = v; }
   return out;
 }
-export async function remove(env, path, by) {
+export async function remove(env, path, by) { MEM.clear(); WRITES++;
   await ensure(env.DB);
   if (isBlob(path)) return env.DB.prepare("DELETE FROM cblob WHERE path = ?").bind(path).run();
   await env.DB.batch([
@@ -246,8 +255,9 @@ async function addPack(env, origin, P, by) {
     // "uniqueBy": skip an item when one with the same value of that field is there already (e.g. one series per exam)
     const taken = L.uniqueBy ? new Set(value.map(x => x && x[L.uniqueBy])) : null;
     const add = (L.add || []).filter(x => x && x.id && !have.has(x.id) && !(taken && taken.has(x[L.uniqueBy])));
-    const list = L.root ? [...value, ...add] : [...add, ...value];
-    if (L.root && !add.length) continue;
+    // "append": new items go at the end (e.g. new exams after the existing ones); otherwise newest first
+    const list = L.root || L.append ? [...value, ...add] : [...add, ...value];
+    if ((L.root || L.append) && !add.length) continue;
     const out = L.root ? { ...(whole && typeof whole === "object" ? whole : {}), [L.root]: list } : list;
     await putText(env, origin, path, build(head, L.name, out), by, "Starting content: " + by);
   }
@@ -267,8 +277,10 @@ async function addPack(env, origin, P, by) {
     let head, value; try { ({ head, value } = parseData(text, R.name)); } catch (e) { continue; }
     const rows = R.root ? value && value[R.root] : value; if (!Array.isArray(rows)) continue;
     let changed = false;
+    // "top": set fields on the whole object once (e.g. { "openPaid": true } in data/series.js)
+    if (R.top && value && typeof value === "object" && !Array.isArray(value)) for (const k in R.top) if (value[k] !== R.top[k]) { value[k] = R.top[k]; changed = true; }
     for (const f of R.fix || []) {
-      const i = rows.findIndex(x => x && Object.entries(f.match || {}).every(([k, v]) => x[k] === v)); if (i < 0) continue;
+      const i = rows.findIndex(x => x && Object.entries(f.match || {}).every(([k, v]) => x[k] === v || (v === null && x[k] == null))); if (i < 0) continue;
       if (Object.entries(f.was || {}).every(([k, v]) => rows[i][k] === v)) { rows[i] = { ...rows[i], ...f.set }; changed = true; }
     }
     if (changed) await putText(env, origin, path, build(head, R.name, value), by, "Correction: " + by);

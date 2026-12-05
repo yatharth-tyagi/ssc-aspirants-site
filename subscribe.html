@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Subscription – SSCAspirants_Official</title>
+<meta name="description" content="SSCAspirants_Official subscription: unlock every paid test series, mock test, PYQ, note and typing test.">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1E1B6B"><link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Mukta:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/site.css?v=2612051012">
+
+<script>document.documentElement.classList.add("no-anim");try{document.documentElement.dataset.read=localStorage.getItem("ssc-read")==="dark"?"dark":"light";document.documentElement.style.setProperty("--scale",localStorage.getItem("ssc-scale")||1)}catch(e){}</script>
+</head>
+<body data-page="series" data-title="Subscription">
+<main id="content" class="content">
+<style>
+.sb-grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));margin-top:16px}
+.sb-card{display:flex;flex-direction:column;gap:10px;position:relative}
+.sb-card .tag{position:absolute;top:14px;right:14px;background:#FFF4E5;color:#9A5B00;border-radius:999px;padding:3px 10px;font:700 .75rem var(--fb)}
+.sb-price{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.sb-price b{font:800 2rem var(--fh)}.sb-price s{color:var(--muted)}
+.sb-card ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}.sb-card li{display:flex;gap:8px}.sb-card li:before{content:"✓";color:#1E8E5A;font-weight:800}
+.sb-open{background:#E6F6EE;border:1px solid #BFE8D2;border-radius:12px;padding:12px 16px;margin-top:12px}
+</style>
+<section class="card"><div class="sec-head"><h2>Subscription</h2><p>One plan to unlock every paid test series, mock test, PYQ, note and typing test</p></div>
+<div id="sbopen"></div></section>
+<div class="sb-grid" id="sbgrid"></div>
+<p class="muted" id="sbnote" style="font-size:.88rem;margin:14px 0 0"></p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script src="data/plans.js"></script>
+<script src="data/series.js"></script>
+<script src="data/exams.js"></script>
+<script src="data/site.js"></script>
+<script src="assets/site.js?v=2612051012"></script>
+<script src="assets/free.js?v=2612051012"></script>
+<script>
+{
+const F=FREE, E=F.esc, L=(k,v)=>window.SSCL?SSCL(k,v):k, P=F.visible((window.PLANS||{}).plans), openPaid=!!(window.SERIES||{}).openPaid, INR=n=>"₹"+(+n||0).toLocaleString("en-IN");
+if(openPaid) document.getElementById("sbopen").innerHTML=`<div class="sb-open"><b>🎉 Everything is free for now.</b> Paid tests and notes are open to all students until online payment starts.</div>`;
+document.getElementById("sbgrid").innerHTML=P.length?P.map(p=>`<section class="card sb-card">${p.tag?`<span class="tag">${E(p.tag)}</span>`:""}<h3 style="margin:0;font:700 1.2rem var(--fh)">${E(p.name)}</h3>
+  <div class="sb-price"><b>${INR(p.price)}</b>${+p.mrp>+p.price?`<s>${INR(p.mrp)}</s><span class="pill ok">${Math.round((1-p.price/p.mrp)*100)}% off</span>`:""}</div>${p.days?`<span class="muted">${E(L("ser.validity",{days:p.days}))}</span>`:""}
+  ${p.features?`<ul>${String(p.features).split(/\n+/).map(x=>x.trim()).filter(Boolean).map(x=>`<li>${E(x)}</li>`).join("")}</ul>`:""}
+  <button class="btn btn-pri" type="button" disabled style="margin-top:auto">${E(L("ser.buySoon"))}</button></section>`).join(""):F.empty("Subscription plans are coming soon.","Free tests, notes and resources are open now.");
+document.getElementById("sbnote").textContent=L("ser.buyNote");
+}
+</script>
+</body>
+</html>

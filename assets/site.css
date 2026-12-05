@@ -262,3 +262,8 @@ a,button,[role=button],label,select,summary{touch-action:manipulation}
   ::view-transition-old(root),::view-transition-new(root){animation-duration:.16s}
 }
 img{max-width:100%}
+
+/* moving from page to page: a quick cross-fade instead of a white flash (Chrome / Edge / Android) */
+@view-transition{navigation:auto}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.16s}
+@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}

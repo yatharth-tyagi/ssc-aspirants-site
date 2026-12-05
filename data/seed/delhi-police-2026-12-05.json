@@ -1,0 +1,341 @@
+{
+ "lists": {
+  "data/exams.js": {
+   "name": "EXAMS",
+   "append": true,
+   "add": [
+    {
+     "id": "dpc",
+     "page": "delhi-police-constable.html",
+     "short": "DP Constable",
+     "name": "Delhi Police Constable",
+     "full": "Constable (Executive) Male and Female in Delhi Police",
+     "level": "12th level",
+     "posts": "Constable (Executive) – Male and Female, Delhi Police (Pay Level-3)",
+     "stage": "Computer-based exam",
+     "time": "90 minutes",
+     "negative": "−0.25 per wrong answer",
+     "pattern": [
+      [
+       "General Knowledge / Current Affairs",
+       50,
+       50
+      ],
+      [
+       "Reasoning",
+       25,
+       25
+      ],
+      [
+       "Numerical Ability",
+       15,
+       15
+      ],
+      [
+       "Computer Fundamentals, MS Excel / Word, Communication, Internet",
+       10,
+       10
+      ]
+     ],
+     "tiers": [
+      {
+       "id": "t1",
+       "name": "Computer-based exam",
+       "minutes": 90,
+       "plus": 1,
+       "minus": 0.25,
+       "negative": "−0.25 per wrong answer",
+       "pattern": [
+        [
+         "General Knowledge / Current Affairs",
+         50,
+         50
+        ],
+        [
+         "Reasoning",
+         25,
+         25
+        ],
+        [
+         "Numerical Ability",
+         15,
+         15
+        ],
+        [
+         "Computer Fundamentals, MS Excel / Word, Communication, Internet",
+         10,
+         10
+        ]
+       ]
+      }
+     ],
+     "color": "linear-gradient(135deg,#1E3A8A,#3B5BDB)",
+     "source": "SSC notice of Constable (Executive) Male and Female in Delhi Police Examination, 2025 (dated 22.09.2025)",
+     "group": "Delhi Police"
+    },
+    {
+     "id": "dpd",
+     "page": "delhi-police-driver.html",
+     "short": "DP Driver",
+     "name": "Delhi Police Constable (Driver)",
+     "full": "Constable (Driver) Male in Delhi Police",
+     "level": "10th level (12th pass + heavy vehicle licence)",
+     "posts": "Constable (Driver) – Male, Delhi Police (Pay Level-3)",
+     "stage": "Computer-based exam",
+     "time": "90 minutes",
+     "negative": "−0.25 per wrong answer",
+     "pattern": [
+      [
+       "General Awareness",
+       20,
+       20
+      ],
+      [
+       "General Intelligence",
+       20,
+       20
+      ],
+      [
+       "Numerical Ability",
+       10,
+       10
+      ],
+      [
+       "Road Sense, Vehicle Maintenance, Traffic Rules / Signals, Vehicle & Environmental Pollution",
+       50,
+       50
+      ]
+     ],
+     "tiers": [
+      {
+       "id": "t1",
+       "name": "Computer-based exam",
+       "minutes": 90,
+       "plus": 1,
+       "minus": 0.25,
+       "negative": "−0.25 per wrong answer",
+       "pattern": [
+        [
+         "General Awareness",
+         20,
+         20
+        ],
+        [
+         "General Intelligence",
+         20,
+         20
+        ],
+        [
+         "Numerical Ability",
+         10,
+         10
+        ],
+        [
+         "Road Sense, Vehicle Maintenance, Traffic Rules / Signals, Vehicle & Environmental Pollution",
+         50,
+         50
+        ]
+       ]
+      }
+     ],
+     "color": "linear-gradient(135deg,#7C2D12,#C2410C)",
+     "source": "SSC notice of Constable (Driver)-Male in Delhi Police Examination, 2022 (uploaded 08.07.2022)",
+     "group": "Delhi Police"
+    },
+    {
+     "id": "dphcm",
+     "page": "delhi-police-head-constable-ministerial.html",
+     "short": "DP HC (Min)",
+     "name": "Delhi Police Head Constable (Ministerial)",
+     "full": "Head Constable (Ministerial) in Delhi Police",
+     "level": "12th level (with typing)",
+     "posts": "Head Constable (Ministerial), Delhi Police (Pay Level-4)",
+     "stage": "Computer-based exam",
+     "time": "90 minutes",
+     "negative": "−0.25 per wrong answer",
+     "pattern": [
+      [
+       "General Awareness",
+       20,
+       20
+      ],
+      [
+       "Quantitative Aptitude (Basic Arithmetic Skill)",
+       20,
+       20
+      ],
+      [
+       "General Intelligence",
+       25,
+       25
+      ],
+      [
+       "English Language (Basic Knowledge)",
+       25,
+       25
+      ],
+      [
+       "Computer Fundamentals, MS Excel, MS Word, Communication, Internet, WWW and Web Browsers",
+       10,
+       10
+      ]
+     ],
+     "tiers": [
+      {
+       "id": "t1",
+       "name": "Computer-based exam",
+       "minutes": 90,
+       "plus": 1,
+       "minus": 0.25,
+       "negative": "−0.25 per wrong answer",
+       "pattern": [
+        [
+         "General Awareness",
+         20,
+         20
+        ],
+        [
+         "Quantitative Aptitude (Basic Arithmetic Skill)",
+         20,
+         20
+        ],
+        [
+         "General Intelligence",
+         25,
+         25
+        ],
+        [
+         "English Language (Basic Knowledge)",
+         25,
+         25
+        ],
+        [
+         "Computer Fundamentals, MS Excel, MS Word, Communication, Internet, WWW and Web Browsers",
+         10,
+         10
+        ]
+       ]
+      }
+     ],
+     "color": "linear-gradient(135deg,#14532D,#15803D)",
+     "source": "SSC notice of Head Constable (Ministerial) in Delhi Police Examination, 2025 (dated 29.09.2025)",
+     "group": "Delhi Police"
+    },
+    {
+     "id": "dpawo",
+     "page": "delhi-police-hc-awo-tpo.html",
+     "short": "DP HC (AWO/TPO)",
+     "name": "Delhi Police Head Constable (AWO/TPO)",
+     "full": "Head Constable (Assistant Wireless Operator / Tele-Printer Operator) in Delhi Police",
+     "level": "12th level",
+     "posts": "Head Constable (AWO/TPO), Delhi Police (Pay Level-4)",
+     "stage": "Computer-based exam",
+     "time": "90 minutes",
+     "negative": "−0.25 per wrong answer",
+     "pattern": [
+      [
+       "General Awareness",
+       20,
+       20
+      ],
+      [
+       "General Science",
+       25,
+       25
+      ],
+      [
+       "Mathematics",
+       25,
+       25
+      ],
+      [
+       "Reasoning",
+       20,
+       20
+      ],
+      [
+       "Computer Fundamentals, MS Excel, MS Word, Communication, Internet and Web Browsers",
+       10,
+       10
+      ]
+     ],
+     "tiers": [
+      {
+       "id": "t1",
+       "name": "Computer-based exam",
+       "minutes": 90,
+       "plus": 1,
+       "minus": 0.25,
+       "negative": "−0.25 per wrong answer",
+       "pattern": [
+        [
+         "General Awareness",
+         20,
+         20
+        ],
+        [
+         "General Science",
+         25,
+         25
+        ],
+        [
+         "Mathematics",
+         25,
+         25
+        ],
+        [
+         "Reasoning",
+         20,
+         20
+        ],
+        [
+         "Computer Fundamentals, MS Excel, MS Word, Communication, Internet and Web Browsers",
+         10,
+         10
+        ]
+       ]
+      }
+     ],
+     "color": "linear-gradient(135deg,#4C1D95,#7C3AED)",
+     "source": "SSC notice of Head Constable (AWO/TPO) in Delhi Police Examination, 2025 (uploaded 24.09.2025)",
+     "group": "Delhi Police"
+    }
+   ]
+  },
+  "data/series.js": {
+   "name": "SERIES",
+   "root": "list",
+   "uniqueBy": "exam",
+   "add": [
+    {
+     "id": "dpc-test-series",
+     "exam": "dpc",
+     "title": "Delhi Police Constable Test Series",
+     "status": "soon",
+     "items": []
+    },
+    {
+     "id": "dpd-test-series",
+     "exam": "dpd",
+     "title": "Delhi Police Constable (Driver) Test Series",
+     "status": "soon",
+     "items": []
+    },
+    {
+     "id": "dphcm-test-series",
+     "exam": "dphcm",
+     "title": "Delhi Police Head Constable (Ministerial) Test Series",
+     "status": "soon",
+     "items": []
+    },
+    {
+     "id": "dpawo-test-series",
+     "exam": "dpawo",
+     "title": "Delhi Police Head Constable (AWO/TPO) Test Series",
+     "status": "soon",
+     "items": []
+    }
+   ]
+  }
+ }
+}
