@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1E1B6B"><link rel="apple-touch-icon" href="assets/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Mukta:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="assets/site.css?v=2612032144">
+<link rel="stylesheet" href="assets/site.css?v=2612041547">
 
 <script>document.documentElement.classList.add("no-anim");try{document.documentElement.dataset.read=localStorage.getItem("ssc-read")==="dark"?"dark":"light";document.documentElement.style.setProperty("--scale",localStorage.getItem("ssc-scale")||1)}catch(e){}</script>
 </head>
@@ -159,7 +159,7 @@
 <script src="data/jobs.js"></script>
 <script src="data/series.js"></script>
 <script src="data/site.js"></script>
-<script src="assets/site.js?v=2612032144"></script>
+<script src="assets/site.js?v=2612041547"></script>
 <script>
 {
 const E=SSC.esc, L=(window.LIVE_TESTS||[]).filter(x=>!x.upcoming&&!(+x.publishAt>Date.now())), N=window.WHATS_NEW||[];
@@ -193,7 +193,7 @@ if(window.SSCTestCards) SSCTestCards();
 const TODAY=new Date(Date.now()+19800000).toISOString().slice(0,10), AUTO=[];
 Object.entries(window.TESTS||{}).forEach(([id,t])=>{if(t&&t.added&&!t.soonLock)AUTO.push({date:t.added,text:"New test: "+t.title,link:"test.html?id="+encodeURIComponent(id)});});
 Object.entries(window.NOTES||{}).forEach(([id,n])=>{if(n&&n.added&&!n.soonLock)AUTO.push({date:n.added,text:"New notes: "+n.title,link:"note.html?id="+encodeURIComponent(id)});});
-((window.SERIES||{}).list||[]).forEach(x=>{if(x&&x.added&&!x.hide)AUTO.push({date:x.added,text:"New test series: "+x.title,link:"series.html?s="+encodeURIComponent(x.id)});});
+((window.SERIES||{}).list||[]).forEach(x=>{if(x&&x.added&&!x.hide)AUTO.push({date:x.added,text:"New test series: "+x.title,link:(window.SSCExamUrl?SSCExamUrl(x.exam):"series.html")});});
 (window.JOBS||[]).forEach(j=>{if(j&&j.posted&&!j.hide&&j.posted<=TODAY)AUTO.push({date:j.posted,text:j.title,link:"jobs.html"});});
 const seenL=new Set(N.map(n=>n.link).filter(Boolean)), ALLN=N.concat(AUTO.filter(a=>!seenL.has(a.link)&&seenL.add(a.link))).filter(n=>(n.date||"")<=TODAY).sort((a,b)=>(b.date||"").localeCompare(a.date||"")).slice(0,6);
 document.getElementById("whatsNew").innerHTML=ALLN.map(n=>{const inner=`<time datetime="${n.date}">${day(n.date)}</time><span>${E(n.text)}</span>`;

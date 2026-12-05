@@ -1,7 +1,9 @@
 // Builds one exam page (ssc-cgl.html, ssc-chsl.html ...) from data/exams.js and data/topics.js.
 // The page's <body data-exam="cgl"> says which exam to show.
 // The page has tabs, each its own section: Exam pattern, Full mock tests, Section-wise tests,
-// Subject-wise tests and Test series packs. The address ends in #pattern, #mock, #sectional, #subject or #series.
+// Subject-wise tests and Notes & PDFs. The address ends in #pattern, #mock, #sectional, #subject or #notes.
+// The exam page itself is the exam's test series: what Admin → Test series sets for this exam (free / paid / free trial /
+// coming soon / opens on a date, price, notes and PDFs) shows right here – there is no separate "packs" tab.
 (function () {
   // same as SSCTiers in site.js (this file runs before site.js)
   const SSCTiers = window.SSCTiers || (ex => ex.tiers && ex.tiers.length ? ex.tiers : [{ id: "t1", name: ex.stage || "Tier 1", minutes: parseInt(ex.time) || 60, plus: 2, minus: 0.5, negative: ex.negative || "", pattern: ex.pattern || [] }]);
@@ -23,16 +25,43 @@
   let tier = TIERS.find(t => t.id === new URLSearchParams(location.search).get("tier")) || TIERS[0];
   const tierOf = t => t.tier || "t1";
   const empty = what => `<div class="card empty"><b>${what} for ${esc(ex.name)}${TIERS.length > 1 ? " " + esc(tier.name) : ""} are coming soon.</b><span>New tests appear here as soon as they are published.</span></div>`;
-  const testsOf = types => Object.entries(window.TESTS || {}).filter(([, t]) => (t.exam === ex.id || t.exam === "all") && types.includes(t.type) && (t.exam === "all" || tierOf(t) === tier.id));
-  const tcard = ([id, t]) => card(t.title, `<span>${t.questions.length} questions</span><span>${t.minutes} min</span><span>+${t.plus} / −${t.minus}</span>${t.section ? `<span>${esc(t.section)}</span>` : ""}${t.year ? `<span>${esc(t.year)}${t.shift ? " · " + esc(t.shift) : ""}</span>` : ""}`, "test.html?id=" + encodeURIComponent(id), id);
-  const listOf = (types, what) => { const l = testsOf(types); return l.length ? `<div class="tests">${l.map(tcard).join("")}</div>` : empty(what); };
+  const testsOf = types => Object.entries(window.TESTS || {}).filter(([id]) => !HIDDEN(id)).filter(([, t]) => (t.exam === ex.id || t.exam === "all") && types.includes(t.type) && (t.exam === "all" || tierOf(t) === tier.id));
+  // ---------- this exam's test series (Admin → Test series) ----------
+  const SER = window.SERIES || {}, openPaid = !!SER.openPaid, TODAY = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
+  const SL = { "ser.free": "Free", "ser.paid": "Paid", "ser.soon": "Coming soon", "ser.trial": "Free trial", "ser.opens": "Opens {date}", "ser.freeNow": "Free for now",
+    "ser.buySoon": "Buy now – coming soon", "ser.buyNote": "Online payment is starting soon. Free tests inside are open now.", "ser.validity": "Valid for {days} days" };
+  const L = (k, v) => window.SSCL ? SSCL(k, v) : String(SL[k] || k).replace(/\{(\w+)\}/g, (m, x) => v && v[x] != null ? v[x] : m);
+  const SR = (SER.list || []).filter(x => x && !x.hide && (x.exam === ex.id || x.exam === "all")).sort((a, b) => (a.exam === "all") - (b.exam === "all"));
+  const fmt = d => { try { return new Date(d + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }); } catch (e) { return d; } };
+  // an item's status: its own, or the series' one; a future date = opens later (same rule as the Test series page and the server)
+  const stOf = (s, it) => { let st = it.status && it.status !== "series" ? it.status : (s.status || "free"); if (s.status === "soon") st = "soon";
+    if (st !== "hidden" && it.date && it.date > TODAY) st = "opens"; if (st !== "hidden" && st !== "opens" && (it.kind === "test" || it.kind === "note") && !it.ref) st = "soon"; return st; };
+  const locked = st => st === "soon" || st === "opens" || (st === "paid" && !openPaid);
+  const badge = (st, it, s) => { const k = { free: "ok", trial: "ok", paid: "paid", soon: "soon", opens: "soon" }[st] || "ok";
+    const t = st === "opens" ? L("ser.opens", { date: fmt(it.date) }) : st === "paid" ? (openPaid ? L("ser.freeNow") : L("ser.paid") + (s.price ? " · ₹" + s.price : "")) : L("ser." + (st === "trial" ? "trial" : st === "soon" ? "soon" : "free"));
+    return `<span class="pill ${k}">${esc(t)}</span>`; };
+  const SMAP = {};
+  for (const s of SR) for (const it of s.items || []) if (it && it.kind === "test" && it.ref && !SMAP[it.ref]) SMAP[it.ref] = { s, it, st: stOf(s, it) };
+  const HIDDEN = id => SMAP[id] && SMAP[id].st === "hidden";
+  const tcard = ([id, t]) => SMAP[id] ? scard(id, t) : card(t.title, `<span>${t.questions.length} questions</span><span>${t.minutes} min</span><span>+${t.plus} / −${t.minus}</span>${t.section ? `<span>${esc(t.section)}</span>` : ""}${t.year ? `<span>${esc(t.year)}${t.shift ? " · " + esc(t.shift) : ""}</span>` : ""}`, "test.html?id=" + encodeURIComponent(id), id);
+  // a test that is in this exam's test series: its status, and locked when paid / coming soon / opens later
+  function scard(id, t) { const { s, it, st } = SMAP[id], lk = locked(st);
+    const meta = `<span>${t.questions.length} questions</span><span>${t.minutes} min</span><span>+${t.plus} / −${t.minus}</span>${t.section ? `<span>${esc(t.section)}</span>` : ""}${it.note ? `<span>${esc(it.note)}</span>` : ""}`;
+    return `<div class="card test" data-tcard="${esc(id)}">${badge(st, it, s)}<b>${lk ? "🔒 " : ""}${esc(t.title)}</b><div class="meta">${meta}</div>${lk ? `<span class="btn off" aria-disabled="true">${esc(st === "paid" ? L("ser.paid") : st === "opens" ? L("ser.opens", { date: fmt(it.date) }) : L("ser.soon"))}</span>` : `<a class="btn btn-pri" href="test.html?id=${encodeURIComponent(id)}">Start test</a>`}</div>`; }
+  // "coming soon" tests planned in the test series (no test attached yet) go to the tab that matches their section
+  const tabFor = sec => /section/i.test(sec) ? "sectional" : /subject|chapter|topic/i.test(sec) ? "subject" : "mock";
+  const PLAN = SR.flatMap(s => (s.items || []).filter(it => it && it.kind === "test" && !it.ref).map(it => ({ s, it, st: stOf(s, it) })).filter(x => x.st !== "hidden"));
+  const planned = tab => { const l = PLAN.filter(x => tabFor(x.it.section || "") === tab); return l.length ? `<div class="tests">${l.map(({ s, it, st }) =>
+    `<div class="card test">${badge(st === "opens" ? "opens" : "soon", it, s)}<b>${esc(it.title || "New test")}</b><div class="meta">${it.qs ? `<span>${esc(it.qs)} questions</span>` : ""}${it.min ? `<span>${esc(it.min)} min</span>` : ""}${it.note ? `<span>${esc(it.note)}</span>` : ""}</div><span class="btn off" aria-disabled="true">${esc(st === "opens" ? L("ser.opens", { date: fmt(it.date) }) : L("ser.soon"))}</span></div>`).join("")}</div>` : ""; };
+  const listOf = (types, what, tab) => { const l = testsOf(types), pl = tab ? planned(tab) : ""; return l.length || pl ? `${l.length ? `<div class="tests">${l.map(tcard).join("")}</div>` : ""}${pl}` : empty(what); };
 
   const TABS = [
     ["pattern", "Exam pattern"], ["mock", "Full mock tests"], ["sectional", "Section-wise tests"],
-    ["subject", "Subject-wise tests"], ["series", "Test series packs"]
+    ["subject", "Subject-wise tests"], ["notes", "Notes & PDFs"]
   ];
-  // the packs tab shows only when this exam has a test series pack (Admin → Test series)
-  if (!((window.SERIES || {}).list || []).some(x => x && !x.hide && (x.exam === ex.id || x.exam === "all"))) TABS.pop();
+  // notes, PDFs and links added to this exam's test series (Admin → Test series)
+  const EXTRA = SR.flatMap(s => (s.items || []).filter(it => it && it.kind !== "test").map(it => ({ s, it, st: stOf(s, it) })).filter(x => x.st !== "hidden"));
+  if (!EXTRA.length) TABS.pop();
 
   // ---------- panels (built for the chosen tier) ----------
   function build() {
@@ -54,7 +83,7 @@
 
   const mock = `
     <div class="sec-head"><h2>${esc(ex.name)} ${esc(tier.name)} – full mock tests</h2><p>Complete paper · real exam interface · English / Hindi</p></div>
-    ${listOf(["Full mock test"], "Full mock tests")}`;
+    ${listOf(["Full mock test"], "Full mock tests", "mock")}`;
 
   const secTests = testsOf(["Section-wise test"]);
   const sectional = `
@@ -62,7 +91,7 @@
     ${secTests.length ? P.map(([name, q, m]) => { const l = secTests.filter(([, t]) => (t.section || (t.questions[0] || {}).section) === name);
       return l.length ? `<h3 class="grp">${esc(name)} <span>${q} questions · ${m} marks</span></h3><div class="tests">${l.map(tcard).join("")}</div>` : ""; }).join("")
       + (() => { const other = secTests.filter(([, t]) => !P.some(r => r[0] === (t.section || (t.questions[0] || {}).section))); return other.length ? `<h3 class="grp">Other sections</h3><div class="tests">${other.map(tcard).join("")}</div>` : ""; })()
-      : empty("Section-wise tests")}`;
+      + planned("sectional") : planned("sectional") || empty("Section-wise tests")}`;
 
   const seen = new Set();
   const topicHtml = P.map(([name]) => {
@@ -74,23 +103,22 @@
   const subj = testsOf(["Subject-wise test", "Chapter test"]);
   const subject = `
     <div class="sec-head"><h2>${esc(ex.name)} – subject-wise tests</h2><p>Topic by topic and chapter by chapter</p></div>
-    ${subj.length ? `<div class="tests">${subj.map(tcard).join("")}</div>` : ""}${topicHtml}${subj.length || topicHtml ? "" : empty("Subject-wise tests")}`;
+    ${subj.length ? `<div class="tests">${subj.map(tcard).join("")}</div>` : ""}${planned("subject")}${topicHtml}${subj.length || topicHtml || planned("subject") ? "" : empty("Subject-wise tests")}`;
 
-  // test series of this exam (Admin → Test series)
-  const SL = { "ser.free": "Free", "ser.paid": "Paid", "ser.soon": "Coming soon" }, L = k => window.SSCL ? SSCL(k) : SL[k] || k, now = Date.now();
-  const SR = ((window.SERIES || {}).list || []).filter(x => x && !x.hide && (x.exam === ex.id || x.exam === "all"));
-  const live = it => it.kind === "test" && it.ref && it.status !== "hidden" && it.status !== "soon" && !(it.date && new Date(it.date + "T00:00:00").getTime() > now);
-  const series = `
-    <div class="sec-head"><h2>${esc(ex.name)} – test series</h2><p>Full mocks, section-wise, subject-wise and chapter tests</p></div>
-    ${SR.length ? `<div class="tests">${SR.map(x => { const n = (x.items || []).filter(live).length, st = x.status || "free";
-      return `<div class="card test"><span class="pill ${st === "free" ? "ok" : "soon"}">${esc(L("ser." + st))}${st === "paid" && x.price ? " · ₹" + esc(x.price) : ""}</span>
-      <b>${esc(x.title)}</b><div class="meta"><span>${n} test${n === 1 ? "" : "s"}</span>${x.sub ? `<span>${esc(x.sub)}</span>` : ""}</div>
-      <a class="btn btn-pri" href="series.html?s=${encodeURIComponent(x.id)}">Open test series</a></div>`; }).join("")}</div>`
-      : `<div class="card empty"><b>Test series for ${esc(ex.name)} are coming soon.</b><span>New tests appear here as soon as they are published.</span></div>`}`;
+  // notes, PDFs and links of this exam's test series
+  const icon = { note: "📘", pdf: "📄", link: "🔗" };
+  const nlink = it => it.kind === "note" ? "note.html?id=" + encodeURIComponent(it.ref) : it.url || it.ref || "#";
+  const secs = [...new Set(EXTRA.map(x => x.it.section || ""))];
+  const notes = `
+    <div class="sec-head"><h2>${esc(ex.name)} – notes &amp; PDFs</h2><p>Study material for this exam</p></div>
+    ${secs.map(sec => `${sec ? `<h3 class="grp">${esc(sec)}</h3>` : ""}<div class="topics">${EXTRA.filter(x => (x.it.section || "") === sec).map(({ s, it, st }) => { const lk = locked(st);
+      return `<div class="topic"><span><b>${lk ? "🔒" : icon[it.kind] || "•"} ${esc(it.title || "Untitled")}</b>${it.note ? `<span>${esc(it.note)}</span>` : ""}</span>${lk ? badge(st, it, s) : `<a class="btn btn-pri" href="${esc(nlink(it))}"${it.kind === "note" ? "" : ' target="_blank" rel="noopener"'}>Open</a>`}</div>`; }).join("")}</div>`).join("")}`;
 
-  return { pattern, mock, sectional, subject, series };
+  return { pattern, mock, sectional, subject, notes };
   }
   let PANELS = build();
+  // the price of this exam's paid test series (if any) shows on the exam's banner
+  const PAID = SR.find(s => s.status === "paid");
 
   box.innerHTML = `
   <style>
@@ -131,6 +159,9 @@
   .tierbar{display:flex;gap:8px;flex-wrap:wrap}
   .tierbar button{min-height:46px;padding:8px 22px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font:700 1rem var(--fh)}
   .tierbar button[aria-pressed="true"]{background:linear-gradient(135deg,#1F3A93,#3F62D1);color:#fff;border-color:transparent;box-shadow:0 6px 16px rgba(31,58,147,.25)}
+  .ex-price{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;margin-top:12px;font-size:.92rem;color:#DDE3FF}
+  .ex-price b{font:800 1.4rem var(--fh);color:#fff}.ex-price s{opacity:.75}
+  .pill.paid{background:#FFF4E5;color:#9A5B00}
   .empty{display:flex;flex-direction:column;gap:4px;text-align:center;padding:26px 18px;border-style:dashed}
   .empty span{color:var(--muted);font-size:.92rem}
   </style>
@@ -140,6 +171,7 @@
       <span class="pill gold">${esc(ex.level)}</span>
       <h2 style="margin-top:8px">${esc(ex.name)}</h2>
       <p>${esc(ex.full)}</p>
+      ${PAID ? `<div class="ex-price"><b>${openPaid ? esc(L("ser.freeNow")) : "₹" + esc(PAID.price || 0)}</b>${PAID.mrp && +PAID.mrp > +PAID.price ? `<s>₹${esc(PAID.mrp)}</s>` : ""}${PAID.days ? `<span>${esc(L("ser.validity", { days: PAID.days }))}</span>` : ""}${openPaid ? "" : `<span>${esc(L("ser.buyNote"))}</span>`}</div>` : ""}
     </div>
   </section>
   ${TIERS.length > 1 ? `<div class="tierbar" role="group" aria-label="Tier">${TIERS.map(t => `<button type="button" data-tier="${esc(t.id)}" aria-pressed="${t.id === tier.id}">${esc(t.name)}</button>`).join("")}</div>` : ""}
@@ -182,7 +214,7 @@
     TABS.forEach(([id]) => document.getElementById("panel-" + id).innerHTML = PANELS[id]);
     if (window.SSCTestCards) window.SSCTestCards();
     const u = new URL(location.href); if (tier.id === TIERS[0].id) u.searchParams.delete("tier"); else u.searchParams.set("tier", tier.id); history.replaceState(null, "", u); });
-  const h0 = location.hash.slice(1), start = ["tests", "pyq"].includes(h0) ? "mock" : h0;
+  const h0 = location.hash.slice(1), start = ["tests", "pyq", "series"].includes(h0) ? "mock" : h0;
   open(start, !!PANELS[start]);
 
 })();

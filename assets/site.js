@@ -86,12 +86,13 @@ window.SSCTiers = function (ex) {
   const m = parseInt(ex.time) || 60;
   return [{ id: "t1", name: ex.stage || "Tier 1", minutes: /hour/i.test(ex.time || "") ? m * 60 : m, plus: 2, minus: 0.5, negative: ex.negative || "", pattern: ex.pattern || [] }];
 };
+// an exam's page (= that exam's test series); "all" or unknown → the Test series page
+window.SSCExamUrl = function (id) { const e = (window.EXAMS || []).find(x => x.id === id); return e ? (e.page || "exam.html?e=" + encodeURIComponent(e.id)) : "series.html"; };
 // Where "Back to test series" goes for a test
 window.SSCSeriesUrl = function (t) {
   const ex = t && (window.EXAMS || []).find(e => e.id === t.exam);
-  const id = t && t.id, sr = ((window.SERIES || {}).list || []).find(s => !s.hide && (s.items || []).some(it => it.kind === "test" && it.ref === id));
-  if (sr) return "series.html?s=" + encodeURIComponent(sr.id);
-  return "series.html" + (ex ? "?exam=" + encodeURIComponent(ex.id) : "");
+  // each exam's page is that exam's test series
+  return ex ? (ex.page || "exam.html?e=" + encodeURIComponent(ex.id)) : "series.html";
 };
 // ---- app (PWA): faster repeat visits, works on weak internet, "Install app" ----
 (function () {
@@ -438,7 +439,7 @@ window.SSC_LABEL_DEFS = [
     shownExams().forEach(e => items.push({ t: e.name, s: (e.full || "") + " · pattern, test series", h: examHref(e), k: "Exam" }));
     (window.SUBJECTS || []).forEach(sub => sub.chapters.forEach(c => items.push({ t: c.title, s: sub.name + (c.sub ? " · " + c.sub : ""), h: (window.NOTES && window.NOTES[c.id]) || c.ready ? "note.html?id=" + c.id : "notes.html#" + sub.id, k: "Notes" })));
     Object.entries(window.TESTS || {}).forEach(([id, t]) => { if (t && t.title) items.push({ t: t.title, s: (t.type || "Test") + " · " + (t.questions || []).length + " questions", h: "test.html?id=" + encodeURIComponent(id), k: "Test" }); });
-    ((window.SERIES || {}).list || []).forEach(x => { if (x && !x.hide) items.push({ t: x.title, s: "Test series", h: "series.html?s=" + encodeURIComponent(x.id), k: "Series" }); });
+    ((window.SERIES || {}).list || []).forEach(x => { if (x && !x.hide) items.push({ t: x.title, s: "Test series", h: window.SSCExamUrl(x.exam), k: "Series" }); });
     (window.JOBS || []).forEach(j => { if (j && !j.hide) items.push({ t: j.title, s: "Jobs update", h: "jobs.html", k: "Job" }); });
     (window.GUIDES || []).forEach(g => { if (g && !g.hide) items.push({ t: g.name + " – exam guide", s: g.intro || "", h: "exam-guide.html?e=" + encodeURIComponent(g.id), k: "Guide" }); });
     (window.GK || []).forEach(g => { if (g && !g.hide) { items.push({ t: g.title, s: "Static GK", h: "gk.html?l=" + encodeURIComponent(g.id), k: "GK" }); ((g.table || {}).rows || []).forEach(r => items.push({ t: r[0], s: r.slice(1).join(" · ") + " — " + g.title, h: "gk.html?l=" + encodeURIComponent(g.id), k: "GK" })); } });
