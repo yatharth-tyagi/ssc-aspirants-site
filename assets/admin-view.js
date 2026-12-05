@@ -75,15 +75,15 @@
       topRow(document.getElementById("panel-mock"), chip(nt("Full mock test"), "＋ Add full mock test"), "mock");
       topRow(document.getElementById("panel-sectional"), chip(nt("Section-wise test"), "＋ Add section-wise test") + chip(nt("Chapter test"), "＋ Add chapter test"), "sec");
       topRow(document.getElementById("panel-pyq"), chip(nt("PYQ paper"), "＋ Add full PYQ paper") + chip(nt("PYQ section-wise test"), "＋ Add section-wise PYQ"), "pyq");
-      topRow(document.getElementById("panel-notes"), chip(A("newnote", {}), "＋ Write new notes") + chip(A("tab", { t: "series" }), "🗂 PDFs, links, price – Test series"), "notes");
-      topRow(document.getElementById("panel-pattern"), chip(A("tab", { t: "website" }), "✎ Exam pattern – Admin → Website → Exams"), "pat");
+      topRow(document.getElementById("panel-notes"), chip(A("newnote", {}), "＋ Write new notes") + chip(A("series", { exam: ex.id }), "🗂 This exam in Admin – series, tests, notes"), "notes");
+      topRow(document.getElementById("panel-pattern"), chip(A("tab", { t: "website", w: "exams" }), "✎ Exam pattern – Admin → Website → Exams"), "pat");
       document.querySelectorAll("[data-tcard]").forEach(c => cornerEdit(c, A("test", { id: c.dataset.tcard })));
-      document.querySelectorAll('#panel-notes a[href^="note.html?id="]').forEach(a => cornerEdit(a.closest(".topic"), A("note", { id: new URL(a.href).searchParams.get("id") })));
+      document.querySelectorAll('#panel-notes a[href^="note.html?id="]').forEach(a => cornerEdit(a.closest(".topic"), A("note", { id: new URL(a.href).searchParams.get("id"), exam: ex.id })));
       return;
     }
     // ---------- test series page and latest tests ----------
     if (file === "series.html") {
-      topRow(main, chip(A("newtest", {}), "＋ Add a test") + chip(A("tab", { t: "series" }), "🗂 Test series – free / paid / price") + chip(A("tab", { t: "website" }), "✎ Exams list"), "ser");
+      topRow(main, chip(A("newtest", {}), "＋ Add a test") + chip(A("tab", { t: "series" }), "🗂 Test series – free / paid / price") + chip(A("tab", { t: "website", w: "exams" }), "✎ Exams list"), "ser");
       document.querySelectorAll("[data-tcard]").forEach(c => cornerEdit(c, A("test", { id: c.dataset.tcard })));
       return;
     }

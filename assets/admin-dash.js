@@ -28,11 +28,11 @@
   function index() {
     const { D } = A(), L = [];
     Object.entries(D.NOTES || {}).forEach(([id, n]) => n && L.push({ k: "Notes", t: n.title || id, go: () => A().openNote(id) }));
-    Object.entries(D.TESTS || {}).forEach(([id, t]) => t && L.push({ k: "Mock test", t: t.title || id, go: () => { A().openTab("tests"); ["mfExam", "mfTier", "mfType"].forEach(x => { const s = $(x); if (s && s.value) { s.value = ""; s.dispatchEvent(new Event("change")); } }); setTimeout(() => { const b = document.querySelector(`#tList [data-edit="${CSS.escape(id)}"]`); if (b) b.click(); }, 50); } }));
+        Object.entries(D.TESTS || {}).forEach(([id, t]) => t && L.push({ k: "Test", t: t.title || id, go: () => A().editTest(id) }));
     (D.COURSES || []).forEach(c => c && L.push({ k: "Course", t: c.title, go: () => { A().openTab("courses"); setTimeout(() => { const b = document.querySelector(`[data-c="edit"][data-id="${CSS.escape(c.id)}"]`); if (b) b.click(); }, 50); } }));
     (D.JOBS || []).forEach(j => j && L.push({ k: "Jobs update", t: j.title, go: () => { A().openTab("jobs"); setTimeout(() => { const b = document.querySelector(`[data-j="edit"][data-id="${CSS.escape(j.id)}"]`); if (b) b.click(); }, 50); } }));
     ((X.series && X.series.list) || []).forEach((s, i) => L.push({ k: "Test series", t: s.title, go: async () => { A().openTab("series"); if (window.AdminSeries) await AdminSeries.init(); const b = document.querySelector(`[data-sr="edit"][data-i="${i}"]`); if (b) b.click(); } }));
-    (D.EXAMS || []).forEach(x => L.push({ k: "Exam", t: x.name, go: () => { A().openTab("website"); document.querySelector('#atabs [data-t="website"]').click(); } }));
+    (D.EXAMS || []).forEach(x => L.push({ k: "Exam", t: x.name, go: () => { try { localStorage.setItem("ssc-admin-wg", "exams"); } catch (e) {} A().openTab("website"); const b = document.querySelector('.wtabs [data-wg="exams"]'); if (b) b.click(); } }));
     (X.blog || []).forEach(p => L.push({ k: "Blog", t: p.title, go: () => A().openTab("free") }));
     [...document.querySelectorAll("#atabs [data-t]")].filter(b => !b.hidden).forEach(b => L.push({ k: "Section", t: b.textContent.trim(), go: () => b.click() }));
     return L;
@@ -110,7 +110,9 @@
     if (bound) return; bound = true;
     $("dashBody").addEventListener("click", async e => {
       const g = e.target.closest("[data-go]"); if (g) { document.querySelector(`#atabs [data-t="${g.dataset.go}"]`).click(); return; }
-      const n = e.target.closest("[data-new]"); if (n) { const [, tab, sel, file] = NEW[+n.dataset.new]; document.querySelector(`#atabs [data-t="${tab}"]`).click();
+      const n = e.target.closest("[data-new]"); if (n) { const [, tab, sel, file] = NEW[+n.dataset.new];
+        if (tab === "tests") { A().newTest(); if (file) setTimeout(() => { const f = $(file.slice(1)); if (f) f.click(); }, 80); return; }
+        document.querySelector(`#atabs [data-t="${tab}"]`).click();
         if (tab === "series" && window.AdminSeries) await AdminSeries.init(); if (tab === "free" && window.AdminFree) await AdminFree.init();
         setTimeout(() => { const b = sel && document.querySelector(sel); if (b) b.click(); if (file) setTimeout(() => { const f = $(file.slice(1)); if (f) f.click(); }, 80); }, 60); return; }
       const h = e.target.closest("[data-hist]"); if (h) { hist(h.dataset.hist); $("hList").scrollIntoView({ block: "center", behavior: "smooth" }); return; }

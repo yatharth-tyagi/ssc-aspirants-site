@@ -55,7 +55,7 @@
       if (a === "chapters") A().openSubject(b.dataset.sid);
       if (a === "newch") { if (!mine.length) return; A().newChapter(mine[0].id, ""); }
       if (a === "test") A().newTest({ exam: "all", type: "Chapter test" });
-      if (a === "edittest") { tab("tests"); setTimeout(() => { const x = document.querySelector(`#tList [data-edit="${CSS.escape(b.dataset.id)}"]`); if (x) x.click(); }, 60); }
+      if (a === "edittest") A().editTest(b.dataset.id);
       if (a === "series") tab("series");
       if (a === "doubts") tab("doubts");
     });

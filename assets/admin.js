@@ -115,15 +115,21 @@
   // ---------- tabs ----------
   let connected = false;
   const tabs = [...document.querySelectorAll("#atabs [data-t]")];
-  function openTab(t) {
+  // Mock tests live inside Test series now: the "tests" panel only opens to show the test maker on its own (edit / new test)
+  function openTab(t, testMaker) {
+    if (t === "tests" && !testMaker) t = "series";
     if (!connected && t !== "connect") t = "connect";
     if (isTeacher() && !teacherTabs().includes(t)) t = "notes";
     tabs.forEach(b => b.setAttribute("aria-selected", b.dataset.t === t));
     document.querySelectorAll("[data-p]").forEach(p => p.hidden = p.dataset.p !== t);
+    const tp = document.querySelector('[data-p="tests"]'); if (tp) tp.classList.toggle("ed-only", t === "tests"); const tb = document.getElementById("tBack"); if (tb) tb.hidden = t !== "tests";
+    if (t === "tests") window.scrollTo({ top: 0 });
   }
+  // open a tab the way a click does (so tabs that load on first click – Test series, Free pages … – fill in)
+  const clickTab = t => { const b = document.querySelector(`#atabs [data-t="${t}"]`); if (b && t !== "tests") b.click(); else openTab(t); };
   tabs.forEach(b => b.addEventListener("click", () => openTab(b.dataset.t)));
   const teacherTabs = () => ["studio", "connect", "notes", "tests", "series", "courses", "doubts", ...(ME && ME.canInstr ? ["instr"] : [])];
-  const lockTabs = () => { tabs.forEach(b => { b.disabled = !connected && b.dataset.t !== "connect"; b.hidden = isTeacher() ? !teacherTabs().includes(b.dataset.t) : b.dataset.t === "studio" || b.dataset.t === "daily"; });
+  const lockTabs = () => { tabs.forEach(b => { b.disabled = !connected && b.dataset.t !== "connect"; b.hidden = b.dataset.t === "tests" ? true : isTeacher() ? !teacherTabs().includes(b.dataset.t) : b.dataset.t === "studio" || b.dataset.t === "daily"; });
     // menu group names with nothing visible under them are hidden; teachers don't get the search box
     document.querySelectorAll("#atabs .adm-g").forEach(g => { let n = g.nextElementSibling, any = false; while (n && !n.classList.contains("adm-g")) { if (!n.hidden) any = true; n = n.nextElementSibling; } g.hidden = !any; });
     const sb = document.querySelector(".adm-search"); if (sb) sb.hidden = isTeacher(); };
@@ -293,12 +299,16 @@
   });
 
   // shared with assets/admin-courses.js
-  window.AdminAPI = { D, save, say, E, slug, isTeacher, mySubs, me: () => ME, writeB64, b64FromBytes, confirmBox: m => confirmBox(m), readData, writeData, readText, gh, openTab: t => openTab(t),
-    openNote: cid => { const s = D.SUBJECTS.find(x => x.chapters.some(c => c.id === cid)); if (!s) return; openTab("notes"); if (!nbExam) nbExams(); nbSub = s.id; nbOpen(cid); },
+  window.AdminAPI = { D, save, say, E, slug, isTeacher, mySubs, me: () => ME, writeB64, b64FromBytes, confirmBox: m => confirmBox(m), readData, writeData, readText, gh, openTab: t => clickTab(t),
+    openNote: (cid, exId) => { const s = D.SUBJECTS.find(x => x.chapters.some(c => c.id === cid)); if (!s) return; openTab("notes"); if (exId && D.EXAMS.some(x => x.id === exId)) { nbExam = exId; try { localStorage.setItem("ssc-admin-nbexam", exId); } catch (e) {} } if (!nbExam) nbExams(); nbSub = s.id; nbOpen(cid); },
     openSubject: sid => { openTab("notes"); nbShow(false, true); if (!nbExam) nbExams(); nbSub = sid; nbSubjects(); },
     newChapter: (sid, grp) => { openTab("notes"); if (!nbExam) nbExams(); nbSub = sid; nbNewGroup = grp || ""; nbOpen("__new"); },
-    newTest: pre => { openTab("tests"); edTo(tEdHome); resetTest(pre); openEd(); },
-    editTest: id => { if (!D.TESTS[id]) return false; openTab("tests"); edTo(tEdHome); loadTest(id); return true; },
+    newTest: pre => { openTab("tests", true); edTo(tEdHome); resetTest(pre); openEd(); if (pre && pre.section && [...$("tSecPick").options].some(o => o.value === pre.section)) { $("tSecPick").value = pre.section; $("tSecPick").dispatchEvent(new Event("change", { bubbles: true })); } },
+    editTest: id => { if (!D.TESTS[id]) return false; openTab("tests", true); edTo(tEdHome); loadTest(id); return true; },
+    copyTest: id => { if (!D.TESTS[id]) return false; openTab("tests", true); edTo(tEdHome); loadTest(id); editing = null; $("tTitle").value += " (copy)"; $("tFormTitle").textContent = "New test (copy)"; $("tOpen").hidden = true; return true; },
+    deleteTest: async id => { if (!D.TESTS[id] || !confirmBox(`Delete the test "${D.TESTS[id].title}"? Students' old results stay saved.`)) return false;
+      const was = D.TESTS[id]; delete D.TESTS[id]; const hadLive = D.LIVE.some(l => l.link === "test.html?id=" + id); const liveWas = D.LIVE; D.LIVE = D.LIVE.filter(l => l.link !== "test.html?id=" + id);
+      try { await save("TESTS"); if (hadLive && !isTeacher()) await save("LIVE"); drawTests(); drawLive(); say("Test deleted.", "ok"); return true; } catch (er) { D.TESTS[id] = was; D.LIVE = liveWas; say("Could not delete: " + er.message, "err"); return false; } },
     testDraft: () => ({ id: editing, qs: tQs, secs: tSecs, problem: q => qProblem(q) }),
     addTestQs: list => { const sec = tSecs.length ? tSecs[0].name : "General"; list.forEach(x => tQs.push({ section: x.section || sec, q: x.q || "", opts: x.opts && x.opts.length ? x.opts : ["", "", "", ""], a: Number.isInteger(x.a) ? x.a : -1, why: x.why || "", ...(x.topic ? { topic: x.topic } : {}) })); openQ = -1; drawQs(); } };
 
@@ -787,7 +797,10 @@
 
   // ---------- open / close / save ----------
   function openEd() { $("tEd").hidden = false; $("tEd").scrollIntoView({ behavior: "smooth", block: "start" }); }
-  function closeEd() { $("tEd").hidden = true; editing = null; }
+  function closeEd() { $("tEd").hidden = true; editing = null; backToSeries(); }
+  // the test maker was opened from Test series (or a ✎ button on the website): go back there
+  function backToSeries() { const tp = document.querySelector('[data-p="tests"]'); if (!tp || !tp.classList.contains("ed-only") || tp.hidden) return; clickTab("series"); if (window.AdminSeries && AdminSeries.back) AdminSeries.back(); }
+  $("tBack").addEventListener("click", () => { if (tQs.length && !$("tEd").hidden && $("tFormTitle").textContent !== "Edit test" && !confirmBox("Go back without publishing? Unpublished changes will be lost.")) return; $("tEd").hidden = true; editing = null; backToSeries(); });
   $("tClose").addEventListener("click", () => { if (tQs.length && !confirmBox("Close without publishing? Unpublished changes will be lost.")) return; closeEd(); });
   // subject of a test (teachers: only their own subjects, only subject-wise / chapter tests)
   function fillSubjSel(v) {
@@ -927,7 +940,7 @@
   $("rList").addEventListener("click", async e => {
     const del = e.target.closest("[data-rdel]"), ed = e.target.closest("[data-redit]");
     if (del) { try { await fetch("/api/admin/reports", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "delete", id: +del.dataset.rdel }) }); drawReports(); } catch (er) { say("Could not remove.", "err"); } }
-    if (ed) { openTab("tests"); const b = document.querySelector(`[data-edit="${CSS.escape(ed.dataset.redit)}"]`); if (b) b.click(); }
+    if (ed && D.TESTS[ed.dataset.redit]) { openTab("tests", true); edTo(tEdHome); loadTest(ed.dataset.redit); }
   });
   document.querySelector('#atabs [data-t="reports"]').addEventListener("click", drawReports);
 
@@ -976,7 +989,7 @@
     try { say("Saving…", "info", true); await save("SITE"); say("Menu, name and footer saved. Live in about a minute.", "ok"); } catch (er) { say("Could not save: " + er.message, "err"); }
   };
   // exams: every field can be changed
-  const LBL = { name: "Name", short: "Short name (badge)", full: "Full name", level: "Level", posts: "Posts", color: "Colour (CSS)", page: "Page file" };
+  const LBL = { name: "Name", short: "Short name (badge)", full: "Full name", level: "Level", posts: "Posts", group: "Group on Test Series page (e.g. Delhi Police – empty = SSC exams)", color: "Colour (CSS)", page: "Page file" };
   const tierBox = (t, j) => `<div class="mt-sb" data-tr="${j}" style="background:var(--surface)"><div class="form">
       <label class="f">Tier name<input data-t="name" value="${E(t.name)}" placeholder="Tier 1"></label><label class="f">Total minutes<input data-t="minutes" type="number" value="${E(t.minutes)}"></label>
       <label class="f">Marks for correct<input data-t="plus" type="number" step="0.25" value="${E(t.plus)}"></label><label class="f">Minus for wrong<input data-t="minus" type="number" step="0.25" value="${E(t.minus)}"></label>
@@ -1002,7 +1015,7 @@
   }
   function drawExams() {
     $("wExams").innerHTML = D.EXAMS.map((x, i) => `<details class="item" data-e="${i}" style="display:block"><summary style="cursor:pointer;font-weight:700">${E(x.name || "New exam")} ${x.hide ? '<span class="pill soon">Hidden</span>' : ""}</summary>
-      <div class="form" style="margin-top:12px">${Object.keys(LBL).map(k => `<label class="f${k === "posts" ? " wide" : ""}">${LBL[k]}<input data-k="${k}" value="${E(x[k] || "")}" ${k === "page" ? "readonly" : ""}></label>`).join("")}
+      <div class="form" style="margin-top:12px">${Object.keys(LBL).map(k => `<label class="f${/^(posts|group)$/.test(k) ? " wide" : ""}">${LBL[k]}<input data-k="${k}" value="${E(x[k] || "")}" ${k === "page" ? "readonly" : ""}></label>`).join("")}
       ${iconPick(x, (o, z) => SSCIcons.exam(o, z), "data-k", SSCIcons.examColor(x.id))}
       <div class="f wide">Tiers (Tier 1, Tier 2 … or Paper 1, Paper 2) – each has its own pattern; "⚡ Use exam pattern" in Mock tests uses these
         <div class="tiers" style="display:flex;flex-direction:column;gap:10px;margin-top:6px">${window.SSCTiers(x).map(tierBox).join("")}</div>
@@ -1014,7 +1027,7 @@
   }
   function readExams() {
     $("wExams").querySelectorAll("[data-e]").forEach(box => { const x = D.EXAMS[+box.dataset.e];
-      box.querySelectorAll("input[data-k],select[data-k]").forEach(inp => { if (inp.dataset.k === "show") { if (inp.checked) delete x.hide; else x.hide = true; } else if ((["icon", "img"].includes(inp.dataset.k) && !inp.value.trim()) || (inp.dataset.k === "icolor" && inp.value.toLowerCase() === (inp.dataset.dcol || "").toLowerCase())) delete x[inp.dataset.k]; else x[inp.dataset.k] = inp.value.trim(); });
+      box.querySelectorAll("input[data-k],select[data-k]").forEach(inp => { if (inp.dataset.k === "show") { if (inp.checked) delete x.hide; else x.hide = true; } else if ((["icon", "img", "group"].includes(inp.dataset.k) && !inp.value.trim()) || (inp.dataset.k === "icolor" && inp.value.toLowerCase() === (inp.dataset.dcol || "").toLowerCase())) delete x[inp.dataset.k]; else x[inp.dataset.k] = inp.value.trim(); });
       x.tiers = [...box.querySelectorAll("[data-tr]")].map((tb, j) => { const g = k => tb.querySelector(`[data-t="${k}"]`).value.trim();
         return { id: "t" + (j + 1), name: g("name") || "Tier " + (j + 1), minutes: +g("minutes") || 60, plus: +g("plus") || 1, minus: +g("minus") || 0, negative: g("negative"),
           pattern: g("pattern").split(/\r?\n/).map(l => l.split("|").map(c => c.trim())).filter(r => r[0]).map(r => [r[0], +r[1] || 0, +r[2] || 0, +r[3] || 0]) }; });
