@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1E1B6B"><link rel="apple-touch-icon" href="assets/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Mukta:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="assets/site.css?v=2612040920">
+<link rel="stylesheet" href="assets/site.css?v=2612050805">
 <script>document.documentElement.classList.add("no-anim");try{document.documentElement.dataset.read=localStorage.getItem("ssc-read")==="dark"?"dark":"light"}catch(e){}</script>
 <style>
 /* admin layout: menu on the left, the chosen section on the right */
@@ -371,8 +371,8 @@ body.nt-fs .status{position:fixed;left:12px;right:12px;bottom:12px;z-index:400}
       <div class="form">
         <label class="f" for="tExam">Exam<select id="tExam"></select></label>
         <label class="f" for="tTier" id="tTierW">Tier<select id="tTier"></select></label>
-        <label class="f" for="tType">Type<select id="tType"><option>Full mock test</option><option>Section-wise test</option><option>Subject-wise test</option><option>Chapter test</option><option>PYQ paper</option></select></label>
-        <label class="f" for="tSubj">Subject<small>for subject-wise and chapter tests</small><select id="tSubj"></select></label>
+        <label class="f" for="tType">Type<select id="tType"><option>Full mock test</option><option>Section-wise test</option><option hidden>Subject-wise test</option><option>Chapter test</option><option value="PYQ paper">PYQ – full paper</option><option value="PYQ section-wise test">PYQ – section-wise</option></select></label>
+        <label class="f" for="tSubj">Subject<small>for chapter tests</small><select id="tSubj"></select></label>
         <label class="f" for="tSecPick" id="tSecPickW" hidden>Section<select id="tSecPick"></select></label>
         <label class="f" for="tYear" id="tYearW" hidden>Year<input id="tYear" inputmode="numeric" placeholder="2025"></label>
         <label class="f" for="tShift" id="tShiftW" hidden>Date / shift<input id="tShift" placeholder="12 Sep 2025 · Shift 1"></label>
@@ -460,17 +460,17 @@ body.nt-fs .status{position:fixed;left:12px;right:12px;bottom:12px;z-index:400}
 <script src="data/courses.js"></script>
 <script src="data/jobs.js"></script>
 <script src="data/site.js"></script>
-<script src="assets/site.js?v=2612040920"></script>
+<script src="assets/site.js?v=2612050805"></script>
 <script src="data/topics.js"></script>
-<script src="assets/admin.js?v=2612040920"></script>
-<script src="assets/admin-courses.js?v=2612040920"></script>
-<script src="assets/admin-extras.js?v=2612040920"></script>
-<script src="assets/admin-jobs.js?v=2612040920"></script>
-<script src="assets/admin-free.js?v=2612040920"></script>
-<script src="assets/admin-series.js?v=2612040920"></script>
-<script src="assets/admin-dash.js?v=2612040920"></script>
-<script src="assets/admin-studio.js?v=2612040920"></script>
-<script src="assets/admin-testwiz.js?v=2612040920"></script>
+<script src="assets/admin.js?v=2612050805"></script>
+<script src="assets/admin-courses.js?v=2612050805"></script>
+<script src="assets/admin-extras.js?v=2612050805"></script>
+<script src="assets/admin-jobs.js?v=2612050805"></script>
+<script src="assets/admin-free.js?v=2612050805"></script>
+<script src="assets/admin-series.js?v=2612050805"></script>
+<script src="assets/admin-dash.js?v=2612050805"></script>
+<script src="assets/admin-studio.js?v=2612050805"></script>
+<script src="assets/admin-testwiz.js?v=2612050805"></script>
 <script>if (matchMedia("(min-width:1100px)").matches) document.body.classList.add("nav-closed");</script>
 </body>
 </html>

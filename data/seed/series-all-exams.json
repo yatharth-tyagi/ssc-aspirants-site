@@ -1,0 +1,67 @@
+{
+ "lists": {
+  "data/series.js": {
+   "name": "SERIES",
+   "root": "list",
+   "uniqueBy": "exam",
+   "add": [
+    {
+     "id": "chsl-test-series",
+     "exam": "chsl",
+     "title": "SSC CHSL Test Series",
+     "status": "free",
+     "items": []
+    },
+    {
+     "id": "mts-test-series",
+     "exam": "mts",
+     "title": "SSC MTS Test Series",
+     "status": "free",
+     "items": []
+    },
+    {
+     "id": "cpo-test-series",
+     "exam": "cpo",
+     "title": "SSC CPO Test Series",
+     "status": "free",
+     "items": []
+    },
+    {
+     "id": "steno-test-series",
+     "exam": "steno",
+     "title": "SSC Stenographer Test Series",
+     "status": "free",
+     "items": []
+    },
+    {
+     "id": "sp-test-series",
+     "exam": "sp",
+     "title": "SSC Selection Post Test Series",
+     "status": "free",
+     "items": []
+    },
+    {
+     "id": "je-test-series",
+     "exam": "je",
+     "title": "SSC JE Test Series",
+     "status": "free",
+     "items": []
+    },
+    {
+     "id": "cgl-test-series",
+     "exam": "cgl",
+     "title": "SSC CGL Test Series",
+     "status": "free",
+     "items": []
+    },
+    {
+     "id": "gd-test-series",
+     "exam": "gd",
+     "title": "SSC GD Test Series",
+     "status": "free",
+     "items": []
+    }
+   ]
+  }
+ }
+}

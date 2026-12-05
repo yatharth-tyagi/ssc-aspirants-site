@@ -151,7 +151,7 @@
   }
   const tab = document.querySelector('#atabs [data-t="series"]'); if (tab) tab.addEventListener("click", () => { if (!init.done) init(); });
   // used by the test maker: put a test into a series (fills the first "Coming soon" slot of the same kind, else adds it)
-  const SECL = { "Full mock test": "Full mock tests", "Section-wise test": "Section-wise tests", "Subject-wise test": "Subject-wise tests", "Chapter test": "Chapter tests", "PYQ paper": "Previous year papers" };
+  const SECL = { "Full mock test": "Full mock tests", "Section-wise test": "Section-wise tests", "Subject-wise test": "Section-wise tests", "Chapter test": "Section-wise tests", "PYQ paper": "PYQs – full papers", "PYQ section-wise test": "PYQs – section-wise" };
   async function getAll() { loading = loading || load(); await loading; return S; }
   async function addTest(sid, id, t, make) {
     await getAll(); const was = clone(S); let s = S.list.find(x => x.id === sid);

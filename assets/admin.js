@@ -489,7 +489,7 @@
   // =====================================================================
   // MOCK TESTS (Exam → Tier → Type)
   // =====================================================================
-  const TYPES = ["Full mock test", "Section-wise test", "Subject-wise test", "Chapter test", "PYQ paper"];
+  const TYPES = ["Full mock test", "Section-wise test", "Subject-wise test", "Chapter test", "PYQ paper", "PYQ section-wise test"];
   const examById = id => D.EXAMS.find(x => x.id === id);
   const tiersOf = id => id === "all" ? [] : window.SSCTiers(examById(id));
   const examName = id => id === "all" ? "All SSC exams" : (examById(id) || {}).name || id;
@@ -555,7 +555,7 @@
     $("tSecPick").innerHTML = names.map(n => `<option>${E(n)}</option>`).join("") + `<option value="__other">Other…</option>`;
     if (keep) { if (!names.includes(keep)) $("tSecPick").insertAdjacentHTML("afterbegin", `<option>${E(keep)}</option>`); $("tSecPick").value = keep; }
   }
-  function typeUi() { const ty = $("tType").value; $("tSecPickW").hidden = ty !== "Section-wise test"; $("tYearW").hidden = $("tShiftW").hidden = ty !== "PYQ paper"; presetInfo(); }
+  function typeUi() { const ty = $("tType").value; $("tSecPickW").hidden = !/^(Section-wise test|PYQ section-wise test)$/.test(ty); $("tYearW").hidden = $("tShiftW").hidden = !/^PYQ /.test(ty); presetInfo(); }
   function presetInfo() { const tr = curTier(); $("tPresetInfo").textContent = tr ? `${examName($("tExam").value)} ${tr.name}: ${tr.pattern.reduce((a, r) => a + (+r[1] || 0), 0)} questions · ${tr.minutes} min · +${tr.plus} / −${tr.minus}` : "Pick an exam to use its pattern"; $("tPreset").disabled = !tr; }
   const rePreset = () => { if (!editing && !tQs.length && curTier()) $("tPreset").click(); };
   $("tExam").addEventListener("change", () => { fillTierSel(); rePreset(); });
@@ -568,12 +568,12 @@
     const tr = curTier(); if (!tr) return;
     const ty = $("tType").value;
     $("tPlus").value = tr.plus; $("tMinus").value = tr.minus;
-    if (ty === "Section-wise test") { const r = tr.pattern.find(x => x[0] === $("tSecPick").value) || tr.pattern[0];
+    if (ty === "Section-wise test" || ty === "PYQ section-wise test") { const r = tr.pattern.find(x => x[0] === $("tSecPick").value) || tr.pattern[0];
       tSecs = [{ name: r[0], minutes: +r[3] || Math.max(10, Math.round(r[1] * 0.6)), n: +r[1] || 0 }]; $("tMin").value = tSecs[0].minutes; $("tSect").checked = false; }
     else if (ty === "Full mock test" || ty === "PYQ paper") { tSecs = tr.pattern.map(r => ({ name: r[0], minutes: +r[3] || 0, n: +r[1] || 0 })); $("tMin").value = tr.minutes; $("tSect").checked = tSecs.every(s => s.minutes > 0) && tSecs.length > 1; }
     else { $("tMin").value = Math.max(10, Math.round((tQs.length || 25) * 0.6)); }
     if (!$("tTitle").value.trim() || $("tTitle").value === autoTitle) { const n = Object.values(D.TESTS).filter(t => t.exam === $("tExam").value && (t.tier || "t1") === tr.id && t.type === ty).length + 1;
-      $("tTitle").value = `${examName($("tExam").value)} ${tr.name} – ${ty === "Full mock test" ? "Full Mock " + n : ty === "Section-wise test" ? $("tSecPick").value + " – Sectional " + n : ty === "PYQ paper" ? "PYQ " + ($("tYear").value || "") : ty + " " + n}`; autoTitle = $("tTitle").value; }
+      $("tTitle").value = `${examName($("tExam").value)} ${tr.name} – ${ty === "Full mock test" ? "Full Mock " + n : ty === "Section-wise test" ? $("tSecPick").value + " – Sectional " + n : ty === "PYQ paper" ? "PYQ " + ($("tYear").value || "") + ($("tShift").value ? " – " + $("tShift").value : "") : ty === "PYQ section-wise test" ? $("tSecPick").value + " – PYQ " + ($("tYear").value || "") : ty + " " + n}`; autoTitle = $("tTitle").value; }
     drawSecs(); drawQs(); say("Exam pattern filled in. Check it, then add questions.", "ok");
   });
   function drawSecs() {
@@ -791,7 +791,7 @@
     const list = D.SUBJECTS.filter(s => !isTeacher() || mySubs().includes(s.id));
     $("tSubj").innerHTML = (isTeacher() ? "" : `<option value="">– none –</option>`) + list.map(s => `<option value="${E(s.id)}">${E(s.name)}</option>`).join("");
     if (v != null && list.some(s => s.id === v)) $("tSubj").value = v;
-    if (isTeacher()) { [...$("tType").options].forEach(o => o.hidden = !/^(Subject-wise test|Chapter test)$/.test(o.value)); if (!/^(Subject-wise test|Chapter test)$/.test($("tType").value)) { $("tType").value = "Subject-wise test"; typeUi(); } $("tLiveW").hidden = true; $("tLive").checked = false; }
+    if (isTeacher()) { [...$("tType").options].forEach(o => o.hidden = o.value !== "Chapter test"); if ($("tType").value !== "Chapter test") { $("tType").value = "Chapter test"; typeUi(); } $("tLiveW").hidden = true; $("tLive").checked = false; }
   }
   function resetTest(pre) {
     editing = null; tQs = []; tSecs = []; openQ = -1; qLang = "en"; $("tFormTitle").textContent = "New test"; $("tOpen").hidden = true;
@@ -832,8 +832,8 @@
     const t = { title, exam, type, minutes: +$("tMin").value || 60, plus: +$("tPlus").value || 1, minus: +$("tMinus").value || 0, questions: qs };
     if (tr && exam !== "all") t.tier = tr.id;
     if (subj) t.subject = subj;
-    if (type === "Section-wise test") t.section = $("tSecPick").value;
-    if (type === "PYQ paper") { if ($("tYear").value.trim()) t.year = $("tYear").value.trim(); if ($("tShift").value.trim()) t.shift = $("tShift").value.trim(); }
+    if (type === "Section-wise test" || type === "PYQ section-wise test") t.section = $("tSecPick").value;
+    if (/^PYQ /.test(type)) { if ($("tYear").value.trim()) t.year = $("tYear").value.trim(); if ($("tShift").value.trim()) t.shift = $("tShift").value.trim(); }
     if ($("tStrict").checked) t.strict = true;
     t.publicQs = $("tPub").checked;
     const tw = whenVal("tWhen"); if (tw && tw > Date.now()) t.publishAt = tw;

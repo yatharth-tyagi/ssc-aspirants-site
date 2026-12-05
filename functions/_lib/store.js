@@ -236,13 +236,20 @@ async function addPack(env, origin, P, by) {
     const L = P.lists[path]; if (!/^data\/[\w-]+\.js$/.test(path) || !/^[A-Z_]+$/.test(L.name || "")) continue;
     const text = await getTextRaw(env, origin, path); let head = "", value = [];
     if (text) { try { ({ head, value } = parseData(text, L.name)); } catch (e) { continue; } }
+    // "root": the list sits inside an object file, e.g. { "root": "list" } for data/series.js (SERIES.list)
+    const whole = value; if (L.root) { if (!value || typeof value !== "object") value = {}; value = Array.isArray(value[L.root]) ? value[L.root] : []; }
     if (!Array.isArray(value)) continue;
     if (L.removeSamples) value = value.filter(x => !(x && /^sample-/.test(x.id || "") && /^Sample:/.test(x.title || "")));
     // "fix": replace items with the same id (used to correct an earlier pack), only if the owner has not changed them since
     for (const f of L.fix || []) { const i = value.findIndex(x => x && x.id === f.id); if (i >= 0 && (!f.was || JSON.stringify(value[i].dates) === JSON.stringify(f.was))) value[i] = f.item; }
     const have = new Set(value.map(x => x && x.id));
-    const add = (L.add || []).filter(x => x && x.id && !have.has(x.id));
-    await putText(env, origin, path, build(head, L.name, [...add, ...value]), by, "Starting content: " + by);
+    // "uniqueBy": skip an item when one with the same value of that field is there already (e.g. one series per exam)
+    const taken = L.uniqueBy ? new Set(value.map(x => x && x[L.uniqueBy])) : null;
+    const add = (L.add || []).filter(x => x && x.id && !have.has(x.id) && !(taken && taken.has(x[L.uniqueBy])));
+    const list = L.root ? [...value, ...add] : [...add, ...value];
+    if (L.root && !add.length) continue;
+    const out = L.root ? { ...(whole && typeof whole === "object" ? whole : {}), [L.root]: list } : list;
+    await putText(env, origin, path, build(head, L.name, out), by, "Starting content: " + by);
   }
   // whole files that the owner has not edited on the server yet: { "files": { "data/calendar.js": { "name": "CALENDAR", "value": {…} } } }
   for (const path in P.files || {}) {

@@ -254,7 +254,7 @@ window.SSC_LABEL_DEFS = [
   shell.className = "shell";
   shell.innerHTML = `
     <aside id="side" aria-label="Main menu">
-      <a class="brand" href="home.html"><img src="assets/logo.png" alt=""><span><b data-shell="brand">${SH.brand ? esc(SH.brand) : "SSCAspirants<wbr>_Official"}</b></span></a>
+      <a class="brand" href="home.html"><img src="assets/logo-128.webp" width="58" height="58" alt="" decoding="async"><span><b data-shell="brand">${SH.brand ? esc(SH.brand) : "SSCAspirants<wbr>_Official"}</b></span></a>
       <nav aria-label="Main">${navItems().map(x =>
         `<a class="side-link" href="${esc(x.h)}"${x.id && x.id === page ? ' aria-current="page"' : ""}${x.ext ? ' target="_blank" rel="noopener"' : ""}>${svg(x.ic)}<span>${esc(x.n)}</span></a>`).join("")}</nav>
       <div id="sideAcct"></div>

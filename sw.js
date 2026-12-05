@@ -3,8 +3,8 @@
 // Pages and data: try the internet first (fresh content), use the saved copy if it is slow or offline.
 // Styles, scripts, pictures and fonts: use the saved copy at once and refresh it in the background.
 // Never saved: /api/ (logins, results, payments) and admin / editor pages.
-const V = "ssc-v20";
-const CORE = ["home.html", "notes.html", "courses.html", "series.html", "assets/site.css", "assets/site.js", "assets/logo.png", "assets/logo-mark.png", "assets/favicon.png", "offline.html"];
+const V = "ssc-v21";
+const CORE = ["home.html", "notes.html", "courses.html", "series.html", "assets/site.css", "assets/site.js", "assets/logo-128.webp", "assets/logo-mark.png", "assets/favicon.png", "offline.html"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(c => c.addAll(CORE).catch(() => {})).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 const NO = /\/api\/|admin|docs-editor|slide-editor|test\.html/;

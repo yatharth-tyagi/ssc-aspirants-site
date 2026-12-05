@@ -1,7 +1,9 @@
 // Builds one exam page (ssc-cgl.html, ssc-chsl.html ...) from data/exams.js and data/topics.js.
 // The page's <body data-exam="cgl"> says which exam to show.
 // The page has tabs, each its own section: Exam pattern, Full mock tests, Section-wise tests,
-// Subject-wise tests and Notes & PDFs. The address ends in #pattern, #mock, #sectional, #subject or #notes.
+// PYQs and Notes & PDFs. The address ends in #pattern, #mock, #sectional, #pyq or #notes.
+// Section-wise tests also hold subject-wise and chapter tests (they mean the same here).
+// PYQs has two parts: full PYQ papers ("PYQ paper") and section-wise PYQs ("PYQ section-wise test").
 // The exam page itself is the exam's test series: what Admin → Test series sets for this exam (free / paid / free trial /
 // coming soon / opens on a date, price, notes and PDFs) shows right here – there is no separate "packs" tab.
 (function () {
@@ -49,7 +51,7 @@
     const meta = `<span>${t.questions.length} questions</span><span>${t.minutes} min</span><span>+${t.plus} / −${t.minus}</span>${t.section ? `<span>${esc(t.section)}</span>` : ""}${it.note ? `<span>${esc(it.note)}</span>` : ""}`;
     return `<div class="card test" data-tcard="${esc(id)}">${badge(st, it, s)}<b>${lk ? "🔒 " : ""}${esc(t.title)}</b><div class="meta">${meta}</div>${lk ? `<span class="btn off" aria-disabled="true">${esc(st === "paid" ? L("ser.paid") : st === "opens" ? L("ser.opens", { date: fmt(it.date) }) : L("ser.soon"))}</span>` : `<a class="btn btn-pri" href="test.html?id=${encodeURIComponent(id)}">Start test</a>`}</div>`; }
   // "coming soon" tests planned in the test series (no test attached yet) go to the tab that matches their section
-  const tabFor = sec => /section/i.test(sec) ? "sectional" : /subject|chapter|topic/i.test(sec) ? "subject" : "mock";
+  const tabFor = sec => /pyq|previous/i.test(sec) ? "pyq" : /section|subject|chapter|topic/i.test(sec) ? "sectional" : "mock";
   const PLAN = SR.flatMap(s => (s.items || []).filter(it => it && it.kind === "test" && !it.ref).map(it => ({ s, it, st: stOf(s, it) })).filter(x => x.st !== "hidden"));
   const planned = tab => { const l = PLAN.filter(x => tabFor(x.it.section || "") === tab); return l.length ? `<div class="tests">${l.map(({ s, it, st }) =>
     `<div class="card test">${badge(st === "opens" ? "opens" : "soon", it, s)}<b>${esc(it.title || "New test")}</b><div class="meta">${it.qs ? `<span>${esc(it.qs)} questions</span>` : ""}${it.min ? `<span>${esc(it.min)} min</span>` : ""}${it.note ? `<span>${esc(it.note)}</span>` : ""}</div><span class="btn off" aria-disabled="true">${esc(st === "opens" ? L("ser.opens", { date: fmt(it.date) }) : L("ser.soon"))}</span></div>`).join("")}</div>` : ""; };
@@ -57,11 +59,17 @@
 
   const TABS = [
     ["pattern", "Exam pattern"], ["mock", "Full mock tests"], ["sectional", "Section-wise tests"],
-    ["subject", "Subject-wise tests"], ["notes", "Notes & PDFs"]
+    ["pyq", "PYQs"], ["notes", "Notes"]
   ];
   // notes, PDFs and links added to this exam's test series (Admin → Test series)
-  const EXTRA = SR.flatMap(s => (s.items || []).filter(it => it && it.kind !== "test").map(it => ({ s, it, st: stOf(s, it) })).filter(x => x.st !== "hidden"));
-  if (!EXTRA.length) TABS.pop();
+  // notes written for this exam (Notes → each note's "exams"), shown subject by subject
+  const NT = window.NOTES || {}, keys = [ex.id, ex.short, String(ex.name || "").replace(/^SSC\s+/i, "")].map(x => String(x || "").toLowerCase()).filter(Boolean);
+  const forExam = n => { const tk = String(n.exams || "").split(/[,/]/).map(x => x.trim().replace(/^SSC\s+/i, "").toLowerCase()).filter(Boolean);
+    return !tk.length || tk.some(t => keys.some(k => t === k || (t.length > 3 && k.length > 3 && (t.startsWith(k) || k.startsWith(t))))); };
+  const NOTEMAP = {}; for (const s of SR) for (const it of s.items || []) if (it && it.kind === "note" && it.ref && !NOTEMAP[it.ref]) NOTEMAP[it.ref] = { s, it, st: stOf(s, it) };
+  const SUBN = (window.SUBJECTS || []).map(sb => ({ sb, ch: (sb.chapters || []).filter(c => NT[c.id] && !NT[c.id].hide && forExam(NT[c.id]) && !(NOTEMAP[c.id] && NOTEMAP[c.id].st === "hidden")) })).filter(x => x.ch.length);
+  const LISTED = new Set(SUBN.flatMap(x => x.ch.map(c => c.id)));
+  const EXTRA = SR.flatMap(s => (s.items || []).filter(it => it && it.kind !== "test" && !(it.kind === "note" && LISTED.has(it.ref))).map(it => ({ s, it, st: stOf(s, it) })).filter(x => x.st !== "hidden"));
 
   // ---------- panels (built for the chosen tier) ----------
   function build() {
@@ -85,13 +93,13 @@
     <div class="sec-head"><h2>${esc(ex.name)} ${esc(tier.name)} – full mock tests</h2><p>Complete paper · real exam interface · English / Hindi</p></div>
     ${listOf(["Full mock test"], "Full mock tests", "mock")}`;
 
-  const secTests = testsOf(["Section-wise test"]);
-  const sectional = `
-    <div class="sec-head"><h2>${esc(ex.name)} ${esc(tier.name)} – section-wise tests</h2><p>One section at a time, in the exam's own pattern</p></div>
-    ${secTests.length ? P.map(([name, q, m]) => { const l = secTests.filter(([, t]) => (t.section || (t.questions[0] || {}).section) === name);
-      return l.length ? `<h3 class="grp">${esc(name)} <span>${q} questions · ${m} marks</span></h3><div class="tests">${l.map(tcard).join("")}</div>` : ""; }).join("")
-      + (() => { const other = secTests.filter(([, t]) => !P.some(r => r[0] === (t.section || (t.questions[0] || {}).section))); return other.length ? `<h3 class="grp">Other sections</h3><div class="tests">${other.map(tcard).join("")}</div>` : ""; })()
-      + planned("sectional") : planned("sectional") || empty("Section-wise tests")}`;
+  // tests grouped by their section (the exam's own sections first, then any others)
+  const secOf = t => t.section || (t.questions[0] || {}).section || "";
+  const bySection = (list, other) => { if (!list.length) return "";
+    const rows = P.map(([name, q, m]) => { const l = list.filter(([, t]) => secOf(t) === name);
+      return l.length ? `<h3 class="grp">${esc(name)} <span>${q} questions · ${m} marks</span></h3><div class="tests">${l.map(tcard).join("")}</div>` : ""; }).join("");
+    const rest = list.filter(([, t]) => !P.some(r => r[0] === secOf(t)));
+    return rows + (rest.length ? `<h3 class="grp">${esc(other)}</h3><div class="tests">${rest.map(tcard).join("")}</div>` : ""); };
 
   const seen = new Set();
   const topicHtml = P.map(([name]) => {
@@ -100,21 +108,37 @@
       return list.length ? `<h3 class="grp">${esc(g[1].label)} <span>${list.length} topics</span></h3>
         <div class="topics">${list.map(t => `<div class="topic"><span><b>${esc(t.name)}</b></span><a class="btn btn-pri" href="${t.link}">Start</a></div>`).join("")}</div>` : "";
     }).join("");
-  const subj = testsOf(["Subject-wise test", "Chapter test"]);
-  const subject = `
-    <div class="sec-head"><h2>${esc(ex.name)} – subject-wise tests</h2><p>Topic by topic and chapter by chapter</p></div>
-    ${subj.length ? `<div class="tests">${subj.map(tcard).join("")}</div>` : ""}${planned("subject")}${topicHtml}${subj.length || topicHtml || planned("subject") ? "" : empty("Subject-wise tests")}`;
+  // section-wise = section-wise + subject-wise + chapter tests
+  const secHtml = bySection(testsOf(["Section-wise test", "Subject-wise test", "Chapter test"]), "Subject and chapter tests") + planned("sectional");
+  const sectional = `
+    <div class="sec-head"><h2>${esc(ex.name)} ${esc(tier.name)} – section-wise tests</h2><p>One section, subject or chapter at a time</p></div>
+    ${secHtml || (topicHtml ? "" : empty("Section-wise tests"))}${topicHtml}`;
+
+  // PYQs: full papers (newest year first) and section-wise PYQs
+  const yr = ([, t]) => parseInt(t.year) || 0;
+  const pyqFull = testsOf(["PYQ paper"]).sort((a, b) => yr(b) - yr(a)), pyqSec = testsOf(["PYQ section-wise test"]).sort((a, b) => yr(b) - yr(a));
+  const years = [...new Set(pyqFull.map(yr))];
+  const pyqFullHtml = pyqFull.length ? years.map(y => `<h3 class="grp">${y ? esc(ex.name) + " " + y : "Other years"} <span>${pyqFull.filter(x => yr(x) === y).length} paper${pyqFull.filter(x => yr(x) === y).length === 1 ? "" : "s"}</span></h3><div class="tests">${pyqFull.filter(x => yr(x) === y).map(tcard).join("")}</div>`).join("") : "";
+  const pyq = `
+    <div class="sec-head"><h2>${esc(ex.name)} ${esc(tier.name)} – full PYQ papers</h2><p>Real previous year papers in the exam interface</p></div>
+    ${pyqFullHtml + planned("pyq") || empty("Full PYQ papers")}
+    <div class="sec-head" style="margin-top:18px"><h2>${esc(ex.name)} ${esc(tier.name)} – section-wise PYQs</h2><p>Previous year questions of one section at a time</p></div>
+    ${bySection(pyqSec, "Other sections") || empty("Section-wise PYQs")}`;
 
   // notes, PDFs and links of this exam's test series
   const icon = { note: "📘", pdf: "📄", link: "🔗" };
   const nlink = it => it.kind === "note" ? "note.html?id=" + encodeURIComponent(it.ref) : it.url || it.ref || "#";
   const secs = [...new Set(EXTRA.map(x => x.it.section || ""))];
+  const nrow = c => { const m = NOTEMAP[c.id], lk = m && locked(m.st), soon = NT[c.id].soon;
+    return `<div class="topic"><span><b>${lk ? "🔒" : "📘"} ${esc(c.title)}</b>${c.sub ? `<span>${esc(c.sub)}</span>` : ""}</span>${soon ? `<span class="pill soon">${esc(L("ser.soon"))}</span>` : lk ? badge(m.st, m.it, m.s) : `<a class="btn btn-pri" href="note.html?id=${encodeURIComponent(c.id)}">Read notes</a>`}</div>`; };
   const notes = `
-    <div class="sec-head"><h2>${esc(ex.name)} – notes &amp; PDFs</h2><p>Study material for this exam</p></div>
+    <div class="sec-head"><h2>${esc(ex.name)} – notes</h2><p>Chapter-wise notes and study material for this exam</p></div>
+    ${!SUBN.length && !EXTRA.length ? `<div class="card empty"><b>Notes for ${esc(ex.name)} are coming soon.</b><span>New notes appear here as soon as they are published.</span></div>` : ""}
+    ${SUBN.map(({ sb, ch }) => `<h3 class="grp">${esc(sb.name)} <span>${ch.length} chapter${ch.length === 1 ? "" : "s"}</span></h3><div class="topics">${ch.map(nrow).join("")}</div>`).join("")}
     ${secs.map(sec => `${sec ? `<h3 class="grp">${esc(sec)}</h3>` : ""}<div class="topics">${EXTRA.filter(x => (x.it.section || "") === sec).map(({ s, it, st }) => { const lk = locked(st);
       return `<div class="topic"><span><b>${lk ? "🔒" : icon[it.kind] || "•"} ${esc(it.title || "Untitled")}</b>${it.note ? `<span>${esc(it.note)}</span>` : ""}</span>${lk ? badge(st, it, s) : `<a class="btn btn-pri" href="${esc(nlink(it))}"${it.kind === "note" ? "" : ' target="_blank" rel="noopener"'}>Open</a>`}</div>`; }).join("")}</div>`).join("")}`;
 
-  return { pattern, mock, sectional, subject, notes };
+  return { pattern, mock, sectional, pyq, notes };
   }
   let PANELS = build();
   // the price of this exam's paid test series (if any) shows on the exam's banner
@@ -187,7 +211,7 @@
   // ---------- tabs ----------
   const bar = document.getElementById("tabbar");
   function open(id, scroll) {
-    if (!PANELS[id]) id = "pattern";
+    if (!PANELS[id] || !TABS.some(t => t[0] === id)) id = "pattern";
     TABS.forEach(([t]) => {
       document.getElementById("panel-" + t).hidden = t !== id;
       const b = document.getElementById("tab-" + t);
@@ -206,7 +230,8 @@
     const nxt = ids[(cur + (e.key === "ArrowRight" ? 1 : ids.length - 1)) % ids.length];
     history.replaceState(null, "", "#" + nxt); open(nxt); document.getElementById("tab-" + nxt).focus();
   });
-  window.addEventListener("hashchange", () => open(location.hash.slice(1), true));
+  const alias = h => ["tests", "series"].includes(h) ? "mock" : h === "subject" ? "sectional" : h;
+  window.addEventListener("hashchange", () => open(alias(location.hash.slice(1)), true));
   const tb = box.querySelector(".tierbar");
   if (tb) tb.addEventListener("click", e => { const b = e.target.closest("[data-tier]"); if (!b) return;
     tier = TIERS.find(t => t.id === b.dataset.tier); PANELS = build();
@@ -214,7 +239,7 @@
     TABS.forEach(([id]) => document.getElementById("panel-" + id).innerHTML = PANELS[id]);
     if (window.SSCTestCards) window.SSCTestCards();
     const u = new URL(location.href); if (tier.id === TIERS[0].id) u.searchParams.delete("tier"); else u.searchParams.set("tier", tier.id); history.replaceState(null, "", u); });
-  const h0 = location.hash.slice(1), start = ["tests", "pyq", "series"].includes(h0) ? "mock" : h0;
+  const start = alias(location.hash.slice(1));
   open(start, !!PANELS[start]);
 
 })();
