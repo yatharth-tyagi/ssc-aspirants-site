@@ -688,6 +688,20 @@
     list.forEach(q => { if (q.section && !tSecs.some(s => s.name === q.section) && !(tSecs.length === 0 && q.section === "General")) tSecs.push({ name: q.section, minutes: 0, n: 0 }); });
     drawSecs(); drawQs();
   };
+  // many pictures at once, kept under their own file names, so the "… image" columns of an Excel sheet find them
+  $("qPics").addEventListener("click", () => $("tPics").click());
+  $("tPics").addEventListener("change", async e => {
+    const files = [...e.target.files]; e.target.value = ""; if (!files.length) return;
+    let done = 0; const bad = [];
+    for (const f of files) {
+      const name = f.name.toLowerCase().replace(/[^a-z0-9.\-]+/g, "-");
+      if (f.size > 5e6) { bad.push(f.name + " (over 5 MB)"); continue; }
+      say(`Uploading pictures… ${done + 1} of ${files.length}`, "info", true);
+      try { await writeB64("assets/uploads/" + name, b64FromBytes(new Uint8Array(await f.arrayBuffer())), "Admin: picture " + name); done++; }
+      catch (er) { bad.push(f.name + " (" + er.message + ")"); }
+    }
+    say(bad.length ? `${done} pictures uploaded. Not uploaded: ${bad.slice(0, 5).join(", ")}` : `${done} pictures uploaded – now upload the Excel sheet.`, bad.length ? "err" : "ok");
+  });
   $("qXls").addEventListener("click", () => $("tFile").click());
   $("tFile").addEventListener("change", async e => {
     const f = e.target.files[0]; if (!f) return; e.target.value = "";

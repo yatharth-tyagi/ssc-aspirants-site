@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1E1B6B"><link rel="apple-touch-icon" href="assets/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Mukta:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="assets/site.css?v=2612051030">
+<link rel="stylesheet" href="assets/site.css?v=2612051226">
 <script>document.documentElement.classList.add("no-anim");try{document.documentElement.dataset.read=localStorage.getItem("ssc-read")==="dark"?"dark":"light"}catch(e){}</script>
 <style>
 /* admin layout: menu on the left, the chosen section on the right */
@@ -401,7 +401,7 @@ body.nt-fs .status{position:fixed;left:12px;right:12px;bottom:12px;z-index:400}
     <div class="mt-step"><div class="mt-n">3</div><div class="mt-sb"><h4>Questions <span class="muted" id="tCount" style="font:500 .95rem var(--fb)"></span></h4>
       <div class="mt-tools">
         <button class="btn btn-pri btn-sm" type="button" id="qAdd">＋ Add question</button>
-        <button class="btn btn-out btn-sm" type="button" id="qXls">⤒ Upload Excel / CSV</button><input id="tFile" type="file" accept=".xlsx,.xls,.csv" hidden>
+        <button class="btn btn-out btn-sm" type="button" id="qPics" title="Upload all the pictures named in your Excel sheet first – then the Excel">🖼 Upload pictures for Excel</button><input id="tPics" type="file" accept="image/*" multiple hidden><button class="btn btn-out btn-sm" type="button" id="qXls">⤒ Upload Excel / CSV</button><input id="tFile" type="file" accept=".xlsx,.xls,.csv" hidden>
         <button class="btn btn-out btn-sm" type="button" id="qDoc">⤒ Upload Word</button><input id="tDocx" type="file" accept=".docx" hidden>
         <button class="btn btn-out btn-sm" type="button" id="qBank">🗂 Question bank</button>
         <button class="btn btn-out btn-sm" type="button" id="tTpl">⤓ Excel template</button>
@@ -463,18 +463,18 @@ body.nt-fs .status{position:fixed;left:12px;right:12px;bottom:12px;z-index:400}
 <script src="data/courses.js"></script>
 <script src="data/jobs.js"></script>
 <script src="data/site.js"></script>
-<script src="assets/site.js?v=2612051030"></script>
+<script src="assets/site.js?v=2612051226"></script>
 <script src="data/topics.js"></script>
-<script src="assets/admin.js?v=2612051030"></script>
-<script src="assets/admin-courses.js?v=2612051030"></script>
-<script src="assets/admin-extras.js?v=2612051030"></script>
-<script src="assets/admin-jobs.js?v=2612051030"></script>
-<script src="assets/admin-free.js?v=2612051030"></script>
-<script src="assets/admin-series.js?v=2612051030"></script>
-<script src="assets/admin-dash.js?v=2612051030"></script>
-<script src="assets/admin-studio.js?v=2612051030"></script>
-<script src="assets/admin-testwiz.js?v=2612051030"></script>
-<script src="assets/admin-go.js?v=2612051030"></script>
+<script src="assets/admin.js?v=2612051226"></script>
+<script src="assets/admin-courses.js?v=2612051226"></script>
+<script src="assets/admin-extras.js?v=2612051226"></script>
+<script src="assets/admin-jobs.js?v=2612051226"></script>
+<script src="assets/admin-free.js?v=2612051226"></script>
+<script src="assets/admin-series.js?v=2612051226"></script>
+<script src="assets/admin-dash.js?v=2612051226"></script>
+<script src="assets/admin-studio.js?v=2612051226"></script>
+<script src="assets/admin-testwiz.js?v=2612051226"></script>
+<script src="assets/admin-go.js?v=2612051226"></script>
 <script>if (matchMedia("(min-width:1100px)").matches) document.body.classList.add("nav-closed");</script>
 </body>
 </html>
