@@ -6,7 +6,7 @@ import { bank } from "./_lib/qbank.js";
 
 const STATIC = ["home", "jobs", "courses", "series", "live-tests", "notes", "rank-calculator", "free", "calendar",
   "exam-guide", "cutoffs", "physical-test", "age-calculator", "salary-calculator", "current-affairs",
-  "typing-test", "calculation-booster", "papers", "subscribe", "blog", "contact", "privacy", "terms"];
+  "typing-test", "calculation-booster", "papers", "blog", "about", "contact", "privacy", "terms"];
 const x = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const today = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
 

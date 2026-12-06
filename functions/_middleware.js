@@ -8,9 +8,11 @@ import { currentUser, currentAdmin, json, safeNext } from "./_lib/auth.js";
 import { myCourses } from "./_lib/enrol.js";
 import { stripTest, isFree } from "./_lib/tests.js";
 import { seriesLocks, accessLock } from "./_lib/series.js";
+import { notePage } from "./_lib/seo.js";
+import { isSsrPage, ssrPage } from "./_lib/ssr-pages.js";
 
 const OPEN = [/^\/login(\.html)?\/?$/, /^\/admin-login(\.html)?\/?$/, /^\/api\/auth\//, /^\/assets\/(?!uploads\/)/, /^\/favicon/, /^\/robots\.txt$/, /^\/sitemap\.xml$/,
-  /^\/(privacy|terms|contact)(\.html)?\/?$/, /^\/data\/(site|exams)\.js$/,
+  /^\/(about|privacy|terms|contact)(\.html)?\/?$/, /^\/data\/(site|exams)\.js$/,
   // Jobs Update is open to everyone (it shows Login / Create account buttons to visitors)
   /^\/jobs(\.html)?\/?$/, /^\/data\/(jobs|instructions)\.js$/,
   // Free pages (Admin → Free pages) are open to everyone, with their data files and uploads
@@ -45,6 +47,10 @@ export async function onRequest(context) {
   const res = await handle(context);
   try {
     const u = new URL(context.request.url);
+    // a chapter page: the server puts the chapter's text into the page for Google (functions/_lib/seo.js)
+    if (context.request.method === "GET" && /^\/note(\.html)?\/?$/.test(u.pathname) && u.searchParams.get("id")) return await notePage(context, res, handle);
+    // exam pages and free pages: a copy of their content in the page for Google (functions/_lib/ssr-pages.js)
+    if (context.request.method === "GET" && isSsrPage(u.pathname)) return await ssrPage(context, res);
     if (u.pathname === "/data/tests.js" && u.searchParams.has("lite") && res.ok) {
       const text = await res.clone().text(), mark = "window.TESTS = ", i = text.indexOf(mark);
       if (i >= 0) {
