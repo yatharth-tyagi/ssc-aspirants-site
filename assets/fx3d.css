@@ -1,0 +1,81 @@
+/* SSCAspirants_Official – 3D look (moving parts). Loaded by site.js only on normal pages, never on test screens.
+   Everything here is switched on and off from Admin → Website → Look → 3D look (html classes fx-*). */
+
+/* page background canvas (moving items for each page) */
+#fxBg{position:fixed;inset:0;z-index:-1;pointer-events:none;width:100vw;height:100vh}
+html:not(.fx-bg) #fxBg{display:none}
+
+/* 3D tilt + light shine on cards (follows the mouse) */
+.fx-t{transform-style:preserve-3d;transition:transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .45s,border-color .3s;will-change:transform}
+@media (hover:hover){
+  html.fx-tilt .fx-t.fx-on{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-6px);box-shadow:var(--shadow-h,0 20px 40px rgba(0,0,0,.15));border-color:var(--pri);transition:transform .12s ease-out,box-shadow .3s,border-color .3s}
+  html.fx-tilt .fx-t.fx-on .ic-badge{transform:translateZ(26px)}
+}
+.fx-t .ic-badge{transition:transform .45s}
+html.fx-shine .fx-t{overflow:hidden}
+html.fx-shine .fx-t>.fx-sh{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:3;background:linear-gradient(115deg,transparent 30%,#ffffff66 48%,transparent 62%);background-size:250% 100%;background-position:130% 0;transition:background-position .8s}
+html[data-read="dark"].fx-shine .fx-t>.fx-sh{background-image:linear-gradient(115deg,transparent 30%,#ffffff1f 48%,transparent 62%)}
+html.fx-shine .fx-t.fx-on>.fx-sh{background-position:-40% 0}
+
+/* 1 float up · 3 press and pop */
+.fx-float{animation:fxFloat 1.1s cubic-bezier(.3,.7,.3,1)}
+@keyframes fxFloat{30%{transform:perspective(900px) translateY(-30px) translateZ(70px) rotateX(14deg) rotateZ(-2deg);box-shadow:0 8px 0 #D6CCFF,0 60px 46px rgba(79,59,217,.22)}65%{transform:perspective(900px) translateY(-22px) translateZ(50px) rotateX(-6deg) rotateZ(1.5deg)}}
+.fx-press{animation:fxPress .55s cubic-bezier(.3,1.6,.5,1)}
+@keyframes fxPress{25%{transform:perspective(900px) translateZ(-60px) scale(.94)}60%{transform:perspective(900px) translateZ(24px) scale(1.03)}}
+
+/* 2 flip card (test cards): front ↔ back with the test pattern */
+.fx-flipping{animation:fxFlipOut .26s ease-in forwards}
+.fx-flipin{animation:fxFlipIn .5s cubic-bezier(.3,1.4,.5,1)}
+@keyframes fxFlipOut{to{transform:perspective(1100px) rotateY(90deg)}}
+@keyframes fxFlipIn{from{transform:perspective(1100px) rotateY(-90deg)}}
+.fx-flip-hint{position:absolute;top:12px;right:12px;z-index:4;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--pri-soft);color:var(--pri);border:0;cursor:pointer}
+.fx-back{display:flex;flex-direction:column;gap:8px;min-height:100%}
+.fx-back b.t{font:800 1.02rem var(--fh);padding-right:38px}
+.fx-back ul{margin:0;padding-left:18px;font-size:.92rem;line-height:1.7}
+.fx-back .meta{display:flex;flex-wrap:wrap;gap:4px 12px;color:var(--muted);font-size:.9rem}
+.card.fx-showback{background:linear-gradient(135deg,var(--pri),color-mix(in srgb,var(--pri) 70%,#FF8A3D));color:#fff;border-color:transparent}
+.card.fx-showback .fx-back .meta,.card.fx-showback .fx-back ul{color:#F1EDFF}
+.card.fx-showback .fx-flip-hint{background:#ffffff2e;color:#fff}
+.card.fx-showback .btn-pri{background:#fff;color:var(--pri);box-shadow:0 5px 0 #C9BFFF}
+.card.fx-showback>:not(.fx-back):not(.fx-flip-hint):not(.fx-sh){display:none!important}
+.card:not(.fx-showback)>.fx-back{display:none}
+
+/* 4 fly out to the next page */
+.fx-fly{position:fixed;z-index:9000;border-radius:18px;background:var(--surface);box-shadow:0 40px 80px rgba(79,59,217,.35);pointer-events:none;transition:all .42s cubic-bezier(.4,.1,.2,1)}
+
+/* 5 burst */
+.fx-pt{position:fixed;z-index:9100;width:16px;height:16px;margin:-8px;pointer-events:none;animation:fxBurst 1s cubic-bezier(.15,.7,.3,1) forwards}
+.fx-pt.s{clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);background:#FFB21A}
+.fx-pt.c{border-radius:4px;background:#4F3BD9;box-shadow:3px 3px 0 #2E1F96}
+.fx-pt.k{width:12px;height:16px;border-radius:2px 4px 4px 2px;background:#138808;box-shadow:inset 3px 0 0 #0003}
+.fx-pt.o{width:12px;height:16px;border-radius:2px 4px 4px 2px;background:#FF9933;box-shadow:inset 3px 0 0 #0003}
+@keyframes fxBurst{0%{transform:translate(0,0) scale(.3)}75%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.15) rotate(var(--r)) rotateY(200deg)}}
+
+/* 6 unfold: a subject opens like a book cover */
+.fx-cover{position:absolute;z-index:6;left:0;right:0;top:0;border-radius:10px 24px 24px 10px;transform-origin:0 50%;backface-visibility:hidden;-webkit-backface-visibility:hidden;padding:clamp(18px,4vw,36px);display:flex;flex-direction:column;justify-content:flex-end;color:#fff;
+  box-shadow:inset 14px 0 0 #0002,0 30px 60px rgba(79,59,217,.3);pointer-events:none;transition:transform 1s cubic-bezier(.45,.05,.2,1),opacity .25s .85s}
+.fx-cover b{font:800 clamp(1.5rem,3vw,2.2rem)/1.15 var(--fh)}.fx-cover small{font:600 1.1rem "Mukta",sans-serif;opacity:.92}
+.fx-cover.open{transform:perspective(2200px) rotateY(-172deg);opacity:0}
+.fx-bookhost{position:relative}
+
+/* 8 magnet buttons */
+.fx-mag{transition:transform .2s ease-out}
+
+/* 9 stack and spread · 10 page turn */
+html.fx-turn .fx-pt0{opacity:0;transform:perspective(1200px) rotateY(-38deg) translateX(-30px);transform-origin:0 50%}
+html.fx-turn .fx-pt1{opacity:1;transform:none;transition:transform .9s cubic-bezier(.2,.8,.3,1.08),opacity .6s}
+
+/* 12 coin drop */
+.fx-coin{position:fixed;z-index:9100;width:44px;height:44px;margin:-22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFE9A8,#F5C451 45%,#B8861F);border:3px solid #9C6E14;pointer-events:none;box-shadow:0 8px 16px #0003}
+
+/* 13 numbers flip like a station board */
+.fx-num{display:inline-block;animation:fxNum .55s cubic-bezier(.3,.7,.4,1.3);transform-origin:50% 50%}
+@keyframes fxNum{from{transform:perspective(300px) rotateX(-100deg);opacity:0}}
+
+/* Home banner: real 3D scene in place of the logo picture */
+.fx-scene{position:relative;width:min(400px,86vw);height:340px;cursor:grab;touch-action:pan-y}
+.fx-scene canvas{position:absolute;inset:0;width:100%!important;height:100%!important}
+.fx-spin{animation:fxSpin 8s linear infinite}
+@keyframes fxSpin{to{transform:rotateY(360deg)}}
+@media (max-width:600px){.fx-scene{height:280px}}
+@media (prefers-reduced-motion:reduce){.fx-t,.fx-float,.fx-press,.fx-flipping,.fx-flipin,.fx-num,.fx-spin{animation:none!important;transition:none!important}}

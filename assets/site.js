@@ -157,10 +157,14 @@ window.SSC_LABEL_DEFS = [
   const T = S.theme || {}, hex = c => /^#[0-9a-f]{6}$/i.test(c || "") ? c : "";
   const FONT_OK = ["Plus Jakarta Sans", "Mukta", "Inter", "Poppins", "Hind", "Roboto", "Open Sans", "Lato", "Nunito", "Noto Sans", "Baloo 2", "Montserrat", "Rubik"];
   let css = "";
-  const light = { pri: "--pri", gold: "--gold", bg: "--bg", side: "--side", ink: "--ink" }, both = { ans: "--ans", nans: "--nans", mrk: "--mrk" };
+  const light = { pri: "--pri", gold: "--gold", bg: "--bg", ink: "--ink" }, both = { ans: "--ans", nans: "--nans", mrk: "--mrk" };
   const lv = Object.entries(light).filter(([k]) => hex(T[k])).map(([k, v]) => `${v}:${T[k]}`), bv = Object.entries(both).filter(([k]) => hex(T[k])).map(([k, v]) => `${v}:${T[k]}`);
-  if (hex(T.pri)) lv.push(`--pri-soft:${T.pri}1f`);
-  if (hex(T.side)) lv.push(`--side-active:color-mix(in srgb,${T.side} 75%,#ffffff)`);
+  const lum = c => { const n = parseInt(c.slice(1), 16); return (0.299 * (n >> 16) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255; };
+  if (hex(T.pri)) lv.push(`--pri-soft:${T.pri}1f`, `--pri-d:color-mix(in srgb,${T.pri} 62%,#000000)`);
+  // "Side menu" colour: the side menu itself; a dark one also colours the top bars of the test screens
+  if (hex(T.side)) { const dk = lum(T.side) < .55;
+    lv.push(`--menu:${T.side}`, `--menu-ink:${dk ? "#E4E2FA" : "#2A2560"}`, `--menu-head:${dk ? "#FFFFFF" : "#1A1640"}`, `--menu-hover:${dk ? `color-mix(in srgb,${T.side} 75%,#ffffff)` : `color-mix(in srgb,${T.side} 88%,#4F3BD9)`}`, `--menu-hover-ink:${dk ? "#FFFFFF" : "#2A2560"}`);
+    if (dk) lv.push(`--side:${T.side}`, `--side-active:color-mix(in srgb,${T.side} 75%,#ffffff)`); }
   if (lv.length) css += `:root{${lv.join(";")}}`;
   if (bv.length) css += `:root,html[data-read="dark"]{${bv.join(";")}}`;
   const fonts = [T.font, T.head].filter(f => FONT_OK.includes(f) && !/^(Plus Jakarta Sans|Mukta)$/.test(f));
@@ -636,4 +640,18 @@ window.SSC_LABEL_DEFS = [
   } catch (e) {}
   // pictures inside notes and pages load without blocking the page
   document.querySelectorAll("main img:not([loading])").forEach(i => { i.loading = "lazy"; i.decoding = "async"; });
+})();
+
+// ---- 3D look (Admin → Website → 3D look). Never on test screens, the result page, practice, quizzes or the admin pages. ----
+(function () {
+  const me = document.currentScript, ver = me && /[?&]v=([\w.-]+)/.exec(me.src || ""), V = ver ? "?v=" + ver[1] : "";
+  const page = location.pathname.split("/").pop().replace(/\.html$/, "") || "index";
+  const NO3D = /^(test|solutions|practice|daily-quiz|typing-test|quizzes|calculation-booster|admin|admin-team|admin-login|login|index|docs-editor|slide-editor|offline)$/;
+  window.SSC_NO3D = NO3D;
+  const preview = /[?&]fx3d=preview/.test(location.search);
+  const F = (window.SITE || {}).fx3d || {};
+  if (NO3D.test(page) || document.body.dataset.shell === "off" || (F.on === false && !preview)) return;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "assets/fx3d.css" + V; document.head.appendChild(l);
+  const sc = document.createElement("script"); sc.src = "assets/fx3d.js" + V; sc.defer = true; document.body.appendChild(sc);
 })();

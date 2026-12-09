@@ -4,27 +4,30 @@
    two themes (light / dark) and text size (A- / A+). */
 
 :root{
-  /* Look: "Bharat Pro" – white cards on a light grey page, deep indigo + saffron */
-  --bg:#F6F7FB; --surface:#FFFFFF; --ink:#16163A; --muted:#565A78; --line:#E3E5F0;
-  --pri:#1E1B6B; --pri-ink:#FFFFFF; --pri-soft:#ECEBFA;
-  --gold:#FF8A00; --gold-soft:#FFF1E0;
-  --acc:#B95A00; --acc-soft:#FFF1E0;
+  /* Look: "Bright 3D cards" – warm paper page, white raised cards, indigo + saffron (Bharat Pro colours: Admin → Website → Colours) */
+  --bg:#FFF9F1; --surface:#FFFFFF; --ink:#1A1640; --muted:#55537A; --line:#ECE7FF;
+  --pri:#4F3BD9; --pri-ink:#FFFFFF; --pri-soft:#EDE9FF; --pri-d:#2E1F96;
+  --gold:#FF7A1A; --gold-soft:#FFF0DF;
+  --acc:#B54A00; --acc-soft:#FFF0DF;
   --ok:#079455; --ok-soft:#E3F8EC; --bad:#D92D20; --bad-soft:#FEECEB; --mark:#6E4FF0; --mark-soft:#F0EDFE;
   /* SSC exam palette (filled boxes with white numbers) */
   --ans:#12B76A; --nans:#F04438; --mrk:#7A5AF8; --nv:#D0D5DD;
-  --side:#1E1B6B; --side-ink:#D6D5F2; --side-active:#2F2B8C;
-  --shadow:0 1px 2px rgba(22,22,58,.05),0 6px 18px rgba(22,22,58,.05);
-  --scale:1; --glow1:transparent; --glow2:transparent; --r:10px;
+  --side:#2E1F96; --side-ink:#D6D5F2; --side-active:#3D2DB8;
+  /* side menu (light glass); a "Side menu" colour in Admin → Colours replaces these */
+  --menu:#FFFFFFE0; --menu-ink:#2A2560; --menu-head:#1A1640; --menu-hover:#EDE9FF; --menu-hover-ink:#2A2560;
+  --shadow:0 2px 0 #E9E3FF,0 12px 28px rgba(79,59,217,.09); --shadow-h:0 8px 0 #DCD3FF,0 30px 56px rgba(79,59,217,.2);
+  --scale:1; --glow1:#ECE7FF; --glow2:#FFE7CF; --r:18px;
   --fb:"Plus Jakarta Sans","Mukta",system-ui,-apple-system,"Segoe UI",sans-serif;
   --fh:"Plus Jakarta Sans","Mukta",system-ui,sans-serif;
 }
 html[data-read="dark"]{
   --gold:#FFA53D; --gold-soft:#4A3418;
-  --bg:#13132B; --surface:#1D1D3D; --ink:#EEEEFA; --muted:#B4B4D4; --line:#33335C;
-  --pri:#ABA8FF; --pri-ink:#14142E; --pri-soft:#2E2C62; --acc:#FFB766; --acc-soft:#4A3418;
+  --bg:#120F2A; --surface:#1D1942; --ink:#F1EEFF; --muted:#B8B3DA; --line:#332D66;
+  --pri:#A99BFF; --pri-ink:#14142E; --pri-soft:#2A2460; --pri-d:#5B47D6; --acc:#FFB766; --acc-soft:#4A3418;
   --ok:#5BE3A4; --ok-soft:#1E4A38; --bad:#FF8F84; --bad-soft:#4E2A2A; --mark:#C4B2FF; --mark-soft:#3D3360;
   --ans:#16C172; --nans:#F25A4F; --mrk:#8B6EFA; --nv:#56607A;
-  --glow1:transparent; --glow2:transparent; --side:#0F0F24; --side-ink:#C9C8EA; --side-active:#26245A; --shadow:0 6px 20px rgba(0,0,0,.3);
+  --glow1:#241E5C; --glow2:#2E2118; --side:#0F0F24; --side-ink:#C9C8EA; --side-active:#26245A; --shadow:0 2px 0 #0B0920,0 12px 28px rgba(0,0,0,.35); --shadow-h:0 8px 0 #0B0920,0 30px 56px rgba(0,0,0,.5);
+  --menu:#17143AE6; --menu-ink:#D6D1FF; --menu-head:#FFFFFF; --menu-hover:#2A2460; --menu-hover-ink:#FFFFFF;
 }
 *{box-sizing:border-box;min-width:0}
 html{font-size:calc(16px * var(--scale));scroll-padding-top:80px}
@@ -39,22 +42,25 @@ button{font:inherit;cursor:pointer}
 
 /* ---------- shell: side menu + main ---------- */
 .shell{display:flex;min-height:100vh}
-#side{overscroll-behavior:contain;width:264px;flex:none;background:var(--side);color:var(--side-ink);position:sticky;top:0;height:100vh;overflow-y:auto;
+#side{overscroll-behavior:contain;width:264px;flex:none;background:var(--menu,var(--side));color:var(--menu-ink,var(--side-ink));backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-right:1px solid var(--line);position:sticky;top:0;height:100vh;overflow-y:auto;
   padding:18px 14px;display:flex;flex-direction:column;gap:6px;transition:margin-left .25s ease}
 body.nav-closed #side{margin-left:-264px}
-.brand{display:flex;gap:10px;align-items:center;color:#fff;padding:2px 6px 16px}
+.brand{display:flex;gap:10px;align-items:center;color:var(--menu-head,#fff);padding:2px 6px 16px}
 .brand:hover{text-decoration:none}
 .brand img{width:58px;height:58px;border-radius:50%;border:2px solid var(--gold)}
 .brand b{font-family:var(--fh);font-size:1.05rem;line-height:1.2;display:block;overflow-wrap:anywhere}
 .brand span{min-width:0}
 .brand small{display:block;color:var(--gold);font-size:.72rem;font-weight:600;letter-spacing:.12em}
-.side-link{display:flex;gap:12px;align-items:center;padding:11px 14px;border-radius:10px;color:var(--side-ink);font-weight:500}
-.side-link:hover{background:var(--side-active);color:#fff;text-decoration:none}
-.side-link[aria-current="page"]{background:var(--side-active);color:#fff;font-weight:700;box-shadow:inset 4px 0 0 var(--gold);border-radius:0 8px 8px 0}
+.side-link{display:flex;gap:12px;align-items:center;padding:11px 14px;border-radius:12px;color:var(--menu-ink,var(--side-ink));font-weight:600;transition:transform .2s,background .2s}
+.side-link svg{color:var(--pri)}
+.side-link:hover{background:var(--menu-hover,var(--side-active));color:var(--menu-hover-ink,#fff);text-decoration:none;transform:translateX(4px)}
+.side-link[aria-current="page"]{background:var(--pri);color:#fff;font-weight:700;box-shadow:0 5px 0 var(--pri-d,#1E1B6B),0 12px 24px rgba(79,59,217,.28)}
+.side-link[aria-current="page"] svg{color:#fff}
+html[data-read="dark"] .side-link[aria-current="page"]{background:#5B47D6}
 .side-link svg{flex:none}
 .side-label{margin:14px 14px 4px;font-size:.75rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
 .side-link.small{padding:7px 14px;font-size:.92rem}
-.side-ab{flex:none;min-width:44px;font-size:.68rem;font-weight:700;text-align:center;border:1px solid #ffffff33;border-radius:6px;padding:2px 4px}
+.side-ab{flex:none;min-width:44px;font-size:.68rem;font-weight:700;text-align:center;border:1px solid currentColor;opacity:.85;border-radius:6px;padding:2px 4px}
 .side-ig{margin-top:auto;display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:10px;background:var(--gold);color:#1B1300;font-weight:700}
 .side-ig:hover{text-decoration:none;opacity:.9}
 .main{flex:1;display:flex;flex-direction:column;position:relative;isolation:isolate}
@@ -267,3 +273,15 @@ img{max-width:100%}
 @view-transition{navigation:auto}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.16s}
 @media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
+
+/* ---------- Bright 3D cards: raised white cards, chunky buttons that press down (not on test screens) ---------- */
+body:not([data-shell="off"]) .card,body:not([data-shell="off"]) .row{border-radius:var(--r)}
+body:not([data-shell="off"]) .btn{border-radius:14px;font-weight:700;transition:transform .15s,box-shadow .15s,filter .15s}
+body:not([data-shell="off"]) .btn-pri{box-shadow:0 5px 0 var(--pri-d,#2E1F96),0 10px 22px rgba(79,59,217,.25)}
+body:not([data-shell="off"]) .btn-pri:active{transform:translateY(4px);box-shadow:0 1px 0 var(--pri-d,#2E1F96)}
+body:not([data-shell="off"]) .btn-out{box-shadow:0 4px 0 var(--line)}
+body:not([data-shell="off"]) .btn-out:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+body:not([data-shell="off"]) .ic-badge{border-radius:14px;box-shadow:1px 1px 0 #0003,2px 2px 0 #0003,3px 3px 0 #0003,7px 9px 14px #0002}
+body:not([data-shell="off"]) .num{border-radius:12px;box-shadow:3px 4px 0 var(--line)}
+body:not([data-shell="off"]) .chip[aria-pressed="true"]{box-shadow:0 4px 0 var(--pri-d,#2E1F96)}
+.side-ig{border-radius:12px}

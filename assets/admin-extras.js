@@ -42,9 +42,9 @@
   }
 
   // ---------- colours & fonts ----------
-  const TH = [["pri", "Main colour (buttons, links)", "#1E1B6B"], ["gold", "Accent colour", "#FF8A00"], ["side", "Side menu", "#1E1B6B"], ["bg", "Page background", "#F6F7FB"], ["ink", "Text colour", "#16163A"],
+  const TH = [["pri", "Main colour (buttons, links)", "#4F3BD9"], ["gold", "Accent colour", "#FF7A1A"], ["side", "Side menu", "#FFFFFF"], ["bg", "Page background", "#FFF9F1"], ["ink", "Text colour", "#1A1640"],
     ["ans", "Test: Answered", "#12B76A"], ["nans", "Test: Not answered", "#F04438"], ["mrk", "Test: Marked for review", "#7A5AF8"]];
-  const PRESETS = { "Bharat Pro (now)": {}, "Navy + Emerald (old)": { pri: "#1F3A93", gold: "#E0A21B", side: "#141B38", bg: "#FAF8F3" }, "Royal blue": { pri: "#2563EB", gold: "#F59E0B", side: "#0F172A", bg: "#F5F8FC" }, "Teal calm": { pri: "#0F766E", gold: "#F59E0B", side: "#134E4A", bg: "#F4FAF8" },
+  const PRESETS = { "Bright 3D (now)": {}, "Bharat Pro": { pri: "#1E1B6B", gold: "#FF8A00", side: "#1E1B6B", bg: "#F6F7FB", ink: "#16163A" }, "Navy + Emerald (old)": { pri: "#1F3A93", gold: "#E0A21B", side: "#141B38", bg: "#FAF8F3" }, "Royal blue": { pri: "#2563EB", gold: "#F59E0B", side: "#0F172A", bg: "#F5F8FC" }, "Teal calm": { pri: "#0F766E", gold: "#F59E0B", side: "#134E4A", bg: "#F4FAF8" },
     "Maroon": { pri: "#9F1239", gold: "#D97706", side: "#3B0A1A", bg: "#FCF7F5" }, "Purple": { pri: "#6D28D9", gold: "#F59E0B", side: "#2E1065", bg: "#F8F6FD" } };
   function theme() {
     const web = document.querySelector('section[data-p="website"]'); if (!web || $("thCard") || A().isTeacher()) return;
@@ -215,7 +215,7 @@
   // ---------- Website tab: small sub-tabs instead of one long page ----------
   function webTabs() {
     const web = document.querySelector('section[data-p="website"]'); if (!web) return;
-    const G = [["look", "🎨 Look", /Colours|watermark|Notes page/i], ["texts", "✏️ Texts & notice", /Notice bar|Texts & labels/i], ["menu", "🧭 Menu & pages", /Menu, name|Edit any page/i],
+    const G = [["look", "🎨 Look", /Colours|watermark|Notes page|3D look/i], ["texts", "✏️ Texts & notice", /Notice bar|Texts & labels/i], ["menu", "🧭 Menu & pages", /Menu, name|Edit any page/i],
       ["exams", "📚 Exams & subjects", /^Exams$|Subjects and chapters|Topic lists/i], ["home", "🏠 Home & tools", /Home page|Calculation booster|^Practice$/i], ["students", "👥 Students & alerts", /Student accounts|Join \/ notify/i]];
     const cards = [...web.children].filter(c => c.classList.contains("card"));
     cards.forEach(c => { const h = (c.querySelector(".sec-head h2") || {}).textContent || ""; const g = G.find(x => x[2].test(h.trim())); c.dataset.wg = g ? g[0] : "menu"; });
@@ -230,7 +230,7 @@
   }
 
   function init() {
-    notice(); labels(); theme(); wmark(); notesPage(); accounts(); joinBtns(); glance(); doubts();
+    notice(); labels(); theme(); wmark(); notesPage(); accounts(); joinBtns(); if (window.Admin3D) Admin3D.init(); glance(); doubts();
     webTabs();
     if (init.done) return; init.done = true;
     $("dbF").addEventListener("click", e => { const b = e.target.closest("[data-s]"); if (!b) return; dbStatus = b.dataset.s;
