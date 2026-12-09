@@ -154,7 +154,7 @@ export async function checkTeacherRequest({ admin, method, path, bodyText, readC
   let body; try { body = JSON.parse(bodyText || "{}"); } catch (e) { return no("Bad request.", 400); }
   const newText = b64ToText(body.content);
 
-  if (/^data\/slides\/[\w-]+\.json$/.test(path) && path !== "data/slides/index.json") {
+  if (/^data\/(slides|anims)\/[\w-]+\.json$/.test(path) && path !== "data/slides/index.json") {
     let deck; try { deck = JSON.parse(newText); } catch (e) { return no("Slides file is not in the right format.", 400); }
     if (!mine.has(deck.subject)) return no("You can only save slides for your own subject.");
     const cur = await readCurrent(path);

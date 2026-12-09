@@ -337,7 +337,7 @@
   });
 
   // ---------- chapter picker ----------
-  let nCid = "", docLoaded = false, pptLoaded = false, nTab = "doc", pQs = [], pOpen = -1;
+  let nCid = "", docLoaded = false, pptLoaded = false, animLoaded = false, pdfFile = "", nTab = "doc", pQs = [], pOpen = -1;
   function fillSubjects() {
     $("nSub").innerHTML = D.SUBJECTS.filter(s => !isTeacher() || mySubs().includes(s.id)).map(s => `<option value="${E(s.id)}">${E(s.name)}</option>`).join("");
     fillChapters();
@@ -363,21 +363,23 @@
     $("vUrl").value = n.video ? "https://www.youtube.com/watch?v=" + n.video.id : ""; $("vTitle").value = n.video ? n.video.title || "" : ""; drawVideo();
     pQs = JSON.parse(JSON.stringify(n.quiz || [])); pOpen = -1; drawP();
     $("nView").href = nCid ? "note.html?id=" + encodeURIComponent(nCid) : "notes.html";
-    docLoaded = pptLoaded = false; $("docFrame").src = "about:blank"; $("pptFrame").src = "about:blank";
+    docLoaded = pptLoaded = animLoaded = false; $("docFrame").src = "about:blank"; $("pptFrame").src = "about:blank"; $("animFrame").src = "about:blank";
+    pdfFile = n.pdfFile || ""; drawPdf();
     openNt(nTab, userPick ? true : undefined); paintStatus();
   }
   $("nSub").addEventListener("change", () => fillChapters());
   $("nChap").addEventListener("change", () => loadChapter(true));
   $("nTitle").addEventListener("input", paintStatus);
 
-  // ---------- Doc / PPT / Video / Practice tabs ----------
+  // ---------- Doc / PDF / PPT / Animation / Video / Practice tabs ----------
+  const ED_TABS = ["doc", "ppt", "anim"];
   // Doc and PPT editors open in full screen; "Exit full screen" goes back to the normal view
   function setFs(on) {
     document.querySelectorAll(".nt-ed").forEach(p => p.classList.toggle("fs", on && !p.hidden));
-    document.body.classList.toggle("nt-fs", on && (nTab === "doc" || nTab === "ppt"));
+    document.body.classList.toggle("nt-fs", on && ED_TABS.includes(nTab));
     document.querySelectorAll("[data-chtitle]").forEach(x => x.textContent = $("nTitle").value || "New chapter");
   }
-  document.addEventListener("click", e => { const g = e.target.closest("[data-ntgo]"); if (g) { const t = g.dataset.ntgo; openNt(t, t === "doc" || t === "ppt"); return; } const f = e.target.closest("[data-fs]"); if (f) setFs(f.dataset.fs === "1"); if (e.target.closest("[data-fspub]")) $("nSave").click(); });
+  document.addEventListener("click", e => { const g = e.target.closest("[data-ntgo]"); if (g) { const t = g.dataset.ntgo; openNt(t, ED_TABS.includes(t)); return; } const f = e.target.closest("[data-fs]"); if (f) setFs(f.dataset.fs === "1"); if (e.target.closest("[data-fspub]")) $("nSave").click(); });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && document.body.classList.contains("nt-fs")) setFs(false); });
   function openNt(t, full) {
     nTab = t;
@@ -386,12 +388,27 @@
     const n = D.NOTES[nCid] || {};
     if (t === "doc" && !docLoaded) { docLoaded = true; $("docFrame").src = "docs-editor.html?embed=1" + (nCid ? "&ch=" + encodeURIComponent(nCid) : ""); }
     if (t === "ppt" && !pptLoaded) { pptLoaded = true; $("pptFrame").src = "slide-editor.html?embed=1" + (n.deck ? "&id=" + encodeURIComponent(n.deck) : "&title=" + encodeURIComponent($("nTitle").value || "Slides")); }
-    if (full !== undefined) setFs(full && (t === "doc" || t === "ppt")); else setFs(document.body.classList.contains("nt-fs") && (t === "doc" || t === "ppt"));
+    if (t === "anim" && !animLoaded) { animLoaded = true; $("animFrame").src = "anim-editor.html?embed=1" + (n.anim ? "&id=" + encodeURIComponent(n.anim) : "&title=" + encodeURIComponent($("nTitle").value || "Lesson")); }
+    if (full !== undefined) setFs(full && ED_TABS.includes(t)); else setFs(document.body.classList.contains("nt-fs") && ED_TABS.includes(t));
   }
-  $("ntabs").addEventListener("click", e => { const b = e.target.closest("[data-nt]"); if (b) openNt(b.dataset.nt, true); });
+  $("ntabs").addEventListener("click", e => { const b = e.target.closest("[data-nt]"); if (b) openNt(b.dataset.nt, ED_TABS.includes(b.dataset.nt)); });
+  // ---------- PDF notes: a PDF file uploaded for this chapter ----------
+  function drawPdf() {
+    $("pdfCur").innerHTML = pdfFile ? `<p style="margin:0 0 8px">✓ <b>${E(pdfFile.replace(/^note-[a-z0-9]+-/, ""))}</b> · <a href="assets/uploads/${E(pdfFile)}" target="_blank" rel="noopener">Open</a></p><iframe src="assets/uploads/${E(pdfFile)}#view=FitH" title="PDF preview" style="width:100%;height:420px;border:1px solid var(--line);border-radius:12px"></iframe>` : `<div class="mt-empty">No PDF yet. Press Upload PDF.</div>`;
+    $("pdfDel").hidden = !pdfFile; if ($("stPdf")) paintStatus();
+  }
+  $("pdfUp").addEventListener("click", () => { const inp = document.createElement("input"); inp.type = "file"; inp.accept = "application/pdf,.pdf";
+    inp.onchange = async () => { const f = inp.files[0]; if (!f) return;
+      if (!/\.pdf$/i.test(f.name) && f.type !== "application/pdf") return say("Please choose a PDF file.", "err");
+      if (f.size > 1.9e6) return say(`This PDF is ${(f.size / 1e6).toFixed(1)} MB. The website keeps PDFs up to 1.9 MB – please compress it and upload again.`, "err");
+      const name = "note-" + Date.now().toString(36) + "-" + f.name.toLowerCase().replace(/\.pdf$/i, "").replace(/[^a-z0-9\-]+/g, "-").slice(-40) + ".pdf";
+      try { say("Uploading PDF…", "info", true); await writeB64("assets/uploads/" + name, b64FromBytes(new Uint8Array(await f.arrayBuffer())), "Admin: PDF " + name); pdfFile = name; drawPdf(); say("PDF added. Press Publish chapter to show it to students.", "ok"); }
+      catch (er) { say("Could not upload: " + er.message, "err"); } };
+    inp.click(); });
+  $("pdfDel").addEventListener("click", () => { if (!confirmBox("Remove the PDF from this chapter?")) return; pdfFile = ""; drawPdf(); say("PDF removed. Press Publish chapter to save.", "ok"); });
   function paintStatus() {
     const n = D.NOTES[nCid] || {}, mark = (id, on, txt) => { $(id).textContent = on ? txt : "Not added"; $(id).className = on ? "ok" : ""; };
-    mark("stDoc", n.html || (n.phases || []).length, "✓ Added"); mark("stPpt", n.deck, "✓ Added");
+    mark("stDoc", n.html || (n.phases || []).length, "✓ Added"); mark("stPpt", n.deck, "✓ Added"); mark("stPdf", pdfFile, "✓ Added"); mark("stAnim", n.anim, "✓ Added");
     mark("stVid", ytId($("vUrl").value), "✓ Added"); mark("stPra", pQs.length, `✓ ${pQs.length} question${pQs.length === 1 ? "" : "s"}`);
   }
   const frameApi = f => { try { return f.contentWindow && f.contentWindow.SSCEmbed; } catch (e) { return null; } };
@@ -440,8 +457,8 @@
   function nbChecklist() {
     const box = $("nCheck"); if (!box || $("nEditor").hidden) return;
     const st = id => (($(id) || {}).textContent || "").trim(), has = id => /added|question|✓|\d/i.test(st(id)) && !/not added/i.test(st(id));
-    const content = has("stDoc") || has("stPpt") || has("stVid"), q = parseInt(st("stPra")) || 0;
-    const items = [[!!$("nTitle").value.trim(), "Chapter title"], [content, "Doc, PPT or video added"], [q >= 5, q ? `${q} practice questions` + (q < 5 ? " (5+ is better)" : "") : "Practice questions (5+ is better)", q > 0], [!!$("nExams").value.trim(), "Exam tags"]];
+    const content = has("stDoc") || has("stPpt") || has("stVid") || has("stPdf") || has("stAnim"), q = parseInt(st("stPra")) || 0;
+    const items = [[!!$("nTitle").value.trim(), "Chapter title"], [content, "Doc, PDF, PPT, animation or video added"], [q >= 5, q ? `${q} practice questions` + (q < 5 ? " (5+ is better)" : "") : "Practice questions (5+ is better)", q > 0], [!!$("nExams").value.trim(), "Exam tags"]];
     box.innerHTML = `<b>Ready to publish?</b> ${items.map(([ok, t, half]) => `<span class="ck ${ok ? "ok" : half ? "half" : "no"}">${ok ? "✓" : half ? "•" : "○"} ${E(t)}</span>`).join("")}`;
   }
   setInterval(nbChecklist, 1500);
@@ -456,7 +473,8 @@
     if (cid === "__new") { cid = slug(title); let k = 2; const all = D.SUBJECTS.flatMap(x => x.chapters.map(c => c.id)); while (all.includes(cid)) cid = slug(title) + "-" + k++; }
     const old = D.NOTES[cid] || {};
     const note = { subject: s.id, title, read: $("nRead").value.trim() || "10 min read", exams: $("nExams").value.split(",").map(x => x.trim()).filter(Boolean), intro: $("nIntro").value.trim() };
-    const doc = docLoaded && frameApi($("docFrame")), ppt = pptLoaded && frameApi($("pptFrame"));
+    const doc = docLoaded && frameApi($("docFrame")), ppt = pptLoaded && frameApi($("pptFrame")), anim = animLoaded && frameApi($("animFrame"));
+    if (animLoaded && !(anim && anim.ready)) return say("The Animation creator is still loading – try again in a moment.", "err");
     if (docLoaded && !(doc && doc.ready)) return say("The Doc editor is still loading – try again in a moment.", "err");
     if (pptLoaded && !(ppt && ppt.ready)) return say("The PPT editor is still loading – try again in a moment.", "err");
     // document: from the Doc editor if it was opened, otherwise keep what is published
@@ -465,13 +483,16 @@
     if (vid) note.video = { id: vid, title: $("vTitle").value.trim() };
     if (pQs.length) note.quiz = pQs.map(q => { const c = { ...q }; ["img", "wimg", "tag", "why"].forEach(k => { if (!c[k]) delete c[k]; }); return c; });
     if ($("nPdf").checked) note.pdf = true;
+    if (pdfFile) note.pdfFile = pdfFile;
     if ($("nAcc").value) note.access = $("nAcc").value;
     const nw = whenVal("nWhen"); if (nw && nw > Date.now()) note.publishAt = nw;
     try {
       say("Publishing… saving slides", "info", true);
       if (ppt) { if (!ppt.empty()) note.deck = (ppt.dirty() || !old.deck) ? await ppt.save({ title, subject: s.id, chapter: cid, pdf: !!note.pdf }) : old.deck; }
       else if (old.deck) note.deck = old.deck;
-      if (!note.html && !(note.phases || []).length && !note.deck && !note.video && !note.quiz) return say("Add something first: a document, slides, a video or practice questions.", "err");
+      if (anim) { if (!anim.empty()) note.anim = (anim.dirty() || !old.anim) ? await anim.save({ subject: s.id, chapter: cid }) : old.anim; }
+      else if (old.anim) note.anim = old.anim;
+      if (!note.html && !(note.phases || []).length && !note.deck && !note.anim && !note.pdfFile && !note.video && !note.quiz) return say("Add something first: a document, a PDF, slides, an animation, a video or practice questions.", "err");
       let c = s.chapters.find(x => x.id === cid);
       if (!c) { c = { id: cid, title, sub: $("nDesc").value.trim() }; if (nbNewGroup && (s.groups || []).some(g => g.id === nbNewGroup)) c.group = nbNewGroup; s.chapters.push(c); }
       c.title = title; c.sub = $("nDesc").value.trim() || c.sub || ""; c.ready = true;

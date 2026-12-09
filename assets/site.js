@@ -206,7 +206,7 @@ window.SSC_LABEL_DEFS = [
     ["about.html", "About", "about", '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>']
   ];
   // subjects/chapters hidden in Admin → Website are left out everywhere students look
-  if (window.SUBJECTS && !/^(admin|admin-team|slide-editor|docs-editor)(\.html)?$/.test(location.pathname.split("/").pop()))
+  if (window.SUBJECTS && !/^(admin|admin-team|slide-editor|docs-editor|anim-editor)(\.html)?$/.test(location.pathname.split("/").pop()))
     window.SUBJECTS = window.SUBJECTS.filter(s => !s.hide).map(s => ({ ...s, chapters: s.chapters.filter(c => !c.hide) }));
   // menu changes made in Admin → Website (labels, hide, order, extra links)
   const SITE = window.SITE || {}, SH = SITE.shell || {};
@@ -564,7 +564,7 @@ window.SSC_LABEL_DEFS = [
     }
     window.SSC.user = d.user; window.SSC.admin = d.admin;
     // Admin view: ＋ Add / ✎ Edit buttons on the pages students see (admins, and teachers for their own subjects)
-    if (d.admin && !/^(admin|admin-team|admin-login|slide-editor|docs-editor)$/.test(pageId)) { const av = document.createElement("script"); av.src = "assets/admin-view.js"; document.body.appendChild(av); }
+    if (d.admin && !/^(admin|admin-team|admin-login|slide-editor|docs-editor|anim-editor)$/.test(pageId)) { const av = document.createElement("script"); av.src = "assets/admin-view.js"; document.body.appendChild(av); }
     document.dispatchEvent(new CustomEvent("ssc:user", { detail: d }));
   }).catch(() => {});
 
@@ -646,7 +646,7 @@ window.SSC_LABEL_DEFS = [
 (function () {
   const me = document.currentScript, ver = me && /[?&]v=([\w.-]+)/.exec(me.src || ""), V = ver ? "?v=" + ver[1] : "";
   const page = location.pathname.split("/").pop().replace(/\.html$/, "") || "index";
-  const NO3D = /^(test|solutions|practice|daily-quiz|typing-test|quizzes|calculation-booster|admin|admin-team|admin-login|login|index|docs-editor|slide-editor|offline)$/;
+  const NO3D = /^(test|solutions|practice|daily-quiz|typing-test|quizzes|calculation-booster|admin|admin-team|admin-login|login|index|docs-editor|slide-editor|anim-editor|offline)$/;
   window.SSC_NO3D = NO3D;
   const preview = /[?&]fx3d=preview/.test(location.search);
   const F = (window.SITE || {}).fx3d || {};
@@ -661,6 +661,6 @@ window.SSC_LABEL_DEFS = [
   const me = document.currentScript, ver = me && /[?&]v=([\w.-]+)/.exec(me.src || ""), V = ver ? "?v=" + ver[1] : "";
   const A = (window.SITE || {}).ads || {}; if (!(A.mode === "review" || A.mode === "on")) return;
   const page = location.pathname.split("/").pop().replace(/\.html$/, "") || "index";
-  if (/^(test|solutions|practice|daily-quiz|typing-test|quizzes|calculation-booster|admin|admin-team|admin-login|login|account|my-progress|saved|subscribe|offline|leaderboard|index|docs-editor|slide-editor)$/.test(page) || document.body.dataset.shell === "off") return;
+  if (/^(test|solutions|practice|daily-quiz|typing-test|quizzes|calculation-booster|admin|admin-team|admin-login|login|account|my-progress|saved|subscribe|offline|leaderboard|index|docs-editor|slide-editor|anim-editor)$/.test(page) || document.body.dataset.shell === "off") return;
   const sc = document.createElement("script"); sc.src = "assets/ads.js" + V; sc.defer = true; document.body.appendChild(sc);
 })();

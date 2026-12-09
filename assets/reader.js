@@ -50,7 +50,8 @@
 
   // ---- what this chapter has ----
   const hasNotes = !!(n.html || (n.phases && n.phases.length));
-  const tabs = [hasNotes && ["notes", "📄", "Notes"], n.deck && ["slides", "📊", "Slides"], n.video && n.video.id && ["video", "▶", "Video"], n.quiz && n.quiz.length && ["practice", "❓", "Practice"]].filter(Boolean);
+  const pdfName = /^[a-z0-9._-]+\.pdf$/i.test(n.pdfFile || "") ? n.pdfFile : "";
+  const tabs = [hasNotes && ["notes", "📄", "Notes"], pdfName && ["pdf", "📕", "PDF"], n.deck && ["slides", "📊", "Slides"], n.anim && window.AnimKit && ["anim", "🎬", "Animation"], n.video && n.video.id && ["video", "▶", "Video"], n.quiz && n.quiz.length && ["practice", "❓", "Practice"]].filter(Boolean);
   // English / Hindi: the student's choice is remembered on this device
   let nlang = "en"; try { nlang = localStorage.getItem("ssc-note-lang") === "hi" ? "hi" : "en"; } catch (e) {}
   const notesHtml = () => {
@@ -66,6 +67,9 @@
   const panes = {
     notes: () => notesHtml(),
     slides: () => `<div id="slideBox"><p class="muted">Loading slides…</p></div>`,
+    pdf: () => `<div class="pdfwrap"><iframe src="assets/uploads/${esc(pdfName)}#view=FitH" title="${esc(n.title)} – PDF notes" loading="lazy" style="width:100%;height:min(78vh,900px);border:1px solid var(--line);border-radius:14px;background:#fff"></iframe></div>
+      <p style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><a class="btn btn-pri" href="assets/uploads/${esc(pdfName)}" download>Download PDF</a><a class="btn btn-out" href="assets/uploads/${esc(pdfName)}" target="_blank" rel="noopener">Open in full screen</a></p>`,
+    anim: () => `<div id="animBox"><p class="muted">Loading the animated lesson…</p></div>`,
     video: () => `<div class="vwrap"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(n.video.id)}?rel=0&modestbranding=1&playsinline=1" title="${esc(n.video.title || n.title)}" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></div>${n.video.title ? `<p class="vtitle">${esc(n.video.title)}</p>` : ""}`,
     practice: () => `<div class="pbar" id="pbar"></div>` + n.quiz.map((q, qi) => `<div class="q" data-q="${qi}"><p>${qi + 1}. ${esc(q.q)}${q.tag ? `<small>${esc(q.tag)}</small>` : ""}</p>${pic(q.img, "Question picture")}
       ${q.opts.map((o, oi) => `<button type="button" data-o="${oi}">${String.fromCharCode(65 + oi)}. ${esc(o)}</button>`).join("")}<div class="why" hidden></div></div>`).join("") +
@@ -95,15 +99,22 @@
   paintDone(); paintRev();
 
   // ---- tabs ----
-  let deck = null, view = null;
+  let deck = null, view = null, anim = null;
   function show(v) {
     if (!tabs.some(t => t[0] === v)) v = tabs[0] ? tabs[0][0] : null; view = v;
     box.querySelectorAll(".ntabs [data-v]").forEach(b => b.setAttribute("aria-selected", b.dataset.v === v));
     box.querySelectorAll("[data-pane]").forEach(p => p.hidden = p.dataset.pane !== v);
     if (v === "slides" && !deck) loadDeck();
+    if (v === "anim" && !anim) loadAnim();
   }
   const tb = box.querySelector(".ntabs");
   if (tb) tb.addEventListener("click", e => { const b = e.target.closest("[data-v]"); if (!b) return; history.replaceState(null, "", "#" + b.dataset.v); show(b.dataset.v); });
+  function loadAnim() {
+    anim = {};
+    fetch("data/anims/" + encodeURIComponent(n.anim) + ".json", { cache: "no-cache" }).then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => {
+      anim = AnimKit.player(d, document.getElementById("animBox"));
+    }).catch(() => { anim = null; document.getElementById("animBox").innerHTML = `<p class="muted">The animated lesson could not be loaded. Please refresh the page.</p>`; });
+  }
   function loadDeck() {
     deck = {};
     fetch("data/slides/" + encodeURIComponent(n.deck) + ".json", { cache: "no-cache" }).then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => {

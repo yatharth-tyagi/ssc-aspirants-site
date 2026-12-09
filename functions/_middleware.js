@@ -28,9 +28,9 @@ const ADMIN_FILES = [/^\/data\/docs\//];
 const SCHEDULED = { "/data/tests.js": "TESTS", "/data/notes.js": "NOTES", "/data/subjects.js": "SUBJECTS", "/data/live-tests.js": "LIVE_TESTS", "/data/daily.js": "DAILY" };
 // Visitors who are NOT logged in may open these pages. What they see inside is limited below:
 // notes marked Free in full, every other note only as a short preview, and only tests marked Free.
-const GUEST_PAGES = [/^\/(note|test|solutions)(\.html)?\/?$/, /^\/assets\/uploads\/[^/]+\.(png|jpe?g|gif|webp)$/i]; // pictures used inside free notes and tests
+const GUEST_PAGES = [/^\/(note|test|solutions)(\.html)?\/?$/, /^\/assets\/uploads\/[^/]+\.(png|jpe?g|gif|webp)$/i, /^\/assets\/uploads\/note-[^/]+\.pdf$/i]; // pictures used inside free notes and tests, and chapter PDFs
 const GUEST_DATA = { "/data/notes.js": "NOTES", "/data/tests.js": "TESTS", "/data/subjects.js": "SUBJECTS" };
-const ADMIN = [...ADMIN_FILES, /^\/admin(\.html)?\/?$/, /^\/admin-team(\.html)?\/?$/, /^\/slide-editor(\.html)?\/?$/, /^\/docs-editor(\.html)?\/?$/, /^\/api\/admin\//, /^\/api\/gh\//];
+const ADMIN = [...ADMIN_FILES, /^\/admin(\.html)?\/?$/, /^\/admin-team(\.html)?\/?$/, /^\/slide-editor(\.html)?\/?$/, /^\/anim-editor(\.html)?\/?$/, /^\/docs-editor(\.html)?\/?$/, /^\/api\/admin\//, /^\/api\/gh\//];
 
 const page = (title, text, status) => new Response(
   `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title>` +
@@ -119,6 +119,7 @@ async function handle(context) {
     } else if (!user && !admin && !isApi) {
       if (GUEST_DATA[path]) { const res = await next(); return guestData(res, GUEST_DATA[path], await seriesLocks(env, request)); }
       if (/^\/data\/slides\/[\w-]+\.json$/.test(path) && await freeDeck(env, url, path)) return noStore(await next());
+      if (/^\/data\/anims\/[\w-]+\.json$/.test(path) && await freeDeck(env, url, path, "anim")) return noStore(await next());
       if (GUEST_PAGES.some(r => r.test(path))) return noStore(await next());
     }
     if (!user && !admin && !off) return isApi ? json({ error: "Please log in" }, 401) : go(url, "/login?next=" + encodeURIComponent(path + url.search));
@@ -187,12 +188,12 @@ async function guestData(res, name, locks) {
     { status: 200, headers: { "Content-Type": "application/javascript; charset=utf-8", "Cache-Control": "private, no-cache" } });
 }
 // Slides open to visitors only when they belong to a note marked Free.
-async function freeDeck(env, url, path) {
+async function freeDeck(env, url, path, key) {
   try {
     const r = await fetchData(env, url.origin, "data/notes.js");
     if (!r.ok) return false;
-    const id = path.slice("/data/slides/".length, -5), { data } = readData(await r.text(), "NOTES"), now = Date.now();
-    return Object.values(data).some(n => n && n.free && n.deck === id && !(n.publishAt && +n.publishAt > now));
+    const id = path.split("/").pop().slice(0, -5), { data } = readData(await r.text(), "NOTES"), now = Date.now();
+    return Object.values(data).some(n => n && n.free && n[key || "deck"] === id && !(n.publishAt && +n.publishAt > now));
   } catch (e) { return false; }
 }
 

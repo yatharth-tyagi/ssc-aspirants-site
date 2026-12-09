@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Animation creator – SSCAspirants_Official</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Mukta:wght@400;500;600;700;800&family=Poppins:wght@600;700&family=Inter:wght@400;500;600;700&family=Hind:wght@400;600;700&family=Merriweather:wght@400;700&display=swap">
+<link rel="stylesheet" href="assets/site.css?v=2612091800">
+<script>document.documentElement.classList.add("no-anim");try{document.documentElement.dataset.read=localStorage.getItem("ssc-read")==="dark"?"dark":"light"}catch(e){}</script>
+<style>
+body{display:flex;flex-direction:column;height:100vh;overflow:hidden;margin:0;background:var(--bg)}
+.ebar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 14px;background:var(--side);color:#fff}
+.ebar img{width:36px;height:36px;border-radius:50%;border:2px solid #F5C451}
+.ebar b{font:700 1rem "Poppins",sans-serif;flex:1}
+.eb{min-height:38px;padding:0 12px;border-radius:9px;border:1px solid #ffffff40;background:transparent;color:#fff;font:600 .86rem "Inter",sans-serif;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.eb.gold{background:#F5C451;color:#141B38;border-color:#F5C451}
+.estat{font-size:.82rem;color:#C9D3FF;min-width:80px}
+body.embed .ebar{display:none}
+.etools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 14px;background:var(--surface);border-bottom:1px solid var(--line)}
+.tb{min-height:38px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 .86rem "Inter",sans-serif;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.tb:hover{border-color:var(--pri)}.tb:disabled{opacity:.45;cursor:default}
+.tb.pri{background:var(--pri);color:#fff;border-color:var(--pri)}
+.etools .sp{flex:1}
+.etools select{min-height:38px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 .86rem "Inter",sans-serif;padding:0 8px}
+.rstat{font-size:.82rem;color:var(--muted)}
+.ebody{flex:1;display:grid;grid-template-columns:200px minmax(0,1fr) 380px;min-height:0}
+@media(max-width:1100px){.ebody{grid-template-columns:160px minmax(0,1fr) 320px}}
+.list{overflow:auto;padding:12px;border-right:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column;gap:8px}
+.th{border:2px solid var(--line);border-radius:12px;background:var(--bg);padding:8px 8px 6px;cursor:pointer;text-align:left;font:inherit;color:var(--ink);width:100%}
+.th.on{border-color:var(--pri);box-shadow:0 0 0 3px color-mix(in srgb,var(--pri) 20%,transparent)}
+.th .n{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:6px;background:var(--side);color:#fff;font:700 .72rem Inter;margin-right:6px}
+.th .k{font-size:.74rem;color:var(--muted)}
+.th .t{display:block;font-weight:700;font-size:.84rem;line-height:1.3;margin-top:4px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.th .acts{display:flex;gap:4px;margin-top:6px}
+.th .acts span{flex:1;display:grid;place-items:center;height:26px;border-radius:7px;border:1px solid var(--line);background:var(--surface);font-size:.78rem}
+.th .acts span[aria-disabled=true]{opacity:.35}
+.add{min-height:40px;border-radius:10px;border:2px dashed var(--line);background:transparent;color:var(--pri);font-weight:700;cursor:pointer}
+.mid{overflow:auto;padding:16px;background:var(--bg)}
+.mid .hint{font-size:.82rem;color:var(--muted);margin:0 0 8px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.props{overflow:auto;border-left:1px solid var(--line);background:var(--surface)}
+.ptabs{display:flex;position:sticky;top:0;z-index:2;background:var(--surface);border-bottom:1px solid var(--line);overflow-x:auto}
+.ptabs button{flex:1;min-height:44px;border:0;background:none;color:var(--muted);font:700 .84rem Inter;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap;padding:0 8px}
+.ptabs button[aria-selected=true]{color:var(--pri);border-bottom-color:var(--pri)}
+.pp{padding:14px}
+.pp h3{font:700 .98rem Poppins,sans-serif;margin:0 0 10px}
+.pp label{display:flex;flex-direction:column;gap:4px;font-size:.8rem;font-weight:600;color:var(--muted);margin-bottom:10px}
+.pp input[type=text],.pp input[type=number],.pp select,.pp textarea{min-height:38px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 .9rem Inter,"Mukta",sans-serif;padding:6px 9px;width:100%}
+.pp textarea{min-height:64px;resize:vertical;line-height:1.45}
+.pp textarea[lang=hi],.pp input[lang=hi]{font-family:"Mukta",Inter,sans-serif;font-size:.98rem}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lng{font-size:.7rem;font-weight:800;color:var(--pri);letter-spacing:.04em}
+.box{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px;background:var(--bg)}
+.box .bh{display:flex;gap:6px;align-items:center;margin-bottom:8px}
+.box .bh select{flex:1;min-height:34px}
+.ib{min-width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:.8rem;cursor:pointer;padding:0 6px}
+.ib.del{color:#B42318;border-color:#F3C1BC}
+.ib:disabled{opacity:.35}
+.row3{display:grid;grid-template-columns:1fr 1fr 74px;gap:6px}
+.addrow{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+.addrow button{min-height:34px;border-radius:9px;border:1px dashed var(--pri);background:transparent;color:var(--pri);font:700 .8rem Inter;padding:0 10px;cursor:pointer}
+.pick{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
+.pick button{min-height:54px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:700 .78rem Inter;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.pick button i{font-style:normal;font-size:1.2rem}
+.pick button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--bg))}
+.img{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.img img{width:64px;height:64px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.cols{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.cols label{flex-direction:row;align-items:center;justify-content:space-between;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:4px 8px;margin:0}
+input[type=color]{width:38px;height:30px;padding:0;border:0;background:none;cursor:pointer}
+.ck{flex-direction:row!important;align-items:center;gap:8px!important;color:var(--ink)!important}
+.help{font-size:.8rem;color:var(--muted);line-height:1.5;background:var(--bg);border-radius:10px;padding:8px 10px;margin:0 0 12px}
+.help code{background:color-mix(in srgb,var(--pri) 10%,transparent);border-radius:4px;padding:0 4px}
+.banner{display:none;gap:10px;align-items:center;padding:8px 14px;background:#FFF3D6;color:#5B4A1E;font-size:.9rem;flex-wrap:wrap}.banner.show{display:flex}
+.present{position:fixed;inset:0;z-index:50;background:#000;overflow:auto}
+.present .x{position:fixed;top:10px;right:12px;z-index:60}
+</style>
+</head>
+<body data-shell="off">
+<div class="ebar"><img src="assets/logo.png" alt=""><b>🎬 Animation creator</b><span class="estat" id="stat"></span><button class="eb" type="button" id="presentTop">▶ Full preview</button><button class="eb gold" type="button" id="saveTop">Save</button></div>
+<div class="banner" id="restore">You have changes on this device that were not saved. <button class="tb" type="button" id="restoreYes">Bring them back</button><button class="tb" type="button" id="restoreNo">Discard</button></div>
+<div class="etools">
+  <button class="tb" type="button" id="undo" title="Undo (Ctrl+Z)">↶ Undo</button><button class="tb" type="button" id="redo" title="Redo (Ctrl+Y)">↷ Redo</button>
+  <label class="rstat" for="addKind">New slide</label>
+  <select id="addKind" aria-label="Kind of new slide"></select><button class="tb" type="button" id="addBtn">＋ Add slide</button>
+  <button class="tb" type="button" id="importBtn" title="Open a lesson file (.json) made in this editor">📂 Open file</button><button class="tb" type="button" id="exportBtn" title="Save a copy of this lesson as a file">⬇ Download file</button>
+  <span class="sp"></span><span class="rstat" id="rstat"></span>
+  <button class="tb" type="button" id="present">▶ Full preview</button>
+</div>
+<div class="ebody">
+  <nav class="list" id="list" aria-label="Slides"></nav>
+  <div class="mid"><p class="hint"><span>Live preview – it plays again after each change.</span><button class="tb" type="button" id="replay">↻ Replay</button></p><div id="prev"></div></div>
+  <aside class="props">
+    <div class="ptabs" role="tablist" id="ptabs">
+      <button type="button" role="tab" data-p="text">✏️ Text</button><button type="button" role="tab" data-p="pic">🖼 Picture</button><button type="button" role="tab" data-p="badges">🏷 Badges</button><button type="button" role="tab" data-p="cards">🗂 Cards</button><button type="button" role="tab" data-p="design">🎨 Design</button>
+    </div>
+    <div class="pp" id="pp"></div>
+  </aside>
+</div>
+<div class="present" id="presentBox" hidden><button class="tb pri x" type="button" id="presentX">✕ Close</button><div id="presentHost"></div></div>
+
+<script src="data/site.js"></script>
+<script src="assets/site.js?v=2612091800"></script>
+<script src="assets/anim.js?v=2612091800"></script>
+<script>
+(function () {
+const $ = id => document.getElementById(id), K = AnimKit;
+const E = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const qs = new URLSearchParams(location.search), EMBED = qs.get("embed") === "1";
+if (EMBED) document.body.classList.add("embed");
+let deck = null, id = qs.get("id") || "", cur = 0, tab = "text", dirty = false, player = null;
+const hist = [], fut = [], DRAFT = () => "ssc-anim-draft:" + (id || "new");
+const stat = t => { $("stat").textContent = t; $("rstat").textContent = t; };
+
+// ---------- server (admins only, same route as the Doc and PPT editors) ----------
+const gh = async (path, opt = {}) => { const r = await fetch("/api/gh" + path, { cache: "no-store", ...opt, headers: { Accept: "application/vnd.github+json", ...(opt.headers || {}) } });
+  if (!r.ok) { const t = await r.text(); let m = t; try { m = JSON.parse(t).message || t; } catch (e) {} const er = new Error(r.status + " " + m); er.status = r.status; throw er; } return r; };
+const readRaw = async p => { try { return await (await gh(`/contents/${p}?ref=main`, { headers: { Accept: "application/vnd.github.raw+json" } })).text(); } catch (e) { if (e.status === 404) return null; throw e; } };
+const shaOf = async p => { try { return (await (await gh(`/contents/${p}?ref=main&meta=1`)).json()).sha; } catch (e) { if (e.status === 404) return null; throw e; } };
+const b64 = bytes => { let s = ""; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s); };
+const write = async (p, data, msg) => { const body = { message: msg, content: data, branch: "main" }, s = await shaOf(p); if (s) body.sha = s;
+  await gh(`/contents/${p}`, { method: "PUT", body: JSON.stringify(body), headers: { "Content-Type": "application/json" } }); };
+const slug = t => String(t).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50) || "lesson";
+
+// ---------- undo / redo ----------
+const snap = () => JSON.stringify(deck);
+const local = () => { try { localStorage.setItem(DRAFT(), JSON.stringify({ at: Date.now(), deck })); } catch (e) {} stat(dirty ? "Not saved" : "Saved"); };
+function change(fn, keepForm) { hist.push(snap()); if (hist.length > 80) hist.shift(); fut.length = 0; fn(); dirty = true; local(); drawList(); if (!keepForm) drawProps(); preview(); }
+$("undo").onclick = () => { if (!hist.length) return; fut.push(snap()); deck = JSON.parse(hist.pop()); cur = Math.min(cur, deck.slides.length - 1); dirty = true; local(); draw(); };
+$("redo").onclick = () => { if (!fut.length) return; hist.push(snap()); deck = JSON.parse(fut.pop()); cur = Math.min(cur, deck.slides.length - 1); dirty = true; local(); draw(); };
+document.addEventListener("keydown", e => { if (!(e.ctrlKey || e.metaKey)) return; const k = e.key.toLowerCase();
+  if (k === "z" && !e.target.matches("input,textarea")) { e.preventDefault(); $(e.shiftKey ? "redo" : "undo").click(); }
+  if (k === "y" && !e.target.matches("input,textarea")) { e.preventDefault(); $("redo").click(); }
+  if (k === "s") { e.preventDefault(); if (!EMBED) $("saveTop").click(); } });
+
+const slide = () => deck.slides[cur];
+const lt = (o, l) => (o && o[l]) || "";
+
+// ---------- left: slide list ----------
+const KICON = { book: "📖", scroll: "📜", parl: "🏛", chakra: "☸", image: "🖼", none: "📝" };
+function drawList() {
+  $("list").innerHTML = deck.slides.map((s, i) => { const h = (s.blocks || []).find(b => b.type === "h") || (s.blocks || [])[0];
+    return `<div class="th${i === cur ? " on" : ""}" role="button" tabindex="0" data-i="${i}"><span class="n">${i + 1}</span><span class="k">${KICON[(s.visual || {}).kind || "none"] || ""} ${E(K.VISUALS[(s.visual || {}).kind || "none"] || "")}</span>
+      <span class="t">${E((h && lt(h.text, "en").replace(/[*=]/g, "")) || "(empty slide)")}</span>
+      <span class="acts"><span data-a="up" title="Move up" aria-disabled="${i === 0}">↑</span><span data-a="down" title="Move down" aria-disabled="${i === deck.slides.length - 1}">↓</span><span data-a="dup" title="Copy slide">⧉</span><span data-a="del" title="Delete slide" aria-disabled="${deck.slides.length < 2}">🗑</span></span></div>`; }).join("") +
+    `<button class="add" type="button" id="addSide">＋ Add slide</button>`;
+  $("addSide").onclick = () => $("addBtn").click();
+}
+$("list").addEventListener("click", e => {
+  const t = e.target.closest("[data-i]"); if (!t) return; const i = +t.dataset.i, a = e.target.closest("[data-a]");
+  if (!a) { if (i !== cur) { cur = i; draw(); } return; }
+  if (a.getAttribute("aria-disabled") === "true") return;
+  const S = deck.slides;
+  if (a.dataset.a === "up") change(() => { [S[i - 1], S[i]] = [S[i], S[i - 1]]; cur = i - 1; });
+  if (a.dataset.a === "down") change(() => { [S[i + 1], S[i]] = [S[i], S[i + 1]]; cur = i + 1; });
+  if (a.dataset.a === "dup") change(() => { const c = JSON.parse(JSON.stringify(S[i])); c.id = K.uid(); (c.blocks || []).forEach(b => b.id = K.uid()); S.splice(i + 1, 0, c); cur = i + 1; });
+  if (a.dataset.a === "del" && confirm(`Delete slide ${i + 1}?`)) change(() => { S.splice(i, 1); cur = Math.min(cur, S.length - 1); });
+});
+$("list").addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-i]")) { e.preventDefault(); e.target.click(); } });
+
+// ---------- add slide ----------
+$("addKind").innerHTML = Object.entries(K.VISUALS).map(([k, v]) => `<option value="${k}">${KICON[k]} ${E(k === "none" ? "Only text" : v)}</option>`).join("");
+$("addBtn").onclick = () => change(() => { const k = $("addKind").value; const s = K.newSlide(k === "none" ? "text" : k); deck.slides.splice(cur + 1, 0, s); cur++; });
+
+// ---------- centre: live preview ----------
+let pt = null;
+function preview(now) { clearTimeout(pt); pt = setTimeout(() => { const l = player ? player.el.lang || "en" : undefined; if (player) player.destroy(); player = K.player(deck, $("prev"), { start: cur, lang: l, onSlide: i => { if (i !== cur) { cur = i; drawList(); drawProps(); } } }); }, now ? 0 : 350); }
+$("replay").onclick = () => player && player.replay();
+
+// ---------- right: properties ----------
+const ta = (path, val, lang, ph) => `<textarea data-f="${path}" ${lang === "hi" ? 'lang="hi"' : ""} placeholder="${E(ph || "")}">${E(val)}</textarea>`;
+const inp = (path, val, lang, ph) => `<input type="text" data-f="${path}" ${lang === "hi" ? 'lang="hi"' : ""} value="${E(val)}" placeholder="${E(ph || "")}">`;
+const pair = (path, o, big, ph) => `<div class="two"><div><span class="lng">ENGLISH</span>${(big ? ta : inp)(path + ".en", lt(o, "en"), "en", ph)}</div><div><span class="lng">हिंदी</span>${(big ? ta : inp)(path + ".hi", lt(o, "hi"), "hi", ph ? "हिंदी में लिखें" : "")}</div></div>`;
+const sel = (path, val, opts) => `<select data-f="${path}">${Object.entries(opts).map(([k, v]) => `<option value="${k}"${k === val ? " selected" : ""}>${E(v)}</option>`).join("")}</select>`;
+const imgPick = (path, v) => { const u = K.src(v); return `<div class="img">${u ? `<img src="${E(u)}" alt="">` : ""}<button class="tb" type="button" data-up="${path}">🖼 ${u ? "Change picture" : "Upload picture"}</button>${u ? `<button class="ib del" type="button" data-clr="${path}">Remove</button>` : ""}</div>`; };
+const HELP = `<p class="help">Write in <b>full sentences</b>. Make words bold with <code>**word**</code> and orange with <code>==word==</code>. Leave “Time” empty and the editor plays each part after the one before it.</p>`;
+
+function drawProps() {
+  document.querySelectorAll("#ptabs [data-p]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.p === tab)));
+  const s = slide(), v = s.visual || (s.visual = { kind: "none" }), p = $("pp");
+  if (tab === "text") {
+    p.innerHTML = `<h3>Text of slide ${cur + 1}</h3>${HELP}` + (s.blocks || []).map((b, i) => `<div class="box"><div class="bh">${sel(`blocks.${i}.type`, b.type, K.BLOCKS)}
+        <button class="ib" type="button" data-mv="blocks.${i}.-1" title="Move up" ${i ? "" : "disabled"}>↑</button><button class="ib" type="button" data-mv="blocks.${i}.1" title="Move down" ${i < s.blocks.length - 1 ? "" : "disabled"}>↓</button><button class="ib del" type="button" data-rm="blocks.${i}" title="Delete">🗑</button></div>
+        ${b.type === "img" ? imgPick(`blocks.${i}.img`, b.img) : ""}
+        ${pair(`blocks.${i}.text`, b.text, b.type !== "kick", b.type === "list" ? "One point on each line" : b.type === "img" ? "Caption (optional)" : "")}
+        <div class="row3" style="margin-top:6px"><label>Animation${sel(`blocks.${i}.anim`, b.anim || "up", K.ANIMS)}</label><span></span><label>Time (s)<input type="number" min="0" step="0.1" data-f="blocks.${i}.at" value="${E(b.at == null ? "" : b.at)}" placeholder="auto"></label></div></div>`).join("") +
+      `<div class="addrow">${Object.entries(K.BLOCKS).map(([k, l]) => `<button type="button" data-addb="${k}">＋ ${E(l)}</button>`).join("")}</div>
+      <label>Layout of this slide${sel("layout", s.layout || "split", K.LAYOUTS)}</label>`;
+  }
+  if (tab === "pic") {
+    p.innerHTML = `<h3>Moving picture of slide ${cur + 1}</h3><div class="pick">${Object.entries(K.VISUALS).map(([k, l]) => `<button type="button" data-kind="${k}" aria-pressed="${(v.kind || "none") === k}"><i>${KICON[k]}</i>${E(l)}</button>`).join("")}</div>` +
+      (v.kind === "none" ? `<p class="help">This slide has no picture. Pick one above, or keep only text.</p>` :
+      (v.kind === "image" ? `${imgPick("visual.img", v.img)}<label>How the picture comes in${sel("visual.anim", v.anim || "zoom", K.IMGANIMS)}</label><span class="lng">CAPTION</span>${pair("visual.text", v.text)}` :
+      `<span class="lng">${v.kind === "book" ? "WORDS ON THE FIRST PAGE" : v.kind === "scroll" ? "BIG WORDS ON THE SCROLL" : v.kind === "parl" ? "NAME UNDER THE BUILDING" : "WORDS IN THE CENTRE"}</span>${pair("visual.text", v.text)}
+      ${v.kind === "book" || v.kind === "scroll" ? `<span class="lng">${v.kind === "book" ? "WORDS ON THE COVER" : "SMALL LINE AT THE TOP"}</span>${pair("visual.sub", v.sub)}` : ""}
+      ${v.kind === "book" || v.kind === "scroll" ? `<label>Round seal text${inp("visual.emblem", v.emblem == null ? "भारत" : v.emblem)}</label>` : ""}`)) +
+      `<label>Layout of this slide${sel("layout", s.layout || "split", K.LAYOUTS)}</label>`;
+  }
+  if (tab === "badges") {
+    p.innerHTML = `<h3>Badges around the picture</h3><p class="help">Small tags that fly in around the picture, e.g. exam names. They place themselves in an arc. Purple, green or orange.</p>` + (s.badges || []).map((b, i) => `<div class="box"><div class="bh"><b style="flex:1;font-size:.85rem">Badge ${i + 1}</b><button class="ib" type="button" data-mv="badges.${i}.-1" ${i ? "" : "disabled"}>↑</button><button class="ib" type="button" data-mv="badges.${i}.1" ${i < s.badges.length - 1 ? "" : "disabled"}>↓</button><button class="ib del" type="button" data-rm="badges.${i}">🗑</button></div>
+      ${pair(`badges.${i}.text`, b.text)}<div class="row3" style="margin-top:6px"><label>Colour${sel(`badges.${i}.color`, b.color || "pri", { pri: "Purple", green: "Green", acc: "Orange" })}</label><span></span><label>Time (s)<input type="number" min="0" step="0.1" data-f="badges.${i}.at" value="${E(b.at == null ? "" : b.at)}" placeholder="auto"></label></div></div>`).join("") +
+      `<div class="addrow"><button type="button" data-addx="badges">＋ Add badge</button></div>${v.kind === "none" ? `<p class="help">Badges show only on slides with a picture.</p>` : ""}`;
+  }
+  if (tab === "cards") {
+    p.innerHTML = `<h3>Cards under the picture</h3><p class="help">Cards rise up one by one under the picture. Use them for “what you will learn”, key facts or a summary. Up to 8.</p>` + (s.cards || []).map((c, i) => `<div class="box"><div class="bh"><b style="flex:1;font-size:.85rem">Card ${i + 1}</b><button class="ib" type="button" data-mv="cards.${i}.-1" ${i ? "" : "disabled"}>↑</button><button class="ib" type="button" data-mv="cards.${i}.1" ${i < s.cards.length - 1 ? "" : "disabled"}>↓</button><button class="ib del" type="button" data-rm="cards.${i}">🗑</button></div>
+      <span class="lng">SMALL ORANGE LABEL</span>${pair(`cards.${i}.tag`, c.tag)}<span class="lng">CARD TEXT</span>${pair(`cards.${i}.text`, c.text, true)}
+      <label style="margin-top:6px">Time (s)<input type="number" min="0" step="0.1" data-f="cards.${i}.at" value="${E(c.at == null ? "" : c.at)}" placeholder="auto"></label></div>`).join("") +
+      `${(s.cards || []).length < 8 ? `<div class="addrow"><button type="button" data-addx="cards">＋ Add card</button></div>` : ""}${v.kind === "none" ? `<p class="help">Cards show only on slides with a picture.</p>` : ""}`;
+  }
+  if (tab === "design") {
+    const t = deck.theme || (deck.theme = { ...K.THEME }), cv = k => /^#[0-9a-f]{6}$/i.test(t[k] || "") ? t[k] : K.THEME[k];
+    p.innerHTML = `<h3>Design of the whole lesson</h3><span class="lng">LESSON NAME (TOP BAR)</span>${pair("title", deck.title)}
+      <div class="cols" style="margin:10px 0">${[["bg", "Background"], ["ink", "Headings"], ["muted", "Text"], ["pri", "Main colour"], ["acc", "Highlight"], ["green", "Green badges"], ["gold", "Gold"]].map(([k, l]) => `<label>${l}<input type="color" data-t="${k}" value="${cv(k)}"></label>`).join("")}</div>
+      <label>Font${sel("theme.font", t.font || "jakarta", { jakarta: "Plus Jakarta Sans", poppins: "Poppins", inter: "Inter", serif: "Merriweather (book style)" })}</label>
+      <label>Speed – ${E(t.speed || 1)}×<input type="range" min="0.5" max="2" step="0.1" data-f="theme.speed" value="${E(t.speed || 1)}"></label>
+      <label class="ck"><input type="checkbox" data-c="theme.strip" ${t.strip !== false ? "checked" : ""}> Tricolour line under the top bar</label>
+      <label class="ck"><input type="checkbox" data-c="theme.showLogo" ${t.showLogo !== false ? "checked" : ""}> Logo in the top bar</label>
+      <span class="lng">LOGO</span>${imgPick("theme.logo", t.logo && t.logo !== "assets/logo.png" ? t.logo : "")}<p class="help" style="margin-top:-4px">Empty = your website logo.</p>
+      <label>Watermark${sel("theme.wm", t.wm || "logo", { logo: "Logo", text: "Text", both: "Logo + text", none: "No watermark" })}</label>
+      <label>Watermark text${inp("theme.wmText", t.wmText || "")}</label>
+      <label>Watermark strength – ${Math.round((+t.wmOpacity || 0) * 100)}%<input type="range" min="0" max="0.25" step="0.01" data-f="theme.wmOpacity" value="${E(t.wmOpacity == null ? 0.07 : t.wmOpacity)}"></label>
+      <label>Watermark size<input type="range" min="15" max="80" step="1" data-f="theme.wmSize" value="${E(t.wmSize || 46)}"></label>
+      <button class="tb" type="button" id="themeReset">Back to default design</button>`;
+    $("themeReset").onclick = () => change(() => { deck.theme = { ...K.THEME }; });
+  }
+}
+$("ptabs").addEventListener("click", e => { const b = e.target.closest("[data-p]"); if (b) { tab = b.dataset.p; drawProps(); } });
+
+// set a value by its path ("blocks.2.text.hi") on the current slide, or on the lesson for title.* / theme.*
+function setPath(path, val) {
+  const parts = path.split("."), root = parts[0] === "title" || parts[0] === "theme" ? deck : slide();
+  let o = root; for (let i = 0; i < parts.length - 1; i++) { const k = parts[i]; if (o[k] == null || typeof o[k] !== "object") o[k] = {}; o = o[k]; }
+  const last = parts[parts.length - 1];
+  if (last === "at") { if (val === "" || isNaN(+val)) delete o.at; else o.at = +val; } else o[last] = val;
+}
+const pp = $("pp");
+pp.addEventListener("input", e => { const f = e.target.dataset.f; if (!f || e.target.tagName === "SELECT") return; const live = e.target.type === "range";
+  hist.push(snap()); fut.length = 0; setPath(f, live ? +e.target.value : e.target.value); dirty = true; local(); drawList(); preview();
+  if (live) { const lab = e.target.closest("label"); if (lab && /Speed|strength/.test(lab.firstChild.textContent)) lab.firstChild.textContent = /Speed/.test(lab.firstChild.textContent) ? `Speed – ${e.target.value}× ` : `Watermark strength – ${Math.round(e.target.value * 100)}% `; } });
+pp.addEventListener("change", e => { const t = e.target;
+  if (t.dataset.f && t.tagName === "SELECT") change(() => setPath(t.dataset.f, t.value));
+  if (t.dataset.t) change(() => { deck.theme[t.dataset.t] = t.value; }, true);
+  if (t.dataset.c) change(() => setPath(t.dataset.c, t.checked), true); });
+pp.addEventListener("click", async e => {
+  const s = slide(), b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.kind) change(() => { const k = b.dataset.kind; s.visual = { ...(s.visual || {}), kind: k }; if (k === "none") s.layout = "text"; else if (s.layout === "text") s.layout = "split"; });
+  if (b.dataset.addb) change(() => { (s.blocks = s.blocks || []).push({ id: K.uid(), type: b.dataset.addb, text: { en: "", hi: "" }, anim: "up" }); });
+  if (b.dataset.addx) change(() => { const k = b.dataset.addx; (s[k] = s[k] || []).push(k === "badges" ? { text: { en: "", hi: "" }, color: "pri" } : { tag: { en: "", hi: "" }, text: { en: "", hi: "" } }); });
+  if (b.dataset.rm) { const [k, i] = b.dataset.rm.split("."); if (confirm("Delete this?")) change(() => s[k].splice(+i, 1)); }
+  if (b.dataset.mv) { const [k, i, d] = b.dataset.mv.split("."), a = s[k], j = +i + +d; change(() => { [a[+i], a[j]] = [a[j], a[+i]]; }); }
+  if (b.dataset.clr) change(() => setPath(b.dataset.clr, ""));
+  if (b.dataset.up) { const name = await upload(); if (name) change(() => setPath(b.dataset.up, name)); }
+});
+
+// ---------- pictures ----------
+function upload() {
+  if (EMBED) try { if (parent.SSCAdminPickImage) return parent.SSCAdminPickImage(); } catch (e) {}
+  return new Promise(ok => { const inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*";
+    inp.onchange = async () => { const f = inp.files[0]; if (!f) return ok(null);
+      if (f.size > 1.9e6) { alert("This picture is over 1.9 MB. Please make it smaller and try again."); return ok(null); }
+      const name = Date.now().toString(36) + "-" + f.name.toLowerCase().replace(/[^a-z0-9.\-]+/g, "-").slice(-50);
+      try { stat("Uploading picture…"); await write("assets/uploads/" + name, b64(new Uint8Array(await f.arrayBuffer())), "Admin: picture " + name); stat("Picture added"); ok(name); }
+      catch (er) { alert("Could not upload: " + er.message); stat(""); ok(null); } };
+    inp.click(); });
+}
+
+// ---------- open / save ----------
+const clean = d => { d.slides = (d.slides || []).filter(Boolean); if (!d.slides.length) d.slides = [K.newSlide("book")]; d.theme = { ...K.THEME, ...(d.theme || {}) }; if (typeof d.title === "string") d.title = { en: d.title, hi: "" }; return d; };
+async function open() {
+  try {
+    if (id) { const t = await readRaw(`data/anims/${id}.json`); if (t == null) throw new Error("This lesson was not found."); deck = clean(JSON.parse(t)); }
+    else deck = K.newDeck(qs.get("title") || "New lesson");
+  } catch (e) { if (!deck) deck = K.newDeck("New lesson"); alert(/401|403/.test(e.message) ? "Please log in on the admin login page." : "Could not load: " + e.message); }
+  deck = clean(deck);
+  try { const d = JSON.parse(localStorage.getItem(DRAFT()) || "null"); if (d && d.deck && JSON.stringify(d.deck) !== JSON.stringify(deck) && (!deck.updated || d.at > deck.updated)) {
+    $("restore").classList.add("show");
+    $("restoreYes").onclick = () => { hist.push(snap()); deck = clean(d.deck); dirty = true; $("restore").classList.remove("show"); draw(); stat("Not saved"); };
+    $("restoreNo").onclick = () => { try { localStorage.removeItem(DRAFT()); } catch (e) {} $("restore").classList.remove("show"); }; } } catch (e) {}
+  draw(); stat(id ? "Saved" : "");
+}
+async function saveDeck(extra) {
+  if (!id) { const base = slug(lt(deck.title, "en") || "lesson"); id = base; let n = 2; while ((await readRaw(`data/anims/${id}.json`)) != null) id = base + "-" + n++; if (!EMBED) history.replaceState(null, "", "anim-editor.html?id=" + id); }
+  deck.id = id; deck.updated = Date.now(); if (extra) Object.assign(deck, extra);
+  stat("Saving…");
+  await write(`data/anims/${id}.json`, b64(new TextEncoder().encode(JSON.stringify(deck))), "Admin: animation " + id);
+  dirty = false; try { localStorage.removeItem(DRAFT()); } catch (e) {} stat("Saved");
+  return id;
+}
+$("saveTop").onclick = async () => { try { await saveDeck(); } catch (e) { stat("Not saved"); alert("Could not save: " + e.message); } };
+function draw() { drawList(); drawProps(); preview(true); }
+
+// ---------- full preview ----------
+const present = () => { $("presentBox").hidden = false; K.player(deck, $("presentHost"), { full: true, start: cur }); };
+$("present").onclick = present; $("presentTop").onclick = present;
+$("presentX").onclick = () => { $("presentBox").hidden = true; $("presentHost").innerHTML = ""; };
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("presentBox").hidden) $("presentX").click(); });
+
+// ---------- lesson file (backup / copy to another chapter) ----------
+$("exportBtn").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(deck, null, 1)], { type: "application/json" })); a.download = (slug(lt(deck.title, "en")) || "lesson") + ".anim.json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
+$("importBtn").onclick = () => { const inp = document.createElement("input"); inp.type = "file"; inp.accept = ".json,application/json";
+  inp.onchange = async () => { const f = inp.files[0]; if (!f) return; try { const d = JSON.parse(await f.text()); if (!d || !Array.isArray(d.slides)) throw new Error("This is not a lesson file."); change(() => { const keep = deck.id; deck = clean(d); deck.id = keep; cur = 0; }); } catch (er) { alert("Could not open: " + er.message); } };
+  inp.click(); };
+
+window.addEventListener("beforeunload", e => { if (dirty && !EMBED) { e.preventDefault(); e.returnValue = ""; } });
+// inside the admin Notes tab: the admin page saves the lesson with the chapter
+window.SSCEmbed = { empty: () => !id && !dirty, dirty: () => dirty, async save(extra) { return await saveDeck(extra); }, ready: false };
+open().then(() => { window.SSCEmbed.ready = true; });
+})();
+</script>
+</body>
+</html>

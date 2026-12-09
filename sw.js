@@ -3,11 +3,11 @@
 // Pages and data: try the internet first (fresh content); if it takes longer than a moment, the saved copy shows at once.
 // Styles, scripts, pictures and fonts: use the saved copy at once and refresh it in the background.
 // Never saved: /api/ (logins, results, payments) and admin / editor pages.
-const V = "ssc-v26";
+const V = "ssc-v27";
 const CORE = ["home.html", "notes.html", "courses.html", "series.html", "assets/site.css", "assets/site.js", "assets/logo-128.webp", "assets/logo-mark.png", "assets/favicon.png", "offline.html"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(c => c.addAll(CORE).catch(() => {})).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
-const NO = /\/api\/|admin|docs-editor|slide-editor|test\.html/;
+const NO = /\/api\/|admin|docs-editor|slide-editor|anim-editor|test\.html/;
 const fresh = (req, ms) => new Promise(ok => {
   let done = false; const t = setTimeout(() => { if (!done) caches.match(req).then(r => { if (r && !done) { done = true; ok(r); } }); }, ms);
   fetch(req).then(r => { if (r.ok) { const cp = r.clone(); caches.open(V).then(c => c.put(req, cp)); } if (!done) { done = true; clearTimeout(t); ok(r); } })
