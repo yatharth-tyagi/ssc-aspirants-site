@@ -13,14 +13,26 @@
   }
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const id = new URLSearchParams(location.search).get("id");
-  const n = window.NOTES && window.NOTES[id];
+  let n = window.NOTES && window.NOTES[id];
   const box = document.getElementById("note");
+  // a chapter in the syllabus whose notes are not written yet: show what it covers (below)
+  if (!n) { const ch = (window.SUBJECTS || []).flatMap(s => s.chapters).find(c => c.id === id); if (ch) n = { title: ch.title, soonLock: "soon" }; }
   if (!n) { box.innerHTML = '<h1>Note not found</h1><p><a href="notes.html">Back to all notes</a></p>'; return; }
   // locked by "Coming soon" or by a test series (only the name comes from the server)
   if (n.soonLock || n.seriesLock) { document.title = n.title + " – SSCAspirants_Official";
     const paid = n.seriesLock === "paid", L = window.SSCL || (k => k);
-    box.innerHTML = `<div style="text-align:center;padding:40px 10px"><div style="font-size:2.6rem">${paid ? "🔒" : "⏳"}</div><h1>${esc(n.title)}</h1><p class="muted">${esc(paid ? L("ser.paidNote") : L("ser.soonNote"))}</p>
-      <p style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">${paid ? `<a class="btn btn-pri" href="subscribe.html">${esc(L("ser.seeSeries"))}</a>` : ""}<a class="btn btn-out" href="notes.html">${esc(L("ser.allNotes"))}</a></p></div>`; return; }
+    if (paid) { box.innerHTML = `<div style="text-align:center;padding:40px 10px"><div style="font-size:2.6rem">🔒</div><h1>${esc(n.title)}</h1><p class="muted">${esc(L("ser.paidNote"))}</p>
+      <p style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><a class="btn btn-pri" href="subscribe.html">${esc(L("ser.seeSeries"))}</a><a class="btn btn-out" href="notes.html">${esc(L("ser.allNotes"))}</a></p></div>`; return; }
+    // full notes not written yet: what the chapter covers, and the chapters of this subject that are ready to read
+    const sb = (window.SUBJECTS || []).find(s => s.chapters.some(c => c.id === id)), ch = sb ? sb.chapters.find(c => c.id === id) : { title: n.title };
+    const ab = window.SSCChapterAbout ? SSCChapterAbout(ch || { title: n.title }, sb) : { text: "", topics: [] };
+    const others = sb ? sb.chapters.filter(c => c.id !== id && (window.NOTES || {})[c.id] && !NOTES[c.id].soonLock && !NOTES[c.id].seriesLock) : [];
+    if (sb) { const cs = document.getElementById("crumbSub"); if (cs) { cs.textContent = sb.name; cs.href = "notes.html#" + sb.id; } }
+    if (sb) { const cr = document.getElementById("crumb"); if (cr) cr.textContent = "Chapter " + (sb.chapters.findIndex(c => c.id === id) + 1); }
+    box.innerHTML = `<div style="padding:8px 2px"><p class="muted" style="margin:0 0 6px">${esc(sb ? sb.name : "Notes")}</p><h1>${esc(n.title)}</h1>${ch && ch.sub ? `<p class="muted" style="margin-top:-4px">${esc(ch.sub)}</p>` : ""}
+      <p>${esc(L("ser.soonNote"))}</p>${ab.topics.length ? "" : `<p>${esc(ab.text)}</p>`}${ab.topics.length ? `<ul>${ab.topics.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
+      ${others.length ? `<h2>Read these ${esc(sb.name)} chapters now</h2><ul>${others.map(c => `<li><a href="note.html?id=${encodeURIComponent(c.id)}">${esc(c.title)}</a></li>`).join("")}</ul>` : ""}
+      <p style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn btn-pri" href="notes.html${sb ? "#" + esc(sb.id) : ""}">${esc(L("ser.allNotes"))}</a><a class="btn btn-out" href="series.html">Free tests</a></p></div>`; return; }
   const sub = (window.SUBJECTS || []).find(s => s.chapters.some(c => c.id === id)) || { id: "polity", name: "Notes", chapters: [] };
   const list = sub.chapters.filter(c => window.NOTES[c.id]);
   const i = list.findIndex(c => c.id === id), prev = list[i - 1], next = list[i + 1];

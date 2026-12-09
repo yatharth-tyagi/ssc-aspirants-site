@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1E1B6B"><link rel="apple-touch-icon" href="assets/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Mukta:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="assets/site.css?v=2612091430">
+<link rel="stylesheet" href="assets/site.css?v=2612091640">
 
 <script>document.documentElement.classList.add("no-anim");try{document.documentElement.dataset.read=localStorage.getItem("ssc-read")==="dark"?"dark":"light";document.documentElement.style.setProperty("--scale",localStorage.getItem("ssc-scale")||1)}catch(e){}</script>
 </head>
@@ -50,7 +50,7 @@
 <script src="data/notes.js?lite=1"></script>
 <script src="data/tests.js"></script>
 <script src="data/site.js"></script>
-<script src="assets/site.js?v=2612091430"></script>
+<script src="assets/site.js?v=2612091640"></script>
 <script>
 {
 const E=SSC.esc,N=window.NOTES||{},S=window.SUBJECTS||[];
@@ -58,7 +58,7 @@ const sub=id=>S.find(s=>s.chapters.some(c=>c.id===id));
 fetch("/api/me/progress").then(r=>r.ok?r.json():null).then(d=>{const box=document.getElementById("revList");
   const L=((d&&d.progress)||[]).filter(p=>/^R:/.test(p.chapter)&&p.done).map(p=>p.chapter.slice(2)).filter(id=>N[id]);
   box.innerHTML=L.length?`<div style="display:flex;flex-direction:column;gap:8px">${L.map(id=>{const s=sub(id);return `<div class="row"><span class="t"><b>${E(N[id].title)}</b><span>${E(s?s.name:"")}</span></span><a class="btn btn-pri" href="note.html?id=${encodeURIComponent(id)}">Revise</a></div>`;}).join("")}</div>`
-    :`<p class="muted" style="margin:0">Nothing here yet. Open any chapter in Notes and press ☆ Add to revision list.</p>`;}).catch(()=>{});
+    :`<p class="muted" style="margin:0">Your revision list is empty. Open any chapter in Notes and press ☆ Add to revision list.</p>`;}).catch(()=>{});
 }
 </script>
 <script>

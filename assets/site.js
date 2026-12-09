@@ -106,13 +106,13 @@ window.SSCSeriesUrl = function (t) {
 window.SSC_LABEL_DEFS = [
   ["Home page", "home.revT", "What students say"], ["Home page", "home.faqT", "Frequently asked questions"],
   ["Test result", "test.fixT", "Topics to fix before your next mock"], ["Test result", "test.fixSub", "Ranked by the marks you lost in this test. Revise these first."], ["Test result", "test.fixNote", "Getting these topics right could add up to {n} marks to your score."],
-  ["Practice", "prac.soon", "Coming soon"], ["Practice", "prac.soonSub", "Practice questions will open here very soon. Till then, try the free tests in Test Series."],
+  ["Practice", "prac.soon", "Practice questions"], ["Practice", "prac.soonSub", "Practice questions will open here very soon. Till then, try the free tests in Test Series."],
   ["Test series", "ser.title", "Test series"], ["Test series", "ser.sub", "Full test series for every SSC exam – free and premium"],
-  ["Test series", "ser.free", "Free"], ["Test series", "ser.paid", "Paid"], ["Test series", "ser.soon", "Coming soon"], ["Test series", "ser.trial", "Free trial"], ["Test series", "ser.opens", "Opens {date}"],
-  ["Test series", "ser.buySoon", "Buy now – coming soon"], ["Test series", "ser.buyNote", "Online payment is starting soon. Free tests inside are open now."], ["Test series", "ser.freeNow", "Free for now"], ["Test series", "ser.subSoon", "Subscription coming soon"], ["Test series", "ser.freeAll", "Enjoy everything free"], ["Test series", "ser.buySeries", "Buy the series"], ["Test series", "ser.examSoon", "This test series opens soon"], ["Test series", "ser.examSoonCard", "Mock tests, section-wise tests, PYQs and notes for this exam will open here soon."],
-  ["Test series", "ser.validity", "Valid for {days} days"], ["Test series", "ser.items", "{tests} tests · {notes} notes"], ["Test series", "ser.view", "View series"], ["Test series", "ser.empty", "Test series are coming soon."],
-  ["Test series", "ser.paidTest", "This test is part of the paid subscription. It opens after you subscribe."], ["Test series", "ser.soonTest", "This test is coming soon. Please check again later."],
-  ["Test series", "ser.paidNote", "These notes are part of the paid subscription. They open after you subscribe."], ["Test series", "ser.soonNote", "These notes are coming soon. Please check again later."],
+  ["Test series", "ser.free", "Free"], ["Test series", "ser.paid", "Paid"], ["Test series", "ser.soon", "Planned"], ["Test series", "ser.trial", "Free trial"], ["Test series", "ser.opens", "Opens {date}"],
+  ["Test series", "ser.buySoon", "Online payment opens later"], ["Test series", "ser.buyNote", "Online payment is starting soon. Free tests inside are open now."], ["Test series", "ser.freeNow", "Free for now"], ["Test series", "ser.subSoon", "Free for now"], ["Test series", "ser.freeAll", "Enjoy everything free"], ["Test series", "ser.buySeries", "Buy the series"], ["Test series", "ser.examSoon", "The pattern and syllabus are open now"], ["Test series", "ser.examSoonCard", "Mock tests, section-wise tests and PYQs of this exam open when its series starts. The Pattern tab has the full exam pattern, and chapter-wise notes are open in Notes."],
+  ["Test series", "ser.validity", "Valid for {days} days"], ["Test series", "ser.items", "{tests} tests · {notes} notes"], ["Test series", "ser.view", "View series"], ["Test series", "ser.empty", "Every exam has its own test series – pick an exam above."],
+  ["Test series", "ser.paidTest", "This test is part of the paid subscription. It opens after you subscribe."], ["Test series", "ser.soonTest", "This test is planned in the series and opens on its date. Till then, try the free tests of this exam."],
+  ["Test series", "ser.paidNote", "These notes are part of the paid subscription. They open after you subscribe."], ["Test series", "ser.soonNote", "The full notes of this chapter are being written. Here is what the chapter covers:"],
   ["Test series", "ser.seeSeries", "See subscription plans"], ["Test series", "ser.allNotes", "All notes"], ["Test series", "ser.start", "Start"], ["Test series", "ser.open", "Open"],
   ["Home dashboard", "dash.study", "My study"], ["Home dashboard", "dash.streak0", "🔥 Start your streak today"], ["Home dashboard", "dash.streakN", "🔥 {n}-day streak"],
   ["Home dashboard", "dash.studySub", "Small daily steps get the selection."], ["Home dashboard", "dash.live", "Today's live test"], ["Home dashboard", "dash.liveNone", "No live test right now"],
@@ -122,8 +122,8 @@ window.SSC_LABEL_DEFS = [
   ["Home dashboard", "dash.contBtn0", "Open notes"], ["Home dashboard", "dash.contBtn", "Continue →"], ["Home dashboard", "dash.contHere", "you stopped here"],
   ["Jobs page", "jobs.title", "Jobs update"], ["Jobs page", "jobs.sub", "Latest govt jobs, admit cards, results and exam dates – with official links"],
   ["Jobs page", "jobs.search", "Search jobs, admit cards, results…"], ["Jobs page", "jobs.all", "All"], ["Jobs page", "jobs.boxJob", "Latest jobs"], ["Jobs page", "jobs.boxAdmit", "Admit card"],
-  ["Jobs page", "jobs.boxResult", "Result & answer key"], ["Jobs page", "jobs.empty", "Nothing here yet."], ["Jobs page", "jobs.cal", "Exam calendar"], ["Jobs page", "jobs.calSub", "Important dates, soonest first"],
-  ["Jobs page", "jobs.calEmpty", "Dates will show here."], ["Jobs page", "jobs.back", "← All job updates"], ["Jobs page", "jobs.dates", "Important dates"], ["Jobs page", "jobs.details", "Details"],
+  ["Jobs page", "jobs.boxResult", "Result & answer key"], ["Jobs page", "jobs.empty", "No update in this list right now. Official notices are published on ssc.gov.in."], ["Jobs page", "jobs.cal", "Exam calendar"], ["Jobs page", "jobs.calSub", "Important dates, soonest first"],
+  ["Jobs page", "jobs.calEmpty", "No upcoming date is listed right now. SSC publishes its exam calendar on ssc.gov.in."], ["Jobs page", "jobs.back", "← All job updates"], ["Jobs page", "jobs.dates", "Important dates"], ["Jobs page", "jobs.details", "Details"],
   ["Jobs page", "jobs.links", "Important links"], ["Jobs page", "jobs.lastDate", "Last date"], ["Jobs page", "jobs.warn", "Always check the official notification before applying. Dates and details can change."],
   ["Courses", "crs.full", "Complete course"], ["Courses", "crs.subject", "Subject course"], ["Courses", "crs.free", "Free"], ["Courses", "crs.joined", "✓ Joined"],
   ["Courses", "crs.fAll", "All courses"], ["Courses", "crs.fFull", "Complete courses"], ["Courses", "crs.fSubject", "Subject courses"], ["Courses", "crs.fMine", "My courses"],
@@ -131,7 +131,7 @@ window.SSC_LABEL_DEFS = [
   ["Courses", "crs.payMsg", "Online payment is starting soon. Follow @SSCAspirants_Official for the launch."], ["Courses", "crs.login", "Please log in to join."],
   ["Courses", "crs.youJoined", "✓ You have joined"], ["Courses", "crs.tabLessons", "Lessons"], ["Courses", "crs.tabLive", "Live classes"], ["Courses", "crs.tabAbout", "About"],
   ["Courses", "crs.markDone", "Mark as done"], ["Courses", "crs.done", "✓ Done"], ["Courses", "crs.next", "Next ›"], ["Courses", "crs.locked", "Join the course to open this lesson"],
-  ["Courses", "crs.videoSoon", "Video coming soon"], ["Courses", "crs.readNotes", "Read notes"], ["Courses", "crs.startTest", "Start test"], ["Courses", "crs.openPdf", "Open PDF"],
+  ["Courses", "crs.videoSoon", "Video will be added to this lesson"], ["Courses", "crs.readNotes", "Read notes"], ["Courses", "crs.startTest", "Start test"], ["Courses", "crs.openPdf", "Open PDF"],
   ["Notes page", "note.en", "English"], ["Notes page", "note.hi", "हिन्दी"],
   ["Doubts & revision", "dbt.title", "💬 Ask a doubt"], ["Doubts & revision", "dbt.sub", "Stuck somewhere? Ask here – the subject teacher will answer."], ["Doubts & revision", "dbt.ph", "Write your doubt clearly…"],
   ["Doubts & revision", "dbt.btn", "Ask doubt"], ["Doubts & revision", "dbt.mine", "Your doubts here"], ["Doubts & revision", "dbt.wait", "⏳ Waiting for the teacher's answer"],
@@ -324,7 +324,7 @@ window.SSC_LABEL_DEFS = [
   document.querySelectorAll("[data-exams]").forEach(g => {
     const T = window.TESTS || {}, withN = g.dataset.exams === "count", grouped = g.hasAttribute("data-groups");
     const card = e => { const n = withN ? Object.values(T).filter(t => t && t.exam === e.id && !t.soonLock).length : 0;
-      return `<a class="exam" href="${esc(examHref(e))}">${SSCIcons.exam(e, 54)}<span><b>${esc(e.name)}</b><span>${esc(examSub(e))}</span>${withN ? `<span class="ex-count">${n ? n + (n === 1 ? " test" : " tests") : "Tests coming soon"}</span>` : ""}</span></a>`; };
+      return `<a class="exam" href="${esc(examHref(e))}">${SSCIcons.exam(e, 54)}<span><b>${esc(e.name)}</b><span>${esc(examSub(e))}</span>${withN ? `<span class="ex-count">${n ? n + (n === 1 ? " test" : " tests") : "Pattern & syllabus"}</span>` : ""}</span></a>`; };
     if (grouped) { const all = shownExams(), groups = [...new Set(all.map(e => e.group).filter(Boolean))], sec = g.closest("section") || g;
       g.innerHTML = all.filter(e => !e.group).map(card).join("");
       document.querySelectorAll("[data-exgroup]").forEach(x => x.remove());
@@ -333,7 +333,7 @@ window.SSC_LABEL_DEFS = [
         sec.after(s); });
       return; }
     g.innerHTML = shownExams().map(e => { const n = withN ? Object.values(T).filter(t => t && t.exam === e.id && !t.soonLock).length : 0;
-      return `<a class="exam" href="${esc(examHref(e))}">${SSCIcons.exam(e, 54)}<span><b>${esc(e.name)}</b><span>${esc(examSub(e))}</span>${withN ? `<span class="ex-count">${n ? n + (n === 1 ? " test" : " tests") : "Tests coming soon"}</span>` : ""}</span></a>`; }).join("");
+      return `<a class="exam" href="${esc(examHref(e))}">${SSCIcons.exam(e, 54)}<span><b>${esc(e.name)}</b><span>${esc(examSub(e))}</span>${withN ? `<span class="ex-count">${n ? n + (n === 1 ? " test" : " tests") : "Pattern & syllabus"}</span>` : ""}</span></a>`; }).join("");
   });
   // ---- join buttons (Admin → Website → Join / notify buttons) where a page has <div data-join> ----
   const JN = SITE.join || {}, okJ = (u, re) => re.test(u || "");
@@ -654,4 +654,13 @@ window.SSC_LABEL_DEFS = [
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "assets/fx3d.css" + V; document.head.appendChild(l);
   const sc = document.createElement("script"); sc.src = "assets/fx3d.js" + V; sc.defer = true; document.body.appendChild(sc);
+})();
+
+// ---- Google AdSense (Admin → Website → Ads). Only on allowed pages; never on tests, results, practice, quizzes or account pages. ----
+(function () {
+  const me = document.currentScript, ver = me && /[?&]v=([\w.-]+)/.exec(me.src || ""), V = ver ? "?v=" + ver[1] : "";
+  const A = (window.SITE || {}).ads || {}; if (!(A.mode === "review" || A.mode === "on")) return;
+  const page = location.pathname.split("/").pop().replace(/\.html$/, "") || "index";
+  if (/^(test|solutions|practice|daily-quiz|typing-test|quizzes|calculation-booster|admin|admin-team|admin-login|login|account|my-progress|saved|subscribe|offline|leaderboard|index|docs-editor|slide-editor)$/.test(page) || document.body.dataset.shell === "off") return;
+  const sc = document.createElement("script"); sc.src = "assets/ads.js" + V; sc.defer = true; document.body.appendChild(sc);
 })();

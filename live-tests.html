@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1E1B6B"><link rel="apple-touch-icon" href="assets/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Mukta:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="assets/site.css?v=2612091430">
+<link rel="stylesheet" href="assets/site.css?v=2612091640">
 
 <script>document.documentElement.classList.add("no-anim");try{document.documentElement.dataset.read=localStorage.getItem("ssc-read")==="dark"?"dark":"light";document.documentElement.style.setProperty("--scale",localStorage.getItem("ssc-scale")||1)}catch(e){}</script>
 </head>
@@ -26,6 +26,10 @@
 </style>
 <section><div class="sec-head"><h2>Live tests</h2><a href="series.html">All test series →</a></div>
 <div class="live" id="liveTests"></div></section>
+
+<section class="card guide" aria-labelledby="guide-h"><h2 id="guide-h">About live tests</h2><p>A live test is held on a set date for everyone together, so you can compare your rank with other students who took the same paper. It opens in the same interface as the real SSC computer-based exam, with a timer and a question palette.</p>
+<p>When no live test is running, every exam's free tests are open in <a href="series.html">Test Series</a>.</p>
+</section>
 </main>
 <script src="data/subjects.js"></script>
 <script src="data/exams.js"></script>
@@ -33,7 +37,7 @@
 <script src="data/tests.js?lite=1"></script>
 <script src="data/notes.js?lite=1"></script>
 <script src="data/site.js"></script>
-<script src="assets/site.js?v=2612091430"></script>
+<script src="assets/site.js?v=2612091640"></script>
 <script>
 {
 const E=SSC.esc, ALL=window.LIVE_TESTS||[], now=Date.now();
@@ -48,7 +52,7 @@ if(UP.length){const box=document.getElementById("liveTests"); box.insertAdjacent
 document.getElementById("liveTests").innerHTML=L.length?L.map(t=>`<div class="card" data-tcard="${E((/[?&]id=([^&]+)/.exec(t.link)||[,"polity-ch1-4"])[1])}" data-title="${E(t.name)}"><span class="pill ok"><span class="ldot"></span>Live now</span>
 <b style="font-size:1.08rem">${E(t.name)}</b><div class="meta"><span>${E(t.type)}</span><span>${E(t.exams)}</span></div>
 <div class="meta"><span>${t.questions} questions</span><span>${t.minutes} min</span><span>${E(t.marking)}</span></div>
-<a class="btn btn-pri" href="${t.link}">Start test</a></div>`).join(""):`<p class="muted">New live tests are coming soon.</p>`;
+<a class="btn btn-pri" href="${t.link}">Start test</a></div>`).join(""):`<p class="muted">No live test is running right now. Live tests run on set dates for everyone together; the free tests of every exam are open in Test Series.</p>`;
 if(window.SSCTestCards) SSCTestCards();
 }
 </script>

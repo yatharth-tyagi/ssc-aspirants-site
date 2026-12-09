@@ -9,25 +9,30 @@
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1E1B6B"><link rel="apple-touch-icon" href="assets/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Mukta:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="assets/site.css?v=2612091430">
+<link rel="stylesheet" href="assets/site.css?v=2612091640">
 
 <script>document.documentElement.classList.add("no-anim");try{document.documentElement.dataset.read=localStorage.getItem("ssc-read")==="dark"?"dark":"light";document.documentElement.style.setProperty("--scale",localStorage.getItem("ssc-scale")||1)}catch(e){}</script>
 </head>
 <body data-page="free" data-title="Formulas">
 <main id="content" class="content">
 <div id="box"></div>
+
+<section class="card guide" aria-labelledby="guide-h"><h2 id="guide-h">Formulas and shortcuts for SSC maths</h2><p>Quantitative Aptitude in SSC exams covers arithmetic (percentage, profit and loss, ratio, average, interest, time and work, time and distance), algebra, geometry, mensuration, trigonometry and data interpretation.</p>
+<p>A formula sheet is for revision: read it before practice, then solve questions without looking. Shortcuts help only when the basic method is clear.</p>
+<ul><li>Learn tables up to 30, squares up to 50 and cubes up to 20 – practise them in the <a href="calculation-booster.html">calculation booster</a>.</li><li>Use the print button to keep a sheet with you.</li></ul>
+</section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
 <script src="data/formulas.js"></script>
 <script src="data/exams.js"></script>
 <script src="data/site.js"></script>
-<script src="assets/site.js?v=2612091430"></script>
-<script src="assets/free.js?v=2612091430"></script>
+<script src="assets/site.js?v=2612091640"></script>
+<script src="assets/free.js?v=2612091640"></script>
 <script>
 {
 const F=FREE, E=F.esc, L=F.visible(window.FORMULAS), id=F.param("f"), box=document.getElementById("box");
 if(!id){ const subs=[...new Set(L.map(x=>x.subject||"Other"))];
-  box.innerHTML=`<section class="card"><div class="sec-head"><h2>Formula sheets & tricks</h2><p>Topic-wise formulas and shortcuts</p></div></section>`+(L.length?subs.map(s=>`<h2 style="font-size:1.15rem;margin:18px 0 10px">${E(s)}</h2><div class="fr-grid">${L.filter(x=>(x.subject||"Other")===s).map(x=>`<a class="card fr-card" href="?f=${encodeURIComponent(x.id)}"><span class="k">${E(s)}</span><b>${E(x.title)}</b></a>`).join("")}</div>`).join(""):F.empty("Formula sheets are coming soon.")); }
+  box.innerHTML=`<section class="card"><div class="sec-head"><h2>Formula sheets & tricks</h2><p>Topic-wise formulas and shortcuts</p></div></section>`+(L.length?subs.map(s=>`<h2 style="font-size:1.15rem;margin:18px 0 10px">${E(s)}</h2><div class="fr-grid">${L.filter(x=>(x.subject||"Other")===s).map(x=>`<a class="card fr-card" href="?f=${encodeURIComponent(x.id)}"><span class="k">${E(s)}</span><b>${E(x.title)}</b></a>`).join("")}</div>`).join(""):F.emptyPage("No formula sheet is published right now.")); }
 else { const x=L.find(y=>y.id===id);
   box.innerHTML=x?`<section class="card"><p style="margin:0 0 6px;display:flex;gap:10px;align-items:center;flex-wrap:wrap" class="fr-noprint"><a href="formulas.html">← All topics</a> ${F.pdfBtn()}</p><div class="sec-head" style="display:block"><h2>${E(x.title)}</h2><p>${E(x.subject||"")}</p></div><div class="fr-rich">${F.rich(x.html)}</div></section>`:F.empty("This topic was not found.");
   if(x) document.title=x.title+" – Formulas – SSCAspirants_Official"; }

@@ -1096,6 +1096,7 @@
       ${s.chapters.map((c, ci) => `<div class="item" data-c="${ci}" style="flex-wrap:wrap"><b style="min-width:26px">${ci + 1}.</b>
         <input data-ck="title" value="${E(c.title)}" aria-label="Chapter title" style="flex:2 1 220px;min-height:38px;border:1px solid var(--line);border-radius:9px;padding:0 10px">
         <input data-ck="sub" value="${E(c.sub || "")}" placeholder="Short line" aria-label="Short line" style="flex:2 1 200px;min-height:38px;border:1px solid var(--line);border-radius:9px;padding:0 10px">
+        <input data-ck="about" value="${E(c.about || "")}" placeholder="What it covers (shown until notes are ready)" aria-label="What it covers, shown until its notes are ready" style="flex:3 1 260px;min-height:38px;border:1px solid var(--line);border-radius:9px;padding:0 10px">
         ${(s.groups || []).length ? `<select data-ck="group" aria-label="Sub-subject" style="min-height:38px;border:1px solid var(--line);border-radius:9px;padding:0 8px"><option value="">– no sub-subject –</option>${s.groups.map(g => `<option value="${E(g.id)}"${c.group === g.id ? " selected" : ""}>${E(g.name)}</option>`).join("")}</select>` : ""}
         <span class="pill ${D.NOTES[c.id] ? "ok" : "soon"}">${D.NOTES[c.id] ? "Has notes" : "Coming soon"}</span>
         <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-ck="show" ${c.hide ? "" : "checked"}> Show</label>
@@ -1110,7 +1111,7 @@
       if (box.querySelector('[data-sk="show"]').checked) delete s.hide; else s.hide = true;
       ["icon", "icolor", "img"].forEach(k => { const el = box.querySelector(`[data-sk="${k}"]`); if (!el) return; const v = el.value.trim(); if (v && !(k === "icolor" && v.toLowerCase() === (el.dataset.dcol || "").toLowerCase())) s[k] = v; else delete s[k]; });
       box.querySelectorAll("[data-g]").forEach(row => { const g = (s.groups || [])[+row.dataset.g]; if (!g) return; g.name = row.querySelector('[data-gk="name"]').value.trim() || g.name; g.hi = row.querySelector('[data-gk="hi"]').value.trim(); if (!g.hi) delete g.hi; });
-      box.querySelectorAll("[data-c]").forEach(row => { const c = s.chapters[+row.dataset.c]; c.title = row.querySelector('[data-ck="title"]').value.trim() || c.title; c.sub = row.querySelector('[data-ck="sub"]').value.trim();
+      box.querySelectorAll("[data-c]").forEach(row => { const c = s.chapters[+row.dataset.c]; c.title = row.querySelector('[data-ck="title"]').value.trim() || c.title; c.sub = row.querySelector('[data-ck="sub"]').value.trim(); const ab = row.querySelector('[data-ck="about"]'); if (ab) { const v = ab.value.trim(); if (v) c.about = v.slice(0, 600); else delete c.about; }
         const gs = row.querySelector('[data-ck="group"]'); if (gs) { if (gs.value) c.group = gs.value; else delete c.group; }
         if (row.querySelector('[data-ck="show"]').checked) delete c.hide; else c.hide = true; }); });
   }

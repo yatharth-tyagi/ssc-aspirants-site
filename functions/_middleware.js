@@ -11,7 +11,7 @@ import { seriesLocks, accessLock } from "./_lib/series.js";
 import { notePage } from "./_lib/seo.js";
 import { isSsrPage, ssrPage } from "./_lib/ssr-pages.js";
 
-const OPEN = [/^\/login(\.html)?\/?$/, /^\/admin-login(\.html)?\/?$/, /^\/api\/auth\//, /^\/assets\/(?!uploads\/)/, /^\/favicon/, /^\/robots\.txt$/, /^\/sitemap\.xml$/,
+const OPEN = [/^\/login(\.html)?\/?$/, /^\/admin-login(\.html)?\/?$/, /^\/api\/auth\//, /^\/assets\/(?!uploads\/)/, /^\/favicon/, /^\/robots\.txt$/, /^\/sitemap\.xml$/, /^\/ads\.txt$/,
   /^\/(about|privacy|terms|contact)(\.html)?\/?$/, /^\/data\/(site|exams)\.js$/,
   // Jobs Update is open to everyone (it shows Login / Create account buttons to visitors)
   /^\/jobs(\.html)?\/?$/, /^\/data\/(jobs|instructions)\.js$/,

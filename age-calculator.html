@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1E1B6B"><link rel="apple-touch-icon" href="assets/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Mukta:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="assets/site.css?v=2612091430">
+<link rel="stylesheet" href="assets/site.css?v=2612091640">
 
 <script>document.documentElement.classList.add("no-anim");try{document.documentElement.dataset.read=localStorage.getItem("ssc-read")==="dark"?"dark":"light";document.documentElement.style.setProperty("--scale",localStorage.getItem("ssc-scale")||1)}catch(e){}</script>
 </head>
@@ -19,17 +19,22 @@
 <div class="fr-form"><label>Exam<select id="ax"></select></label><label>Your date of birth<input type="date" id="ad"></label><label>Category<select id="ac"></select></label>
 <button class="btn btn-pri" type="button" id="ago" style="min-height:44px">Check</button></div>
 <div id="aout" style="margin-top:16px"></div><p class="muted" id="anote" style="font-size:.86rem;margin:10px 0 0"></p></section>
+
+<section class="card guide" aria-labelledby="guide-h"><h2 id="guide-h">How age eligibility is counted</h2><p>Every SSC notice gives an age limit for each post and a cut-off date on which your age is counted. Your age on that date must be within the limit, after adding any relaxation you are entitled to.</p>
+<ul><li>SC and ST: 5 years relaxation</li><li>OBC: 3 years</li><li>PwBD: 10 years (13 years for OBC and 15 years for SC/ST)</li><li>Ex-servicemen: 3 years after deducting military service</li></ul>
+<p>Some posts and categories have other rules. The notice of your exam on <a href="https://ssc.gov.in" rel="noopener">ssc.gov.in</a> is final.</p>
+</section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
 <script src="data/age-rules.js"></script>
 <script src="data/exams.js"></script>
 <script src="data/site.js"></script>
-<script src="assets/site.js?v=2612091430"></script>
-<script src="assets/free.js?v=2612091430"></script>
+<script src="assets/site.js?v=2612091640"></script>
+<script src="assets/free.js?v=2612091640"></script>
 <script>
 {
 const F=FREE, E=F.esc, R=F.visible(window.AGE_RULES), $=id=>document.getElementById(id);
-if(!R.length){ document.querySelector(".card").insertAdjacentHTML("afterend",F.empty("Exam age rules are coming soon.")); }
+if(!R.length){ document.querySelector(".card").insertAdjacentHTML("afterend",F.emptyPage("No exam is added to the calculator right now.","Age limits and relaxations are given in each exam's official notice on ssc.gov.in.")); }
 $("ax").innerHTML=R.map((r,i)=>`<option value="${i}">${E(r.name)}</option>`).join("");
 const cats=()=>{const r=R[+$("ax").value]; const rows=(r&&r.relax&&r.relax.rows)||[]; $("ac").innerHTML=`<option value="-1">General / UR / EWS (no relaxation)</option>`+rows.map((x,i)=>`<option value="${i}">${E(x[0])}</option>`).join("");
   $("anote").textContent=r?(r.note||""):""; };

@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1E1B6B"><link rel="apple-touch-icon" href="assets/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Mukta:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="assets/site.css?v=2612091430">
+<link rel="stylesheet" href="assets/site.css?v=2612091640">
 
 <script>document.documentElement.classList.add("no-anim");try{document.documentElement.dataset.read=localStorage.getItem("ssc-read")==="dark"?"dark":"light";document.documentElement.style.setProperty("--scale",localStorage.getItem("ssc-scale")||1)}catch(e){}</script>
 </head>
@@ -18,13 +18,18 @@
 <section class="card"><div class="sec-head"><h2>Question papers (PDF)</h2><p>Previous year papers of SSC exams – free to download</p></div>
 <div class="fr-tabs" id="pex" role="tablist"></div><div id="pyr" style="display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px"></div></section>
 <div id="plist" style="margin-top:14px"></div>
+
+<section class="card guide" aria-labelledby="guide-h"><h2 id="guide-h">Why solve previous year papers</h2><p>Previous year question papers show the real level of the exam, which topics are asked most and how questions are framed. SSC often repeats facts and question types, especially in General Awareness and English.</p>
+<ul><li>Solve at least the last three years of your exam.</li><li>Time yourself like the real exam, then check every wrong answer.</li><li>Many papers are also available as online tests in the real exam interface – see <a href="series.html">Test Series</a>.</li></ul>
+<p>Official papers and answer keys are published by SSC on <a href="https://ssc.gov.in" rel="noopener">ssc.gov.in</a>.</p>
+</section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
 <script src="data/papers.js"></script>
 <script src="data/exams.js"></script>
 <script src="data/site.js"></script>
-<script src="assets/site.js?v=2612091430"></script>
-<script src="assets/free.js?v=2612091430"></script>
+<script src="assets/site.js?v=2612091640"></script>
+<script src="assets/free.js?v=2612091640"></script>
 <script>
 {
 const F=FREE, E=F.esc, $=id=>document.getElementById(id), P=F.visible(window.PAPERS).filter(p=>p.file);
@@ -37,7 +42,7 @@ function draw(){
   $("pyr").innerHTML=years.length>1?[["","All years"],...years.map(y=>[String(y),String(y)])].map(([v,t])=>`<button type="button" class="btn btn-sm ${String(yr)===v?"btn-pri":"btn-out"}" data-y="${v}">${E(t)}</button>`).join(""):"";
   const show=L.filter(p=>!yr||String(p.year)===String(yr)).sort((a,b)=>(b.year||0)-(a.year||0)||String(a.title).localeCompare(String(b.title)));
   const by=new Map(); for(const p of show){const k=p.year||"";(by.get(k)||by.set(k,[]).get(k)).push(p);}
-  $("plist").innerHTML=show.length?[...by].map(([y,list])=>`<section style="margin-bottom:16px"><h2 style="font:700 1.1rem var(--fh);margin:0 0 10px">${E(ex)} question papers ${E(y)}</h2><div class="fr-grid">${list.map(p=>`<div class="card fr-card"><span class="k">PDF${p.lang?" · "+E(p.lang):""}</span><b>${E(p.title)}</b><span class="muted">${p.kind==="memory"?"Memory-based – not an official SSC paper":"Official paper"+(p.source?" · Source: "+E(p.source):"")}</span><span style="display:flex;gap:8px;flex-wrap:wrap;margin-top:auto"><a class="btn btn-pri btn-sm" href="${E(p.file)}" download="${E(fname(p))}" target="_blank" rel="noopener">⬇ Download PDF</a><a class="btn btn-out btn-sm" href="${E(p.file)}" target="_blank" rel="noopener">Open</a></span></div>`).join("")}</div></section>`).join(""):F.empty("Question papers are coming soon.");
+  $("plist").innerHTML=show.length?[...by].map(([y,list])=>`<section style="margin-bottom:16px"><h2 style="font:700 1.1rem var(--fh);margin:0 0 10px">${E(ex)} question papers ${E(y)}</h2><div class="fr-grid">${list.map(p=>`<div class="card fr-card"><span class="k">PDF${p.lang?" · "+E(p.lang):""}</span><b>${E(p.title)}</b><span class="muted">${p.kind==="memory"?"Memory-based – not an official SSC paper":"Official paper"+(p.source?" · Source: "+E(p.source):"")}</span><span style="display:flex;gap:8px;flex-wrap:wrap;margin-top:auto"><a class="btn btn-pri btn-sm" href="${E(p.file)}" download="${E(fname(p))}" target="_blank" rel="noopener">⬇ Download PDF</a><a class="btn btn-out btn-sm" href="${E(p.file)}" target="_blank" rel="noopener">Open</a></span></div>`).join("")}</div></section>`).join(""):F.empty("No question paper is added for this exam yet.");
 }
 $("pex").onclick=e=>{const b=e.target.closest("[data-e]"); if(b){ex=b.dataset.e; yr=""; draw();}};
 $("pyr").onclick=e=>{const b=e.target.closest("[data-y]"); if(b){yr=b.dataset.y; draw();}};

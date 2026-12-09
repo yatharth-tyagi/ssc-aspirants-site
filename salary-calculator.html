@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1E1B6B"><link rel="apple-touch-icon" href="assets/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Mukta:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="assets/site.css?v=2612091430">
+<link rel="stylesheet" href="assets/site.css?v=2612091640">
 
 <script>document.documentElement.classList.add("no-anim");try{document.documentElement.dataset.read=localStorage.getItem("ssc-read")==="dark"?"dark":"light";document.documentElement.style.setProperty("--scale",localStorage.getItem("ssc-scale")||1)}catch(e){}</script>
 </head>
@@ -61,13 +61,18 @@
 <section class="card" style="margin-top:14px"><div class="sec-head"><h2 id="mtitle">Pay matrix</h2><p>Tap a cell to see the salary at that basic pay. Each annual increment moves you one cell to the right (+3%).</p></div><div class="sc-cells" id="cells"></div></section>
 <section class="card" style="margin-top:14px"><div class="sec-head"><h2>Salary growth over the years</h2><p>One increment a year in the same level, at today's DA – before any promotion or new pay commission</p></div><div class="sc-wrap" id="grow"></div></section>
 <p class="muted" id="snote" style="font-size:.86rem;margin:12px 0 0"></p>
+
+<section class="card guide" aria-labelledby="guide-h"><h2 id="guide-h">How SSC salary is worked out</h2><p>SSC posts are paid on the 7th Pay Commission pay matrix. Each post has a pay level; the basic pay of that level is the starting point. On top of basic pay you get Dearness Allowance (DA), House Rent Allowance (HRA) based on the class of your city (X, Y or Z) and Transport Allowance (TA).</p>
+<p>Deductions such as NPS (10% of basic pay plus DA) are taken out to get the in-hand amount. DA changes twice a year, so the in-hand salary also changes.</p>
+<p>The exact pay level of each post is given in the notice of the exam.</p>
+</section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
 <script src="data/pay.js"></script>
 <script src="data/exams.js"></script>
 <script src="data/site.js"></script>
-<script src="assets/site.js?v=2612091430"></script>
-<script src="assets/free.js?v=2612091430"></script>
+<script src="assets/site.js?v=2612091640"></script>
+<script src="assets/free.js?v=2612091640"></script>
 <script>
 {
 const F=FREE, E=F.esc, P=window.PAY||{}, posts=F.visible(P.posts), $=id=>document.getElementById(id), INR=n=>"₹"+Math.round(n).toLocaleString("en-IN");

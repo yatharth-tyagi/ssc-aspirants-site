@@ -15,8 +15,8 @@
   if (!ex) { box.innerHTML = '<p>Exam not found. <a href="series.html">See all exams</a></p>'; return; }
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const mins = q => Math.max(10, Math.round(q * 0.6));
-  const card = (title, meta, href, id) => `<div class="card test"${id ? ` data-tcard="${esc(id)}"` : ""}><span class="pill ${href ? "ok" : "soon"}">${href ? "Available" : "Coming soon"}</span>
-    <b>${esc(title)}</b><div class="meta">${meta}</div>${href ? `<a class="btn btn-pri" href="${href}">Start test</a>` : `<span class="btn off" aria-disabled="true">Coming soon</span>`}</div>`;
+  const card = (title, meta, href, id) => `<div class="card test"${id ? ` data-tcard="${esc(id)}"` : ""}><span class="pill ${href ? "ok" : "soon"}">${href ? "Available" : "Planned"}</span>
+    <b>${esc(title)}</b><div class="meta">${meta}</div>${href ? `<a class="btn btn-pri" href="${href}">Start test</a>` : ""}</div>`;
   const groupFor = name => {
     const n = name.toLowerCase();
     return Object.entries(window.TOPICS || {}).find(([, g]) => g.match.some(m => n.includes(m)));
@@ -26,12 +26,14 @@
   const TIERS = SSCTiers(ex);
   let tier = TIERS.find(t => t.id === new URLSearchParams(location.search).get("tier")) || TIERS[0];
   const tierOf = t => t.tier || "t1";
-  const empty = what => `<div class="card empty"><b>${what} for ${esc(ex.name)}${TIERS.length > 1 ? " " + esc(tier.name) : ""} are coming soon.</b><span>New tests appear here as soon as they are published.</span></div>`;
+  // nothing published in a tab yet: show the exam pattern the tests follow, so the tab is still useful
+  const empty = what => {
+    return `<div class="card empty"><b>${what} – ${esc(ex.name)}${TIERS.length > 1 ? " " + esc(tier.name) : ""}</b><span>${what} here follow the official ${esc(ex.name)} pattern shown in the Pattern tab. While this list is empty, start with the free tests in the other tabs and the chapter-wise notes.</span></div>`; };
   const testsOf = types => Object.entries(window.TESTS || {}).filter(([id]) => !HIDDEN(id)).filter(([, t]) => (t.exam === ex.id || t.exam === "all") && types.includes(t.type) && (t.exam === "all" || tierOf(t) === tier.id));
   // ---------- this exam's test series (Admin → Test series) ----------
   const SER = window.SERIES || {}, openPaid = !!SER.openPaid, TODAY = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
-  const SL = { "ser.free": "Free", "ser.paid": "Paid", "ser.soon": "Coming soon", "ser.trial": "Free trial", "ser.opens": "Opens {date}", "ser.freeNow": "Free for now", "ser.subSoon": "Subscription coming soon", "ser.freeAll": "Enjoy everything free", "ser.buySeries": "Buy the series", "ser.examSoon": "This test series opens soon", "ser.examSoonCard": "Mock tests, section-wise tests, PYQs and notes for this exam will open here soon.",
-    "ser.buySoon": "Buy now – coming soon", "ser.buyNote": "Online payment is starting soon. Free tests inside are open now.", "ser.validity": "Valid for {days} days" };
+  const SL = { "ser.free": "Free", "ser.paid": "Paid", "ser.soon": "Planned", "ser.trial": "Free trial", "ser.opens": "Opens {date}", "ser.freeNow": "Free for now", "ser.subSoon": "Free for now", "ser.freeAll": "Enjoy everything free", "ser.buySeries": "Buy the series", "ser.examSoon": "The pattern and syllabus are open now", "ser.examSoonCard": "Mock tests, section-wise tests and PYQs of this exam open when its series starts. The Pattern tab has the full exam pattern, and chapter-wise notes are open in Notes.",
+    "ser.buySoon": "Online payment opens later", "ser.buyNote": "Online payment is starting soon. Free tests inside are open now.", "ser.validity": "Valid for {days} days" };
   const L = (k, v) => window.SSCL ? SSCL(k, v) : String(SL[k] || k).replace(/\{(\w+)\}/g, (m, x) => v && v[x] != null ? v[x] : m);
   const SR = (SER.list || []).filter(x => x && !x.hide && (x.exam === ex.id || x.exam === "all")).sort((a, b) => (a.exam === "all") - (b.exam === "all"));
   const fmt = d => { try { return new Date(d + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }); } catch (e) { return d; } };
@@ -147,7 +149,7 @@
     }).join("");
   // section-wise = section-wise + subject-wise + chapter tests, one sub-tab per section
   const secList = testsOf(["Section-wise test", "Subject-wise test", "Chapter test"]), plS = planned("sectional");
-  const secBody = subtabs("sec", [...sectionGroups(secList, "Subject & chapter tests", "s:"), ["s:__soon", "Coming soon", 0, plS], ["s:__topics", "Topic practice", 0, topicHtml]]);
+  const secBody = subtabs("sec", [...sectionGroups(secList, "Subject & chapter tests", "s:"), ["s:__soon", "Planned tests", 0, plS], ["s:__topics", "Topic practice", 0, topicHtml]]);
   const sectional = `
     <div class="sec-head"><h2>${esc(ex.name)} ${esc(tier.name)} – section-wise tests</h2><p>One section, subject or chapter at a time</p></div>
     ${secBody || empty("Section-wise tests")}`;
@@ -168,13 +170,13 @@
   const nlink = it => it.kind === "note" ? "note.html?id=" + encodeURIComponent(it.ref) : it.url || it.ref || "#";
   const secs = [...new Set(EXTRA.map(x => x.it.section || ""))];
   const nrow = c => { const m = NOTEMAP[c.id], own = !(m && !locked(m.st)) && ownLock(NT[c.id]), lk = (m && locked(m.st)) || !!own, st = m && locked(m.st) ? m.st : own, soon = NT[c.id].soon || st === "soon";
-    return `<div class="topic"><span><b>${lk ? "🔒" : "📘"} ${esc(c.title)}</b>${c.sub ? `<span>${esc(c.sub)}</span>` : ""}</span>${soon ? `<span class="pill soon">${esc(L("ser.soon"))}</span>` : lk ? `<a class="btn btn-out" href="subscribe.html">🔒 ${esc(L("ser.buySeries"))}</a>` : `<a class="btn btn-pri" href="note.html?id=${encodeURIComponent(c.id)}">Read notes</a>`}</div>`; };
+    return `<div class="topic"><span><b>${lk ? "🔒" : "📘"} ${esc(c.title)}</b>${c.sub ? `<span>${esc(c.sub)}</span>` : ""}</span>${soon ? `<a class="btn btn-out" href="note.html?id=${encodeURIComponent(c.id)}">See topics</a>` : lk ? `<a class="btn btn-out" href="subscribe.html">🔒 ${esc(L("ser.buySeries"))}</a>` : `<a class="btn btn-pri" href="note.html?id=${encodeURIComponent(c.id)}">Read notes</a>`}</div>`; };
   const extraHtml = secs.map(sec => `${sec ? `<h3 class="grp">${esc(sec)}</h3>` : ""}<div class="topics">${EXTRA.filter(x => (x.it.section || "") === sec).map(({ s, it, st }) => { const lk = locked(st);
       return `<div class="topic"><span><b>${lk ? "🔒" : icon[it.kind] || "•"} ${esc(it.title || "Untitled")}</b>${it.note ? `<span>${esc(it.note)}</span>` : ""}</span>${lk ? badge(st, it, s) : `<a class="btn btn-pri" href="${esc(nlink(it))}"${it.kind === "note" ? "" : ' target="_blank" rel="noopener"'}>Open</a>`}</div>`; }).join("")}</div>`).join("");
   const notes = `
     <div class="sec-head"><h2>${esc(ex.name)} – notes</h2><p>Chapter-wise notes and study material for this exam</p></div>
     ${subtabs("notes", [...SUBN.map(({ sb, ch }) => ["n:" + sb.id, sb.name, ch.length, `<div class="topics">${ch.map(nrow).join("")}</div>`]), ["n:__more", "PDFs & more", EXTRA.length, extraHtml]])
-      || `<div class="card empty"><b>Notes for ${esc(ex.name)} are coming soon.</b><span>New notes appear here as soon as they are published.</span></div>`}`;
+      || `<div class="card empty"><b>Notes for ${esc(ex.name)}</b><span>Chapter-wise notes for all subjects of this exam are in <a href="notes.html">Notes</a>.</span></div>`}`;
 
   const P2 = { pattern, mock, sectional, pyq, notes };
   // this exam's series is Coming soon: students see one card in every tab except the pattern; admins and teachers see everything

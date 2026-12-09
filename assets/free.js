@@ -18,6 +18,8 @@
     return `<div class="fr-tablewrap"><table class="fr-table"><thead><tr>${t.cols.map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${(t.rows || []).map(r => `<tr>${t.cols.map((_, i) => `<td>${esc(r[i] == null ? "" : r[i])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
   };
   const empty = (title, sub) => `<div class="card fr-empty"><b>${esc(title)}</b>${sub ? `<p class="muted">${esc(sub)}</p>` : ""}</div>`;
+  // a page with no content at all: same box, and Google is told not to list the page until content is added
+  const emptyPage = (title, sub) => { if (!document.querySelector('meta[name="robots"]')) { const m = document.createElement("meta"); m.name = "robots"; m.content = "noindex"; document.head.appendChild(m); } return empty(title, sub); };
   const visible = list => (Array.isArray(list) ? list : []).filter(x => x && !x.hide);
   const param = k => new URLSearchParams(location.search).get(k);
   const today = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
@@ -26,7 +28,7 @@
   // ---- quiz player: questions = [{ q, o: [..4], a: index, why }] ----
   function quiz(box, qs, opt = {}) {
     qs = (qs || []).filter(q => q && q.q && Array.isArray(q.o));
-    if (!qs.length) { box.innerHTML = empty("Questions are coming soon."); return; }
+    if (!qs.length) { box.innerHTML = empty("This quiz has no questions yet."); return; }
     const pick = qs.map(() => null);
     const draw = (done) => {
       const right = done ? qs.filter((q, i) => pick[i] === +q.a).length : 0;
@@ -91,5 +93,5 @@
     window.print();
   }
   const pdfBtn = (label) => `<button class="btn btn-out fr-noprint" type="button" onclick="FREE.pdf()">⬇ ${esc(label || "Download PDF")}</button>`;
-  window.FREE = { esc, rich, table, empty, visible, param, today, fmtDate, quiz, pdf, pdfBtn };
+  window.FREE = { emptyPage, esc, rich, table, empty, visible, param, today, fmtDate, quiz, pdf, pdfBtn };
 })();

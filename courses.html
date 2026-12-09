@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1E1B6B"><link rel="apple-touch-icon" href="assets/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Mukta:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="assets/site.css?v=2612091430">
+<link rel="stylesheet" href="assets/site.css?v=2612091640">
 
 <script>document.documentElement.classList.add("no-anim");try{document.documentElement.dataset.read=localStorage.getItem("ssc-read")==="dark"?"dark":"light";document.documentElement.style.setProperty("--scale",localStorage.getItem("ssc-scale")||1)}catch(e){}</script>
 </head>
@@ -36,20 +36,24 @@
 <section><div class="sec-head"><h2>Courses</h2><p>Learn subject by subject, or take a complete course for your exam</p></div>
 <div class="ftabs" id="ftabs" role="group" aria-label="Show"><button type="button" data-f="all" aria-pressed="true" data-l="crs.fAll">All courses</button><button type="button" data-f="full" aria-pressed="false" data-l="crs.fFull">Complete courses</button><button type="button" data-f="subject" aria-pressed="false" data-l="crs.fSubject">Subject courses</button><button type="button" data-f="mine" aria-pressed="false" data-l="crs.fMine">My courses</button></div></section>
 <section data-dyn="1"><div class="cgrid" id="cgrid"></div></section>
+
+<section class="card guide" aria-labelledby="guide-h"><h2 id="guide-h">About the courses</h2><p>A course brings lessons together in order: video lessons, notes, PDFs and tests for one exam or subject. Join a course to keep track of the lessons you have finished.</p>
+<p>All chapter-wise <a href="notes.html">notes</a> and free <a href="series.html">tests</a> are also open outside the courses.</p>
+</section>
 </main>
 <script src="data/subjects.js"></script>
 <script src="data/exams.js"></script>
 <script src="data/courses.js"></script>
 <script src="data/site.js"></script>
-<script src="assets/site.js?v=2612091430"></script>
-<script src="assets/courses.js?v=2612091430"></script>
+<script src="assets/site.js?v=2612091640"></script>
+<script src="assets/courses.js?v=2612091640"></script>
 <script>
 {
 const E=SSC.esc, C=(window.COURSES||[]).filter(c=>!c.hide);
 let f="all", mine=[];
 function draw(){
   const list=C.filter(c=>f==="all"||(f==="mine"?mine.includes(c.id):c.type===f));
-  document.getElementById("cgrid").innerHTML=list.length?list.map(c=>CourseKit.card(c,mine.includes(c.id))).join(""):`<p class="muted">${f==="mine"?"You have not joined a course yet.":"New courses are coming soon."}</p>`;
+  document.getElementById("cgrid").innerHTML=list.length?list.map(c=>CourseKit.card(c,mine.includes(c.id))).join(""):`<p class="muted">${f==="mine"?"You have not joined a course yet.":"No course is open right now. Free notes and tests are open in Notes and Test Series."}</p>`;
 }
 document.getElementById("ftabs").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b)return;f=b.dataset.f;document.querySelectorAll("#ftabs button").forEach(x=>x.setAttribute("aria-pressed",x===b));draw();});
 CourseKit.enrolled().then(l=>{mine=l;draw();});draw();

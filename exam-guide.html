@@ -9,31 +9,35 @@
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1E1B6B"><link rel="apple-touch-icon" href="assets/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Mukta:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="assets/site.css?v=2612091430">
+<link rel="stylesheet" href="assets/site.css?v=2612091640">
 
 <script>document.documentElement.classList.add("no-anim");try{document.documentElement.dataset.read=localStorage.getItem("ssc-read")==="dark"?"dark":"light";document.documentElement.style.setProperty("--scale",localStorage.getItem("ssc-scale")||1)}catch(e){}</script>
 </head>
 <body data-page="free" data-title="Exam guides">
 <main id="content" class="content">
 <div id="box"></div>
+
+<section class="card guide" aria-labelledby="guide-h"><h2 id="guide-h">About the exam guides</h2><p>Each guide explains one exam in simple words: who can apply, age and qualification, posts and salary, the pattern of each tier, the syllabus and how selection is made.</p>
+<p>The guides are made from the official notices of the Staff Selection Commission. Rules can change in a new notice, so always confirm with the latest notice on <a href="https://ssc.gov.in" rel="noopener">ssc.gov.in</a>.</p>
+</section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
 <script src="data/guides.js"></script>
 <script src="data/exams.js"></script>
 <script src="data/site.js"></script>
-<script src="assets/site.js?v=2612091430"></script>
-<script src="assets/free.js?v=2612091430"></script>
+<script src="assets/site.js?v=2612091640"></script>
+<script src="assets/free.js?v=2612091640"></script>
 <script>
 {
 const F=FREE, E=F.esc, G=F.visible(window.GUIDES), id=F.param("e"), box=document.getElementById("box");
 if(!id){ box.innerHTML=`<section class="card"><div class="sec-head"><h2>Exam guides</h2><p>Everything about each exam in one place</p></div></section>`+
-  (G.length?`<div class="fr-grid" style="margin-top:14px">${G.map(g=>`<a class="card fr-card" href="?e=${encodeURIComponent(g.id)}"><span class="k">${E(g.short||"Guide")}</span><b>${E(g.name)}</b><span class="muted">${E(g.intro||"")}</span></a>`).join("")}</div>`:F.empty("Exam guides are coming soon."));}
+  (G.length?`<div class="fr-grid" style="margin-top:14px">${G.map(g=>`<a class="card fr-card" href="?e=${encodeURIComponent(g.id)}"><span class="k">${E(g.short||"Guide")}</span><b>${E(g.name)}</b><span class="muted">${E(g.intro||"")}</span></a>`).join("")}</div>`:F.emptyPage("No exam guide is published right now."));}
 else { const g=G.find(x=>x.id===id);
   if(!g) box.innerHTML=F.empty("This guide was not found.","Go back to all exam guides.");
   else { document.title=g.name+" – Exam guide – SSCAspirants_Official"; const T=(g.tabs||[]).filter(t=>t&&t.t);
     box.innerHTML=`<section class="card"><p style="margin:0 0 6px;display:flex;gap:10px;align-items:center;flex-wrap:wrap" class="fr-noprint"><a href="exam-guide.html">← All exam guides</a> <button class="btn btn-out" type="button" id="gpdf">⬇ Download full guide (PDF)</button></p><div class="sec-head" style="display:block"><h2>${E(g.name)}</h2><p>${E(g.intro||"")}</p></div>
       <div class="fr-tabs" role="tablist">${T.map((t,i)=>`<button type="button" role="tab" data-i="${i}" aria-selected="${i===0}">${E(t.t)}</button>`).join("")}</div><div class="fr-rich" id="tab"></div></section>`;
-    const show=i=>{box.querySelectorAll(".fr-tabs button").forEach((b,k)=>b.setAttribute("aria-selected",k===i));document.getElementById("tab").innerHTML=T[i]?F.rich(T[i].html):F.empty("Coming soon.");};
+    const show=i=>{box.querySelectorAll(".fr-tabs button").forEach((b,k)=>b.setAttribute("aria-selected",k===i));document.getElementById("tab").innerHTML=T[i]?F.rich(T[i].html):F.empty("This part of the guide is not written yet.","Check the official notice of the exam on ssc.gov.in.");};
     box.querySelector(".fr-tabs").onclick=e=>{const b=e.target.closest("[data-i]");if(b)show(+b.dataset.i);}; show(0);
     document.getElementById("gpdf").onclick=()=>{const tb=document.getElementById("tab"), keep=tb.innerHTML; tb.innerHTML=T.map(t=>`<h2>${E(t.t)}</h2>${F.rich(t.html)}`).join(""); F.pdf(); setTimeout(()=>{tb.innerHTML=keep;},500);}; } }
 }

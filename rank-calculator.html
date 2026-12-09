@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1E1B6B"><link rel="apple-touch-icon" href="assets/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Mukta:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="assets/site.css?v=2612091430">
+<link rel="stylesheet" href="assets/site.css?v=2612091640">
 
 <script>document.documentElement.classList.add("no-anim");try{document.documentElement.dataset.read=localStorage.getItem("ssc-read")==="dark"?"dark":"light";document.documentElement.style.setProperty("--scale",localStorage.getItem("ssc-scale")||1)}catch(e){}</script>
 </head>
@@ -56,10 +56,14 @@
   <div style="margin-top:14px"><button class="btn btn-pri" type="button" id="rGo">Calculate my marks &amp; rank</button></div>
 </section>
 <div id="rOut" data-dyn="1"></div>
+
+<section class="card guide" aria-labelledby="guide-h"><h2 id="guide-h">How the rank calculator works</h2><p>After SSC releases the answer key of an exam, you can check your answers and work out your score with the exam's marking scheme – marks for each right answer, minus the negative marks for each wrong answer.</p>
+<p>Compare your score with past <a href="cutoffs.html">cut-offs</a> of your category to see where you stand. The final marks are the normalised marks published by SSC.</p>
+</section>
 </main>
 <script src="data/exams.js"></script>
 <script src="data/site.js"></script>
-<script src="assets/site.js?v=2612091430"></script>
+<script src="assets/site.js?v=2612091640"></script>
 <script>
 {
 const $=id=>document.getElementById(id), E=SSC.esc, EX=(window.EXAMS||[]).filter(e=>!e.hide);

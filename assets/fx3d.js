@@ -56,7 +56,7 @@
     const kinds = (Array.isArray(C.bg[bgSet]) ? C.bg[bgSet] : DEF.bg[bgSet]).filter(k => D[k]);
     if (!kinds.length) return;
     const cols = [css("--pri") || "#4F3BD9", css("--gold") || "#FF7A1A", "#138808", "#FF9933", "#0E6BA8", "#B8456F"];
-    const n = Math.round(Math.min(44, Math.max(16, W * H / 30000)) * (kind === "note" ? .6 : 1));
+    const n = Math.round(Math.min(28, Math.max(12, W * H / 42000)) * (kind === "note" ? .6 : 1));
     function rr(x, y, w, h, r) { cx.beginPath(); if (cx.roundRect) cx.roundRect(x, y, w, h, r); else cx.rect(x, y, w, h); }
     function txt(p, t, s) { cx.fillStyle = p.c; cx.font = `800 ${s}px "Plus Jakarta Sans","Mukta",sans-serif`; cx.textAlign = "center"; cx.textBaseline = "middle"; cx.fillText(t, 0, 0); }
     P = Array.from({ length: n }, () => { const z = .35 + Math.random() * .65, k = kinds[Math.floor(Math.random() * kinds.length)];
@@ -66,7 +66,8 @@
     let mx = 0, my = 0; if (fx.depth) addEventListener("mousemove", e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; }, { passive: true });
     const ST = { light: .18, medium: .28, strong: .4 }[C.bg.strength] || .28, t0 = performance.now();
     const flat = { glyph: 1, qmark: 1, bubble: 1, clock: 1, timer: 1, calendar: 1 };
-    (function frame(now) { requestAnimationFrame(frame); if (document.hidden) return; const t = (now - t0) / 1000 * SPEED;
+    let lastF = 0;
+    (function frame(now) { requestAnimationFrame(frame); if (document.hidden || now - lastF < 33) return; lastF = now; const t = (now - t0) / 1000 * SPEED;
       cx.clearRect(0, 0, W, H); const dark = root.dataset.read === "dark", base = (dark ? ST + .08 : ST) * (kind === "note" ? .7 : 1), sy = fx.depth ? scrollY : 0;
       for (const p of P) { p.y += p.vy; p.r += p.vr; p.fl += p.vf; if (p.y < -60) { p.y = H + 60; p.x = Math.random() * W; }
         const px = p.x + Math.sin(t * .5 + p.sw) * p.sa + mx * 40 * p.z, py = ((p.y - sy * .25 * p.z) % (H + 120) + H + 120) % (H + 120) - 60 + my * 30 * p.z;
@@ -126,20 +127,21 @@
     document.addEventListener("pointerleave", () => { if (cur) cur.classList.remove("fx-on"); cur = null; });
   }
   // magnet
-  if (fx.magnet && fine) document.addEventListener("pointermove", e => {
-    $$(".fx-mag").forEach(m => { const r = m.getBoundingClientRect(); if (!r.width) return; const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2), d = Math.hypot(dx, dy);
+  let magRaf = 0, magEv = null;
+  if (fx.magnet && fine) document.addEventListener("pointermove", e => { magEv = e; if (magRaf) return; magRaf = requestAnimationFrame(() => { magRaf = 0; const e = magEv;
+    $$(".fx-mag").forEach(m => { const r = m.getBoundingClientRect(); if (!r.width || r.bottom < 0 || r.top > innerHeight || Math.abs(e.clientY - r.top) > 300) { if (m.style.transform) m.style.transform = ""; return; } const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2), d = Math.hypot(dx, dy);
       if (d > 130) { if (m.style.transform) m.style.transform = ""; return; } const k = 1 - d / 130;
-      m.style.transform = `translate(${(dx * .22 * k).toFixed(1)}px,${(dy * .28 * k).toFixed(1)}px) perspective(300px) rotateY(${(dx * .1 * k).toFixed(1)}deg) rotateX(${(-dy * .14 * k).toFixed(1)}deg)`; }); }, { passive: true });
+      m.style.transform = `translate(${(dx * .22 * k).toFixed(1)}px,${(dy * .28 * k).toFixed(1)}px) perspective(300px) rotateY(${(dx * .1 * k).toFixed(1)}deg) rotateX(${(-dy * .14 * k).toFixed(1)}deg)`; }); }); }, { passive: true });
 
   // 5 burst
   function burst(x, y) { const K = ["s", "c", "k", "o"]; for (let i = 0; i < 14; i++) { const p = document.createElement("i"), a = i / 14 * Math.PI * 2 + Math.random() * .4, d = 70 + Math.random() * 70;
     p.className = "fx-pt " + K[i % 4]; p.style.left = x + "px"; p.style.top = y + "px"; p.style.setProperty("--dx", Math.cos(a) * d * 1.3 + "px"); p.style.setProperty("--dy", Math.sin(a) * d - 30 + "px"); p.style.setProperty("--r", (Math.random() * 540 - 270) + "deg");
     document.body.appendChild(p); setTimeout(() => p.remove(), 1100); } }
   // 4 fly out: the clicked card grows to the whole screen, then the next page opens
-  function fly(src, href) { const r = src.getBoundingClientRect(), c = document.createElement("div"); c.className = "fx-fly";
+  function fly(src) { const r = src.getBoundingClientRect(), c = document.createElement("div"); c.className = "fx-fly";
     Object.assign(c.style, { left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px" }); document.body.appendChild(c);
     requestAnimationFrame(() => Object.assign(c.style, { left: "0px", top: "0px", width: innerWidth + "px", height: innerHeight + "px", borderRadius: "0px", opacity: ".0", transform: "perspective(800px) translateZ(120px)" }));
-    setTimeout(() => { location.href = href; }, 300); setTimeout(() => c.remove(), 1500); }
+    setTimeout(() => c.remove(), 900); }
   const internal = a => a && a.href && !a.target && !a.hasAttribute("download") && a.origin === location.origin && !/^(mailto|tel|javascript):/i.test(a.getAttribute("href") || "")
     && !(a.pathname === location.pathname && a.hash) && !/\/(test|solutions)(\.html)?$/.test(a.pathname);
   document.addEventListener("click", e => {
@@ -150,16 +152,16 @@
     if (fc && (!t.closest("a,button,input,select,label") || t.closest(".fx-flip-hint"))) { e.preventDefault(); flip(fc); return; }
     const a = t.closest("a"), btn = t.closest(".btn-pri,.btn-gold,.ig .btn,.jgo");
     // 5 burst on main buttons (Start test, Read notes, Follow…)
-    if (fx.burst && btn) { burst(e.clientX, e.clientY); if (a && internal(a)) { e.preventDefault(); setTimeout(() => { location.href = a.href; }, 280); } return; }
+    if (fx.burst && btn) { burst(e.clientX, e.clientY); return; }
     // 1 float: exam tiles lift and float, then open
     const ex = fx.float && t.closest(".exam,.quick,.ex-tile");
-    if (ex) { restart(ex, "fx-float"); if (a && internal(a)) { e.preventDefault(); setTimeout(() => { location.href = a.href; }, 420); } return; }
+    if (ex) { restart(ex, "fx-float"); return; }
     // 3 press and pop
     const pr = fx.press && t.closest(".side-link,.news a,.news .item,.chip,.why .card,.notice-bar a");
     if (pr) restart(pr, "fx-press");
     // 4 fly out on cards and menu links that open another page
     if (fx.fly && a && internal(a)) { const src = a.closest(".card,.ccard,.lt-card,.sr-card,.jobs-btn") || (a.classList.contains("side-link") ? a : null);
-      if (src) { e.preventDefault(); fly(src, a.href); } }
+      if (src) fly(src); }
   });
 
   // 2 flip: back of a test card = its pattern
@@ -232,7 +234,9 @@
     const img = box.querySelector("img"), src = okImg(C.coinImg) ? C.coinImg : (img ? img.getAttribute("src") : "assets/logo.png");
     const fallback = () => { if (img) { img.src = src; img.classList.add("fx-spin"); } };
     const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"; s.async = true;
-    s.onerror = fallback; s.onload = () => { try { scene3d(box, img, src); } catch (e) { fallback(); } }; document.head.appendChild(s);
+    s.onerror = fallback; s.onload = () => { try { scene3d(box, img, src); } catch (e) { fallback(); } };
+    const go = () => (window.requestIdleCallback || (f => setTimeout(f, 300)))(() => document.head.appendChild(s), { timeout: 2500 });
+    if (document.readyState === "complete") go(); else addEventListener("load", go, { once: true });
   }
   function scene3d(box, img, src) {
     const T = window.THREE; let R; try { R = new T.WebGLRenderer({ antialias: true, alpha: true }); } catch (e) { throw e; }
@@ -291,6 +295,6 @@
   const run = () => { tag(); watch(); };
   background(); hero(); unfold(); numbers(); run();
   // pages draw their cards with scripts – pick up new ones as they appear
-  let pend = 0; new MutationObserver(() => { if (pend) return; pend = setTimeout(() => { pend = 0; run(); }, 250); }).observe(document.querySelector("main") || document.body, { childList: true, subtree: true });
+  let pend = 0; new MutationObserver(() => { if (pend) return; pend = setTimeout(() => { pend = 0; (window.requestIdleCallback || setTimeout)(run); }, 700); }).observe(document.querySelector("main") || document.body, { childList: true, subtree: true });
   addEventListener("load", run);
 })();

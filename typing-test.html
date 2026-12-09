@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1E1B6B"><link rel="apple-touch-icon" href="assets/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Mukta:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="assets/site.css?v=2612091430">
+<link rel="stylesheet" href="assets/site.css?v=2612091640">
 
 <script>document.documentElement.classList.add("no-anim");try{document.documentElement.dataset.read=localStorage.getItem("ssc-read")==="dark"?"dark":"light";document.documentElement.style.setProperty("--scale",localStorage.getItem("ssc-scale")||1)}catch(e){}</script>
 </head>
@@ -28,14 +28,19 @@
 <div class="tp-text" id="ttext"></div>
 <textarea id="tin" placeholder="Press Start, then type the passage here…" disabled spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
 <div id="tres" style="margin-top:14px"></div></section>
+
+<section class="card guide" aria-labelledby="guide-h"><h2 id="guide-h">Typing and skill tests in SSC</h2><p>Some SSC posts have a skill test after the written exam. In CHSL, posts like LDC and JSA have a typing test (35 words per minute in English or 30 words per minute in Hindi), and Data Entry Operator posts have a Data Entry Speed Test of 8,000 key depressions per hour. Some CGL posts also have a data entry test.</p>
+<ul><li>Type the passage exactly – mistakes reduce your net speed.</li><li>Practise every day for 15 to 20 minutes, first for accuracy, then for speed.</li></ul>
+<p>The exact rules for your post are in the official notice on <a href="https://ssc.gov.in" rel="noopener">ssc.gov.in</a>.</p>
+</section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
 <script src="data/typing.js"></script>
 <script src="data/series.js"></script>
 <script src="data/exams.js"></script>
 <script src="data/site.js"></script>
-<script src="assets/site.js?v=2612091430"></script>
-<script src="assets/free.js?v=2612091430"></script>
+<script src="assets/site.js?v=2612091640"></script>
+<script src="assets/free.js?v=2612091640"></script>
 <script>
 {
 const F=FREE, E=F.esc, P=F.visible(window.TYPING), $=id=>document.getElementById(id);
@@ -43,11 +48,11 @@ let cur=null, t0=0, timer=null, left=0;
 // a passage marked Paid / Coming soon (Admin → Free pages → Typing test) comes without its text from the server
 const openPaid=!!(window.SERIES||{}).openPaid, lockOf=p=>p.locked||(p.access==="soon"?"soon":p.access==="paid"&&!openPaid?"paid":"");
 const LVN={easy:"Easy",moderate:"Moderate",hard:"Hard"}, words=t=>String(t||"").split(/\s+/).filter(Boolean).length;
-function list(){const lv=$("tlv").value, L=P.filter(p=>(p.lang||"en")===$("tl").value&&(!lv||(p.level||"")===lv)); $("tpsg").innerHTML=L.length?L.map(p=>`<option value="${E(p.id)}">${lockOf(p)?"🔒 ":""}${E(p.title)} – ${lockOf(p)==="soon"?"coming soon":lockOf(p)?"paid":words(p.text)+" words, "+E(p.minutes||10)+" min"}${p.level&&!lv&&!/^(easy|moderate|hard)/i.test(p.title)?" · "+LVN[p.level]:""}</option>`).join(""):`<option value="">No passage yet</option>`;
+function list(){const lv=$("tlv").value, L=P.filter(p=>(p.lang||"en")===$("tl").value&&(!lv||(p.level||"")===lv)); $("tpsg").innerHTML=L.length?L.map(p=>`<option value="${E(p.id)}">${lockOf(p)?"🔒 ":""}${E(p.title)} – ${lockOf(p)==="soon"?"planned":lockOf(p)?"paid":words(p.text)+" words, "+E(p.minutes||10)+" min"}${p.level&&!lv&&!/^(easy|moderate|hard)/i.test(p.title)?" · "+LVN[p.level]:""}</option>`).join(""):`<option value="">No passage yet</option>`;
   $("thint").textContent=$("tl").value==="hi"?"Hindi typing: use your computer's Hindi keyboard (Inscript, Remington or phonetic), as allowed in your exam.":"Type exactly as shown – capital letters and punctuation count."; pickP();}
 function pickP(){cur=P.find(p=>p.id===$("tpsg").value)||null; const h=$("thint"); h.textContent=h.textContent.replace(/ Press Enter.*$/,"")+(cur&&cur.text.includes("\n")?" Press Enter where a new line starts.":""); reset();}
-function paint(){if(cur&&lockOf(cur)){const pd=lockOf(cur)==="paid"; $("ttext").innerHTML=`<div style="text-align:center;padding:18px 6px"><div style="font-size:2rem">${pd?"🔒":"⏳"}</div><b>${E(cur.title)}</b><p class="muted" style="margin:6px 0 12px">${pd?"This typing test is part of the paid subscription.":"This typing test is coming soon."}</p>${pd?`<a class="btn btn-pri" href="subscribe.html">See subscription plans</a>`:""}</div>`; $("tstart").disabled=true; return;}
-  const tx=cur?cur.text:"", ty=$("tin").value; let h=""; for(let i=0;i<tx.length;i++){const c=E(tx[i]); h+=i<ty.length?(ty[i]===tx[i]?`<span class="ok">${c}</span>`:`<span class="bad">${c}</span>`):i===ty.length?`<span class="cur">${c}</span>`:c;} $("ttext").innerHTML=h||F.empty("Typing passages are coming soon.");
+function paint(){if(cur&&lockOf(cur)){const pd=lockOf(cur)==="paid"; $("ttext").innerHTML=`<div style="text-align:center;padding:18px 6px"><div style="font-size:2rem">${pd?"🔒":"⏳"}</div><b>${E(cur.title)}</b><p class="muted" style="margin:6px 0 12px">${pd?"This typing test is part of the paid subscription.":"This typing passage opens later."}</p>${pd?`<a class="btn btn-pri" href="subscribe.html">See subscription plans</a>`:""}</div>`; $("tstart").disabled=true; return;}
+  const tx=cur?cur.text:"", ty=$("tin").value; let h=""; for(let i=0;i<tx.length;i++){const c=E(tx[i]); h+=i<ty.length?(ty[i]===tx[i]?`<span class="ok">${c}</span>`:`<span class="bad">${c}</span>`):i===ty.length?`<span class="cur">${c}</span>`:c;} $("ttext").innerHTML=h||F.empty("No typing passage is added for this language yet.");
   const c=$("ttext").querySelector(".cur"); if(c) c.scrollIntoView({block:"nearest"});}
 const clock=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,"0")}`;
 function reset(){clearInterval(timer); timer=null; $("tin").value=""; $("tin").disabled=true; $("tres").innerHTML=""; left=(+((cur||{}).minutes)||10)*60; $("tclock").textContent=clock(left); $("tstart").disabled=!cur||!!lockOf(cur); paint();}

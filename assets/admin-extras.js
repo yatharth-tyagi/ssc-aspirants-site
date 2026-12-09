@@ -216,7 +216,7 @@
   function webTabs() {
     const web = document.querySelector('section[data-p="website"]'); if (!web) return;
     const G = [["look", "🎨 Look", /Colours|watermark|Notes page|3D look/i], ["texts", "✏️ Texts & notice", /Notice bar|Texts & labels/i], ["menu", "🧭 Menu & pages", /Menu, name|Edit any page/i],
-      ["exams", "📚 Exams & subjects", /^Exams$|Subjects and chapters|Topic lists/i], ["home", "🏠 Home & tools", /Home page|Calculation booster|^Practice$/i], ["students", "👥 Students & alerts", /Student accounts|Join \/ notify/i]];
+      ["exams", "📚 Exams & subjects", /^Exams$|Subjects and chapters|Topic lists/i], ["home", "🏠 Home & tools", /Home page|Calculation booster|^Practice$/i], ["students", "👥 Students & alerts", /Student accounts|Join \/ notify/i], ["ads", "💰 Ads", /^Ads \(Google/i]];
     const cards = [...web.children].filter(c => c.classList.contains("card"));
     cards.forEach(c => { const h = (c.querySelector(".sec-head h2") || {}).textContent || ""; const g = G.find(x => x[2].test(h.trim())); c.dataset.wg = g ? g[0] : "menu"; });
     let bar = web.querySelector(".wtabs");
@@ -230,7 +230,7 @@
   }
 
   function init() {
-    notice(); labels(); theme(); wmark(); notesPage(); accounts(); joinBtns(); if (window.Admin3D) Admin3D.init(); glance(); doubts();
+    notice(); labels(); theme(); wmark(); notesPage(); accounts(); joinBtns(); if (window.Admin3D) Admin3D.init(); if (window.AdminAds) AdminAds.init(); glance(); doubts();
     webTabs();
     if (init.done) return; init.done = true;
     $("dbF").addEventListener("click", e => { const b = e.target.closest("[data-s]"); if (!b) return; dbStatus = b.dataset.s;
