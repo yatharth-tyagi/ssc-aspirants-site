@@ -30,6 +30,10 @@ const SCHEDULED = { "/data/tests.js": "TESTS", "/data/notes.js": "NOTES", "/data
 // notes marked Free in full, every other note only as a short preview, and only tests marked Free.
 const GUEST_PAGES = [/^\/(note|test|solutions)(\.html)?\/?$/, /^\/assets\/uploads\/[^/]+\.(png|jpe?g|gif|webp)$/i, /^\/assets\/uploads\/note-[^/]+\.pdf$/i]; // pictures used inside free notes and tests, and chapter PDFs
 const GUEST_DATA = { "/data/notes.js": "NOTES", "/data/tests.js": "TESTS", "/data/subjects.js": "SUBJECTS" };
+// With student accounts ON, visitors (and Google) can still VIEW these pages, so they stay in Google search.
+// Login is asked only when a student does something that needs an account. These are NOT in OPEN on purpose:
+// they still go through the locks further down (paid course lessons hidden, scheduled live tests hidden).
+const GUEST_VIEW = [/^\/(exam|notes|courses|live-tests|rank-calculator|ssc-[\w-]+|delhi-police-[\w-]+)(\.html)?\/?$/, /^\/data\/(topics|live-tests|courses)\.js$/];
 const ADMIN = [...ADMIN_FILES, /^\/admin(\.html)?\/?$/, /^\/admin-team(\.html)?\/?$/, /^\/slide-editor(\.html)?\/?$/, /^\/anim-editor(\.html)?\/?$/, /^\/docs-editor(\.html)?\/?$/, /^\/api\/admin\//, /^\/api\/gh\//];
 
 const page = (title, text, status) => new Response(
@@ -122,7 +126,7 @@ async function handle(context) {
       if (/^\/data\/anims\/[\w-]+\.json$/.test(path) && await freeDeck(env, url, path, "anim")) return noStore(await next());
       if (GUEST_PAGES.some(r => r.test(path))) return noStore(await next());
     }
-    if (!user && !admin && !off) return isApi ? json({ error: "Please log in" }, 401) : go(url, "/login?next=" + encodeURIComponent(path + url.search));
+    if (!user && !admin && !off && !(!isApi && GUEST_VIEW.some(r => r.test(path)))) return isApi ? json({ error: "Please log in" }, 401) : go(url, "/login?next=" + encodeURIComponent(path + url.search));
     context.data.user = user;
   }
   context.data.admin = admin;
