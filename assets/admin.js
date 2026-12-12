@@ -242,34 +242,69 @@
       `<button type="button" class="nb-exam" data-nbex="${E(x.id)}"><span class="ic" style="background:${E(x.color || "var(--pri)")}">${E(x.short || x.name)}</span><span><b>${E(x.name)}</b><small>${subsForExam(x).length} subjects · ${E(x.level || "")}</small></span></button>`).join("")}</div>`
       + (list.length ? "" : `<div class="mt-empty">No subject is given to you yet. Ask the owner.</div>`);
   }
-  let nbNewGroup = "";
+  let nbNewGroup = "", nbGrp = null; // nbGrp: sub-subject open in the Notes tab ("_other" = chapters without one)
+  const nbGroups = s => window.SSCGroups ? SSCGroups(s) : [{ g: null, chapters: s.chapters }];
   function nbSubjects() {
     const ex = exOf(nbExam); if (!ex) return nbExams();
-    const subs = subsForExam(ex); if (!subs.some(s => s.id === nbSub)) nbSub = (subs[0] || {}).id;
+    const subs = subsForExam(ex); if (!subs.some(s => s.id === nbSub)) { nbSub = (subs[0] || {}).id; nbGrp = null; }
     $("nbCrumb").innerHTML = crumb([["Notes", "exams"]]) + ` <span>›</span> <label class="nb-exsel">Exam <select id="nbExSel">${D.EXAMS.filter(x => !x.hide && subsForExam(x).length).map(x => `<option value="${E(x.id)}"${x.id === ex.id ? " selected" : ""}>${E(x.name)}</option>`).join("")}</select></label>`;
-    setTimeout(() => { const sel = $("nbExSel"); if (sel) sel.onchange = () => { nbExam = sel.value; try { localStorage.setItem("ssc-admin-nbexam", nbExam); } catch (er) {} nbSub = null; nbSubjects(); }; });
-    const s = subs.find(x => x.id === nbSub); if (!s) { $("nbBody").innerHTML = ""; return; }
-    const ready = c => !!D.NOTES[c.id], n = s.chapters.filter(ready).length;
-    $("nbBody").innerHTML = `<div class="notes-wrap"><nav class="card nb-subs" aria-label="Subjects">${subs.map(x => `<button type="button" data-nbsub="${E(x.id)}" aria-pressed="${x.id === nbSub}">${E(x.name)}<span>${E(x.hi || "")}</span><span>${x.chapters.filter(ready).length} of ${x.chapters.length} ready</span></button>`).join("")}</nav>
-      <div class="nb-chaps" id="nbChaps"><div class="sec-head" style="margin:0;display:block"><h2>${E(s.name)}</h2><p style="margin:2px 0 0">${n} of ${s.chapters.length} chapters ready · <span class="muted">drag ⋮⋮ or use ▲ ▼ to change the order</span></p></div>
-      ${(window.SSCGroups ? SSCGroups(s) : [{ g: null, chapters: s.chapters }]).map(({ g, chapters }) => { const list = chapters.map(c => ({ c, i: s.chapters.indexOf(c) }));
-        return (g ? `<h3 style="font:700 1.02rem var(--fh);margin:14px 0 6px">${E(g.name)} <span class="muted" style="font:500 .85rem var(--fb)">${chapters.length} chapters</span></h3>` : "") + list.map(({ c, i }) => { const r = ready(c), tags = r ? (D.NOTES[c.id].exams || []).join(", ") : "";
-        return `<div class="row" draggable="true" data-nbrow="${i}"><span class="mv" title="Drag to move, or use the arrows"><button type="button" class="mvb" data-nbmv="-1" aria-label="Move up"${i ? "" : " disabled"}>▲</button><span class="grip" aria-hidden="true">⋮⋮</span><button type="button" class="mvb" data-nbmv="1" aria-label="Move down"${i < s.chapters.length - 1 ? "" : " disabled"}>▼</button></span><span class="num">${String(i + 1).padStart(2, "0")}</span><span class="t"><b>${E(c.title)}</b><span>${E(c.sub || "")}</span>${tags ? `<span class="tags">For: ${E(tags)}</span>` : ""}</span>
-        <span class="act">${r ? `<span class="pill ok">Published</span><a class="btn btn-out btn-sm" href="note.html?id=${encodeURIComponent(c.id)}" target="_blank" rel="noopener">👁 Student view</a><button class="btn btn-pri btn-sm" type="button" data-nbch="${E(c.id)}">✎ Edit</button>`
-          : `<span class="pill soon">Coming soon</span><button class="btn btn-pri btn-sm" type="button" data-nbch="${E(c.id)}">✎ Write notes</button>`}</span></div>`; }).join("") +
-          (g && g.id !== "_other" ? `<button type="button" class="nb-new" data-nbch="__new" data-nbgrp="${E(g.id)}">＋ Add a chapter to ${E(g.name)}</button>` : ""); }).join("")}
-      ${(s.groups || []).length ? "" : `<button type="button" class="nb-new" data-nbch="__new">＋ Add a new chapter to ${E(s.name)}</button>`}</div></div>`;
+    setTimeout(() => { const sel = $("nbExSel"); if (sel) sel.onchange = () => { nbExam = sel.value; try { localStorage.setItem("ssc-admin-nbexam", nbExam); } catch (er) {} nbSub = null; nbGrp = null; nbSubjects(); }; });
+    const owner = !isTeacher(), addSub = owner ? `<button type="button" class="nb-new" data-nbadd="subject">＋ Add subject</button>` : "";
+    const side = `<nav class="card nb-subs" aria-label="Subjects">${subs.map(x => `<button type="button" data-nbsub="${E(x.id)}" aria-pressed="${x.id === nbSub}">${E(x.name)}<span>${E(x.hi || "")}</span><span>${x.chapters.filter(c => !!D.NOTES[c.id]).length} of ${x.chapters.length} ready${(x.groups || []).length ? ` · ${x.groups.length} sub-subject${x.groups.length > 1 ? "s" : ""}` : ""}</span></button>`).join("")}${addSub}</nav>`;
+    const s = subs.find(x => x.id === nbSub); if (!s) { $("nbBody").innerHTML = `<div class="notes-wrap">${side}</div>`; return; }
+    const ready = c => !!D.NOTES[c.id], n = s.chapters.filter(ready).length, GR = nbGroups(s), hasG = !!GR[0].g;
+    if (!hasG || !GR.some(x => x.g.id === nbGrp)) nbGrp = null;
+    const addGrp = owner ? `<button type="button" class="nb-new" data-nbadd="group">＋ Add sub-subject to ${E(s.name)}</button>` : "";
+    let body;
+    if (hasG && !nbGrp) {
+      // subject with sub-subjects: show them first; picking one shows its chapters
+      body = `<div class="sec-head" style="margin:0;display:block"><h2>${E(s.name)}</h2><p style="margin:2px 0 0">${(s.groups || []).length} sub-subject${(s.groups || []).length > 1 ? "s" : ""} · ${n} of ${s.chapters.length} chapters ready · <span class="muted">choose a sub-subject to see its chapters</span></p></div>
+        <div class="nb-exams">${GR.map(({ g, chapters }) => `<button type="button" class="nb-exam" data-nbgopen="${E(g.id)}"><span class="ic" style="background:${E(g.id === "_other" ? "#8A8FA3" : (s.icolor || "var(--pri)"))}">${chapters.length}</span><span><b>${E(g.name)}</b>${g.hi ? `<small>${E(g.hi)}</small><br>` : ""}<small>${chapters.filter(ready).length} of ${chapters.length} chapters ready</small></span></button>`).join("")}</div>${addGrp}`;
+    } else {
+      const grp = hasG ? GR.find(x => x.g.id === nbGrp) : GR[0], list = grp.chapters.map(c => ({ c, i: s.chapters.indexOf(c) })), g = grp.g, nr = grp.chapters.filter(ready).length;
+      const moveTo = c => hasG ? `<select data-nbmvg aria-label="Sub-subject of this chapter" title="Sub-subject of this chapter" style="min-height:32px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:.85rem;padding:0 6px">${(s.groups || []).map(x => `<option value="${E(x.id)}"${c.group === x.id ? " selected" : ""}>${E(x.name)}</option>`).join("")}<option value=""${(s.groups || []).some(x => x.id === c.group) ? "" : " selected"}>Other chapters</option></select>` : "";
+      body = (g ? `<nav class="nb-crumb" style="margin:0"><button type="button" data-nbgopen="">← ${E(s.name)}: all sub-subjects</button></nav>` : "") +
+        `<div class="sec-head" style="margin:0;display:block"><h2>${E(s.name)}${g ? ` <span>›</span> ${E(g.name)}` : ""}</h2><p style="margin:2px 0 0">${nr} of ${grp.chapters.length} chapters ready · <span class="muted">drag ⋮⋮ or use ▲ ▼ to change the order</span></p></div>` +
+        list.map(({ c, i }, k) => { const r = ready(c), tags = r ? (D.NOTES[c.id].exams || []).join(", ") : "", up = k ? list[k - 1].i : -1, dn = k < list.length - 1 ? list[k + 1].i : -1;
+          return `<div class="row" draggable="true" data-nbrow="${i}"><span class="mv" title="Drag to move, or use the arrows"><button type="button" class="mvb" data-nbmv="${up}" aria-label="Move up"${up < 0 ? " disabled" : ""}>▲</button><span class="grip" aria-hidden="true">⋮⋮</span><button type="button" class="mvb" data-nbmv="${dn}" aria-label="Move down"${dn < 0 ? " disabled" : ""}>▼</button></span><span class="num">${String(k + 1).padStart(2, "0")}</span><span class="t"><b>${E(c.title)}</b><span>${E(c.sub || "")}</span>${tags ? `<span class="tags">For: ${E(tags)}</span>` : ""}</span>
+          <span class="act">${moveTo(c)}${r ? `<span class="pill ok">Published</span><a class="btn btn-out btn-sm" href="note.html?id=${encodeURIComponent(c.id)}" target="_blank" rel="noopener">👁 Student view</a><button class="btn btn-pri btn-sm" type="button" data-nbch="${E(c.id)}">✎ Edit</button>`
+            : `<span class="pill soon">Coming soon</span><button class="btn btn-pri btn-sm" type="button" data-nbch="${E(c.id)}">✎ Write notes</button>`}</span></div>`; }).join("") +
+        (list.length ? "" : `<div class="mt-empty">No chapters here yet.</div>`) +
+        `<button type="button" class="nb-new" data-nbch="__new"${g && g.id !== "_other" ? ` data-nbgrp="${E(g.id)}"` : ""}>＋ Add a chapter to ${E(g && g.id !== "_other" ? g.name : s.name)}</button>` + (hasG ? "" : addGrp);
+    }
+    $("nbBody").innerHTML = `<div class="notes-wrap">${side}<div class="nb-chaps" id="nbChaps">${body}</div></div>`;
   }
-  // ---- chapter order: ▲ ▼ or drag; saved at once (students see the new order in about a minute) ----
+  // ---- add a subject / sub-subject, or move a chapter to another sub-subject: saved at once ----
   let nbSaving = Promise.resolve();
+  const nbSave = (done, undo) => { say("Saving…", "info", true);
+    nbSaving = nbSaving.then(() => save("SUBJECTS")).then(() => { say(done + " Live in about a minute.", "ok"); try { fillSubjects(); } catch (er) {} try { if ($("wSubs") && $("wSubs").innerHTML) drawSubs(); } catch (er) {} })
+      .catch(er => { if (undo) undo(); nbSubjects(); say("Could not save: " + er.message, "err"); }); };
+  const askNames = (what, eg) => { const n = (prompt(`${what} name in English (e.g. ${eg})`) || "").trim(); if (!n) return null; const hi = (prompt(`${what} name in Hindi (optional – you can leave it empty)`) || "").trim(); return { n, hi }; };
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-nbadd]"); if (!b || isTeacher()) return;
+    if (b.dataset.nbadd === "subject") {
+      const x = askNames("Subject", "Static GK"); if (!x) return; let id = slug(x.n), k = 2; const base = id; while (D.SUBJECTS.some(s => s.id === id)) id = base + "-" + k++;
+      const ns = { id, name: x.n, hi: x.hi, chapters: [] }; D.SUBJECTS.push(ns); nbSub = id; nbGrp = null; nbSubjects();
+      nbSave(`Subject "${x.n}" added. Now add its sub-subjects or chapters.`, () => { D.SUBJECTS = D.SUBJECTS.filter(s => s !== ns); });
+    } else {
+      const s = D.SUBJECTS.find(v => v.id === nbSub); if (!s) return; const x = askNames("Sub-subject", s.id === "history" ? "Modern History" : s.id === "geography" ? "World Geography" : s.id === "polity" ? "Indian Constitution" : "Part 1"); if (!x) return;
+      s.groups = s.groups || []; let id = slug(x.n), k = 2; const base = id; while (s.groups.some(g => g.id === id)) id = base + "-" + k++;
+      const ng = { id, name: x.n }; if (x.hi) ng.hi = x.hi; s.groups.push(ng); nbGrp = id; nbSubjects();
+      nbSave(`Sub-subject "${x.n}" added to ${s.name}. Now add its chapters.`, () => { s.groups = s.groups.filter(g => g !== ng); if (!s.groups.length) delete s.groups; });
+    }
+  });
+  document.addEventListener("change", e => { const sel = e.target.closest("[data-nbmvg]"); if (!sel) return; const row = sel.closest("[data-nbrow]"), s = D.SUBJECTS.find(x => x.id === nbSub); if (!row || !s) return;
+    const c = s.chapters[+row.dataset.nbrow], was = c.group, g = (s.groups || []).find(x => x.id === sel.value); if (g) c.group = g.id; else delete c.group; nbSubjects();
+    nbSave(`"${c.title}" moved to ${g ? g.name : "Other chapters"}.`, () => { if (was) c.group = was; else delete c.group; }); });
+  // ---- chapter order: ▲ ▼ or drag; saved at once (students see the new order in about a minute) ----
   function nbMove(from, to) {
     const s = D.SUBJECTS.find(x => x.id === nbSub); if (!s || to < 0 || to >= s.chapters.length || from === to) return;
     const [c] = s.chapters.splice(from, 1); s.chapters.splice(to, 0, c); nbSubjects();
     say(`Saving the new chapter order…`, "info", true);
-    nbSaving = nbSaving.then(() => save("SUBJECTS")).then(() => say(`Chapter order saved: "${c.title}" is now chapter ${to + 1}. Live in about a minute.`, "ok"))
+    nbSaving = nbSaving.then(() => save("SUBJECTS")).then(() => say(`Chapter order saved for "${c.title}". Live in about a minute.`, "ok"))
       .catch(er => say("Could not save the order: " + er.message, "err"));
   }
-  document.addEventListener("click", e => { const b = e.target.closest("[data-nbmv]"); if (!b) return; const row = b.closest("[data-nbrow]"); if (!row) return; e.stopPropagation(); const i = +row.dataset.nbrow; nbMove(i, i + +b.dataset.nbmv); }, true);
+  document.addEventListener("click", e => { const b = e.target.closest("[data-nbmv]"); if (!b) return; const row = b.closest("[data-nbrow]"); if (!row) return; e.stopPropagation(); const i = +row.dataset.nbrow, to = +b.dataset.nbmv; if (to >= 0) nbMove(i, to); }, true);
   let nbDrag = -1;
   document.addEventListener("dragstart", e => { const row = e.target.closest && e.target.closest("[data-nbrow]"); if (!row) return; nbDrag = +row.dataset.nbrow; row.classList.add("dragging"); e.dataTransfer.effectAllowed = "move"; try { e.dataTransfer.setData("text/plain", String(nbDrag)); } catch (er) {} });
   document.addEventListener("dragover", e => { const row = e.target.closest && e.target.closest("[data-nbrow]"); if (!row || nbDrag < 0) return; e.preventDefault();
@@ -288,21 +323,23 @@
     $("nSub").value = s.id; fillChapters(cid);
     if (cid === "__new" && ex && !$("nExams").value.trim()) $("nExams").value = ex.name;
     const c = s.chapters.find(x => x.id === cid);
-    $("nbCrumb2").innerHTML = crumb([["Notes", "exams"], [ex ? ex.name : "Exam", "subs"], [s.name, "subs"], [c ? c.title : "New chapter"]]);
+    const gid = c ? c.group : nbNewGroup, g = (s.groups || []).find(x => x.id === gid);
+    $("nbCrumb2").innerHTML = crumb([["Notes", "exams"], [ex ? ex.name : "Exam", "subs"], [s.name, "subs"], ...(g ? [[g.name, "subs"]] : []), [c ? c.title : "New chapter"]]);
     nbShow(true); $("nEditor").scrollIntoView({ block: "start", behavior: "smooth" });
   }
   document.addEventListener("click", e => {
     const go = e.target.closest("[data-nb]"); if (go) { if (go.dataset.nb === "exams") { nbShow(false, true); nbExams(true); return; } nbShow(false); return; }
     const ex = e.target.closest("[data-nbex]"); if (ex) { nbExam = ex.dataset.nbex; try { localStorage.setItem("ssc-admin-nbexam", nbExam); } catch (er) {} nbSub = null; nbSubjects(); return; }
-    const sb = e.target.closest("[data-nbsub]"); if (sb) { nbSub = sb.dataset.nbsub; nbSubjects(); return; }
+    const sb = e.target.closest("[data-nbsub]"); if (sb) { if (nbSub !== sb.dataset.nbsub) nbGrp = null; nbSub = sb.dataset.nbsub; nbSubjects(); return; }
+    const gp = e.target.closest("[data-nbgopen]"); if (gp) { nbGrp = gp.dataset.nbgopen || null; nbSubjects(); return; }
     const ch = e.target.closest("[data-nbch]"); if (ch) { nbNewGroup = ch.dataset.nbgrp || ""; nbOpen(ch.dataset.nbch); }
   });
 
   // shared with assets/admin-courses.js
   window.AdminAPI = { D, save, say, E, slug, isTeacher, mySubs, me: () => ME, writeB64, b64FromBytes, confirmBox: m => confirmBox(m), readData, writeData, readText, gh, openTab: t => clickTab(t),
-    openNote: (cid, exId) => { const s = D.SUBJECTS.find(x => x.chapters.some(c => c.id === cid)); if (!s) return; openTab("notes"); if (exId && D.EXAMS.some(x => x.id === exId)) { nbExam = exId; try { localStorage.setItem("ssc-admin-nbexam", exId); } catch (e) {} } if (!nbExam) nbExams(); nbSub = s.id; nbOpen(cid); },
-    openSubject: sid => { openTab("notes"); nbShow(false, true); if (!nbExam) nbExams(); nbSub = sid; nbSubjects(); },
-    newChapter: (sid, grp) => { openTab("notes"); if (!nbExam) nbExams(); nbSub = sid; nbNewGroup = grp || ""; nbOpen("__new"); },
+    openNote: (cid, exId) => { const s = D.SUBJECTS.find(x => x.chapters.some(c => c.id === cid)); if (!s) return; openTab("notes"); if (exId && D.EXAMS.some(x => x.id === exId)) { nbExam = exId; try { localStorage.setItem("ssc-admin-nbexam", exId); } catch (e) {} } if (!nbExam) nbExams(); nbSub = s.id; nbGrp = (s.chapters.find(c => c.id === cid) || {}).group || null; nbOpen(cid); },
+    openSubject: sid => { openTab("notes"); nbShow(false, true); if (!nbExam) nbExams(); nbSub = sid; nbGrp = null; nbSubjects(); },
+    newChapter: (sid, grp) => { openTab("notes"); if (!nbExam) nbExams(); nbSub = sid; nbNewGroup = grp || ""; nbGrp = grp || null; nbOpen("__new"); },
     newTest: pre => { openTab("tests", true); edTo(tEdHome); resetTest(pre); openEd(); if (pre && pre.section && [...$("tSecPick").options].some(o => o.value === pre.section)) { $("tSecPick").value = pre.section; $("tSecPick").dispatchEvent(new Event("change", { bubbles: true })); } },
     editTest: id => { if (!D.TESTS[id]) return false; openTab("tests", true); edTo(tEdHome); loadTest(id); return true; },
     copyTest: id => { if (!D.TESTS[id]) return false; openTab("tests", true); edTo(tEdHome); loadTest(id); editing = null; $("tTitle").value += " (copy)"; $("tFormTitle").textContent = "New test (copy)"; $("tOpen").hidden = true; return true; },
