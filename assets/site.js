@@ -109,7 +109,7 @@ window.SSC_LABEL_DEFS = [
   ["Practice", "prac.soon", "Practice questions"], ["Practice", "prac.soonSub", "Practice questions will open here very soon. Till then, try the free tests in Test Series."],
   ["Test series", "ser.title", "Test series"], ["Test series", "ser.sub", "Full test series for every SSC exam – free and premium"],
   ["Test series", "ser.free", "Free"], ["Test series", "ser.paid", "Paid"], ["Test series", "ser.soon", "Planned"], ["Test series", "ser.trial", "Free trial"], ["Test series", "ser.opens", "Opens {date}"],
-  ["Test series", "ser.buySoon", "Online payment opens later"], ["Test series", "ser.buyNote", "Online payment is starting soon. Free tests inside are open now."], ["Test series", "ser.freeNow", "Free for now"], ["Test series", "ser.subSoon", "Free for now"], ["Test series", "ser.freeAll", "Enjoy everything free"], ["Test series", "ser.buySeries", "Buy the series"], ["Test series", "ser.examSoon", "The pattern and syllabus are open now"], ["Test series", "ser.examSoonCard", "Mock tests, section-wise tests and PYQs of this exam open when its series starts. The Pattern tab has the full exam pattern, and chapter-wise notes are open in Notes."],
+  ["Test series", "ser.buySoon", "Online payment opens later"], ["Test series", "ser.buyNote", "Online payment is starting soon. Free tests inside are open now."], ["Test series", "ser.freeNow", "Free"], ["Test series", "ser.subSoon", "100% Free"], ["Test series", "ser.freeAll", "Enjoy everything free"], ["Test series", "ser.buySeries", "Buy the series"], ["Test series", "ser.examSoon", "The pattern and syllabus are open now"], ["Test series", "ser.examSoonCard", "Mock tests, section-wise tests and PYQs of this exam open when its series starts. The Pattern tab has the full exam pattern, and chapter-wise notes are open in Notes."],
   ["Test series", "ser.validity", "Valid for {days} days"], ["Test series", "ser.items", "{tests} tests · {notes} notes"], ["Test series", "ser.view", "View series"], ["Test series", "ser.empty", "Every exam has its own test series – pick an exam above."],
   ["Test series", "ser.paidTest", "This test is part of the paid subscription. It opens after you subscribe."], ["Test series", "ser.soonTest", "This test is planned in the series and opens on its date. Till then, try the free tests of this exam."],
   ["Test series", "ser.paidNote", "These notes are part of the paid subscription. They open after you subscribe."], ["Test series", "ser.soonNote", "The full notes of this chapter are being written. Here is what the chapter covers:"],
@@ -183,8 +183,8 @@ window.SSC_LABEL_DEFS = [
   const IG = "https://www.instagram.com/sscaspirants_official/";
   // Home page FAQ (Admin → Website → Home page: FAQ and student reviews can change it)
   window.SSC_FAQ_DEF = [
-    { q: "Is SSCAspirants_Official free?", a: "Yes. Notes, tests and all free resources are free right now. If a test series is paid, it is clearly marked with its price before you open it." },
-    { q: "Do I need to create an account?", a: "No. Everything opens without logging in." },
+    { q: "Is SSCAspirants_Official free?", a: "Yes. Everything on the website is free – notes, mock tests, test series, practice and all free resources. There is no payment anywhere." },
+    { q: "Do I need to create an account?", a: (window.SITE && window.SITE.accounts && window.SITE.accounts.students === true) ? "Only to attempt tests. Notes, exam guides, jobs updates and all free resources open without logging in. Log in (or create a free account) when you start a test, so your score, rank and solutions are saved." : "No. Everything opens without logging in." },
     { q: "Are the mock tests like the real SSC exam?", a: "Yes. Tests open in the real exam screen – question palette, timer, mark for review, sections and the same marking (with negative marks) as the exam." },
     { q: "How are my rank and percentile calculated?", a: "From the first attempt of every student who took the same test on this website. A reattempt shows the rank that score would get." },
     { q: "Are notes and tests available in Hindi?", a: "Where a Hindi version has been added, use the English / हिन्दी button on the note or test to switch." },
@@ -214,10 +214,13 @@ window.SSC_LABEL_DEFS = [
   // everything is open, and the features that need an account are hidden.
   const ACC_ON = !!(SITE.accounts && SITE.accounts.students === true);
   window.SSC_ACC_ON = ACC_ON; document.documentElement.classList.toggle("no-acc", !ACC_ON);
+  // Admin → Website → "Free website & sections": Courses shown only when switched on; everything free (default)
+  const COURSES_ON = !!(SITE.courses && SITE.courses.on === true), ALL_FREE = SITE.allFree !== false;
+  window.SSC_COURSES_ON = COURSES_ON; window.SSC_ALL_FREE = ALL_FREE;
   const LINK_IC = '<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>';
   const navItems = () => {
     const nv = SH.nav || {};
-    let list = NAV.map(([h, n, id, ic]) => ({ h, n: (nv[h] && nv[h].label) || n, id, ic, hide: (nv[h] && nv[h].hide) || (!ACC_ON && id === "leaderboard") }));
+    let list = NAV.map(([h, n, id, ic]) => ({ h, n: (nv[h] && nv[h].label) || n, id, ic, hide: (nv[h] && nv[h].hide) || (!ACC_ON && id === "leaderboard") || (!COURSES_ON && id === "courses") }));
     (SH.links || []).forEach(l => list.push({ h: l.href, n: l.label, id: "", ic: LINK_IC, hide: l.hide, ext: /^https?:/i.test(l.href) }));
     if (SH.navOrder) list.sort((a, b) => { const ia = SH.navOrder.indexOf(a.h), ib = SH.navOrder.indexOf(b.h); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); });
     return list.filter(x => !x.hide);
@@ -307,11 +310,34 @@ window.SSC_LABEL_DEFS = [
       d.innerHTML = `<span>📢 ${esc(NB.text)}</span>${lk ? `<a href="${esc(lk)}"${/^https?:/i.test(lk) ? ' target="_blank" rel="noopener"' : ""}>${esc(NB.btn || "See more")} →</a>` : ""}<button type="button" aria-label="Close notice">✕</button>`;
       d.querySelector("button").onclick = () => { store.set(k, "x"); d.remove(); }; main.appendChild(d); } }
   main.appendChild(content);
+  // ---- footer: about the website, exams, study links, free tools, website & legal links ----
+  // Links follow the menu (a page hidden in Admin → Website → Menu is hidden here too); the two text lines
+  // at the bottom can be changed with ✎ Edit page.
   const foot = document.createElement("footer");
-  foot.className = "foot"; foot.id = "about";
-  foot.innerHTML = `<span data-shell="foot1">${SH.foot1 != null ? clean(SH.foot1) : `© ${new Date().getFullYear()} SSCAspirants_Official · No excuses. Only selection.`}</span>
-    <span data-shell="foot2">${SH.foot2 != null ? clean(SH.foot2) : `Notes and test series for SSC exams · <a href="${IG}" target="_blank" rel="noopener">@SSCAspirants_Official</a>`}</span>`;
-  foot.insertAdjacentHTML("beforeend", `<span class="foot-links"><a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms of Use</a> · <a href="contact.html">Contact</a></span>`);
+  foot.className = "foot foot-big"; foot.id = "about";
+  const hiddenH = new Set(NAV.map(([h, , id]) => h).filter(h => !navItems().some(x => x.h === h)));
+  const fl = (h, n) => hiddenH.has(h) ? "" : `<li><a href="${esc(h)}">${esc(n)}</a></li>`;
+  const fcol = (t, items) => { const li = items.join(""); return li ? `<div class="fcol"><h3>${esc(t)}</h3><ul>${li}</ul></div>` : ""; };
+  const navName = h => (navItems().find(x => x.h === h) || {}).n;
+  const yr = new Date().getFullYear();
+  foot.innerHTML = `<div class="foot-grid">
+      <div class="fcol fbrand"><a class="fb-logo" href="home.html"><img src="assets/logo-128.webp" width="44" height="44" alt="" loading="lazy" decoding="async"><b>SSCAspirants_Official</b></a>
+        <p>Free chapter-wise notes, mock tests in the real exam interface, test series and study tools for SSC CGL, CHSL, MTS, GD, CPO, Stenographer, Selection Post, JE and Delhi Police exams – in English and Hindi.</p>
+        <p class="fb-free">✓ Everything is free</p>
+        <a class="fb-ig" href="${IG}" target="_blank" rel="noopener">${svg('<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/>', 18)}@sscaspirants_official</a></div>
+      ${fcol("Exams", shownExams().slice(0, 12).map(e => `<li><a href="${esc(e.page || "exam.html?e=" + encodeURIComponent(e.id))}">${esc(e.name)}</a></li>`))}
+      ${fcol("Study", [fl("notes.html", navName("notes.html") || "Notes"), fl("series.html", navName("series.html") || "Test Series"), fl("live-tests.html", navName("live-tests.html") || "Live Tests"), fl("practice.html", navName("practice.html") || "Practice"),
+        COURSES_ON ? fl("courses.html", navName("courses.html") || "Courses") : "", `<li><a href="papers.html">Previous Year Papers</a></li>`, `<li><a href="exam-guide.html">Exam Guides</a></li>`, fl("jobs.html", navName("jobs.html") || "Jobs Update"), `<li><a href="current-affairs.html">Current Affairs</a></li>`])}
+      ${fcol("Free tools", [fl("rank-calculator.html", "Rank Calculator"), `<li><a href="age-calculator.html">Age Calculator</a></li>`, `<li><a href="salary-calculator.html">Salary Calculator</a></li>`, fl("typing-test.html", "Typing Test"),
+        `<li><a href="calculation-booster.html">Calculation Booster</a></li>`, `<li><a href="study-planner.html">Study Planner</a></li>`, `<li><a href="calendar.html">Exam Calendar</a></li>`, `<li><a href="cutoffs.html">Previous Cut-offs</a></li>`, fl("free.html", "All Free Resources")])}
+      ${fcol("Website", [`<li><a href="about.html">About Us</a></li>`, `<li><a href="contact.html">Contact Us</a></li>`, `<li><a href="privacy.html">Privacy Policy</a></li>`, `<li><a href="terms.html">Terms of Use</a></li>`,
+        `<li><a href="disclaimer.html">Disclaimer</a></li>`, `<li><a href="copyright.html">Copyright Notice</a></li>`, `<li><a href="sitemap.xml">Sitemap</a></li>`])}
+    </div>
+    <div class="foot-bottom">
+      <span data-shell="foot1">${SH.foot1 != null ? clean(SH.foot1) : `© ${yr} SSCAspirants_Official. All rights reserved. · No excuses. Only selection.`}</span>
+      <span data-shell="foot2">${SH.foot2 != null ? clean(SH.foot2) : `All notes, questions, solutions and designs on this website are our own work and are protected by copyright. Copying, re-uploading, selling or sharing them anywhere without written permission is not allowed. <a href="copyright.html">Read more</a>`}</span>
+      <span class="foot-note">SSCAspirants_Official is an independent website. It is not connected with the Staff Selection Commission (SSC), Delhi Police or any government department. Always check official notices on <a href="https://ssc.gov.in" target="_blank" rel="noopener">ssc.gov.in</a>.</span>
+    </div>`;
   main.appendChild(foot);
 
   // ---- exam boxes everywhere come from data/exams.js (Admin → Website → Exams), with their icons ----

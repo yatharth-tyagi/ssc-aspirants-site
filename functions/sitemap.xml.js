@@ -3,15 +3,18 @@ import { fetchData } from "./_lib/store.js";
 // tests, test series, blog posts and free pages appear in it by themselves.
 import { readData } from "./_lib/data.js";
 import { bank } from "./_lib/qbank.js";
+import { siteFlags } from "./_lib/free.js";
 
 const STATIC = ["home", "jobs", "courses", "series", "live-tests", "notes", "rank-calculator", "free", "calendar",
   "exam-guide", "cutoffs", "physical-test", "age-calculator", "salary-calculator", "current-affairs",
-  "typing-test", "calculation-booster", "papers", "blog", "about", "contact", "privacy", "terms"];
+  "typing-test", "calculation-booster", "papers", "blog", "about", "contact", "privacy", "terms", "disclaimer", "copyright"];
 const x = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const today = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
 
 export async function onRequestGet({ request, env }) {
-  const base = new URL(request.url).origin, urls = new Set(STATIC.map(p => p === "home" ? `${base}/` : `${base}/${p}`));
+  const base = new URL(request.url).origin, F = await siteFlags(env, request);
+  // Courses switched off → not listed; "log in only for tests" → test pages (they ask to log in) are not listed
+  const urls = new Set(STATIC.filter(p => p !== "courses" || F.courses).map(p => p === "home" ? `${base}/` : `${base}/${p}`));
   const d = (file, name, fb) => readData(env, request, file, name, fb);
   const [notes, tests, series, blog, guides, quizzes, gk, formulas, cpages] = await Promise.all([
     d("notes.js", "NOTES", {}), d("tests.js", "TESTS", {}), d("series.js", "SERIES", {}), d("blog.js", "BLOG", []),
@@ -20,7 +23,7 @@ export async function onRequestGet({ request, env }) {
   try { const r = await fetchData(env, new URL(request.url).origin, "data/exams.js"); if (r.ok) for (const m of (await r.text()).matchAll(/"?page"?:\s*"([\w.?=-]+)"/g)) urls.add(`${base}/${m[1].replace(/\.html/, "")}`); } catch (e) {}
   const now = Date.now(), t0 = today();
   for (const [id, n] of Object.entries(notes || {})) if (n && !n.soon && !(n.publishAt > now)) urls.add(`${base}/note?id=${encodeURIComponent(id)}`);
-  for (const [id, t] of Object.entries(tests || {})) if (t && !t.soon && !(t.publishAt > now)) urls.add(`${base}/test?id=${encodeURIComponent(id)}`);
+  if (!F.testsOnly) for (const [id, t] of Object.entries(tests || {})) if (t && !t.soon && !(t.publishAt > now)) urls.add(`${base}/test?id=${encodeURIComponent(id)}`);
   for (const s of (series && series.list) || []) if (s && !s.hide) urls.add(`${base}/series?s=${encodeURIComponent(s.id)}`);
   for (const p of blog || []) if (p && !p.hide && (p.date || "") <= t0) urls.add(`${base}/blog?p=${encodeURIComponent(p.id)}`);
   for (const g of guides || []) if (g && !g.hide) urls.add(`${base}/exam-guide?e=${encodeURIComponent(g.id)}`);

@@ -1,4 +1,5 @@
 import { fetchData, writes } from "./store.js";
+import { siteFlags, freeSeries } from "./free.js";
 // Test series (Admin → Test series, saved in data/series.js).
 // Works out which tests and notes are locked for students because of a series:
 //   "paid" – a paid item (until payments are added; or open to all while "Open paid items free for now" is on)
@@ -51,7 +52,10 @@ export async function seriesLocks(env, request) {
     if (env.ASSETS || env.DB) {
       const r = await fetchData(env, new URL(request.url).origin, "data/series.js");
       if (r.ok) { const text = await r.text(), mark = "window.SERIES = ", i = text.indexOf(mark);
-        locks = i < 0 ? { tests: {}, notes: {} } : locksFrom(JSON.parse(text.slice(i + mark.length).trim().replace(/;\s*$/, ""))); }
+        const S = i < 0 ? null : JSON.parse(text.slice(i + mark.length).trim().replace(/;\s*$/, ""));
+        // everything free (Admin → Website): nothing is locked as "paid"; "Coming soon" still applies
+        const free = (await siteFlags(env, request)).allFree;
+        locks = !S ? { tests: {}, notes: {}, openPaid: free } : locksFrom(free ? freeSeries(S) : S); }
       else locks = { tests: {}, notes: {} };
     }
   } catch (e) { /* keep the last good locks */ }

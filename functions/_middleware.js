@@ -10,9 +10,10 @@ import { stripTest, isFree } from "./_lib/tests.js";
 import { seriesLocks, accessLock } from "./_lib/series.js";
 import { notePage } from "./_lib/seo.js";
 import { isSsrPage, ssrPage } from "./_lib/ssr-pages.js";
+import { siteFlags, freeSeries } from "./_lib/free.js";
 
 const OPEN = [/^\/login(\.html)?\/?$/, /^\/admin-login(\.html)?\/?$/, /^\/api\/auth\//, /^\/assets\/(?!uploads\/)/, /^\/favicon/, /^\/robots\.txt$/, /^\/sitemap\.xml$/, /^\/ads\.txt$/,
-  /^\/(about|privacy|terms|contact)(\.html)?\/?$/, /^\/data\/(site|exams)\.js$/,
+  /^\/(about|privacy|terms|contact|disclaimer|copyright)(\.html)?\/?$/, /^\/data\/(site|exams)\.js$/,
   // Jobs Update is open to everyone (it shows Login / Create account buttons to visitors)
   /^\/jobs(\.html)?\/?$/, /^\/data\/(jobs|instructions)\.js$/,
   // Free pages (Admin → Free pages) are open to everyone, with their data files and uploads
@@ -34,6 +35,8 @@ const GUEST_DATA = { "/data/notes.js": "NOTES", "/data/tests.js": "TESTS", "/dat
 // Login is asked only when a student does something that needs an account. These are NOT in OPEN on purpose:
 // they still go through the locks further down (paid course lessons hidden, scheduled live tests hidden).
 const GUEST_VIEW = [/^\/(exam|notes|courses|live-tests|rank-calculator|ssc-[\w-]+|delhi-police-[\w-]+)(\.html)?\/?$/, /^\/data\/(topics|live-tests|courses)\.js$/];
+// "Log in only for tests" (Admin → Website → Student accounts): the only pages that ask a visitor to log in
+const LOGIN_ONLY = [/^\/(test|solutions|practice|daily-quiz|account|saved|leaderboard|my-progress)(\.html)?\/?$/];
 const ADMIN = [...ADMIN_FILES, /^\/admin(\.html)?\/?$/, /^\/admin-team(\.html)?\/?$/, /^\/slide-editor(\.html)?\/?$/, /^\/anim-editor(\.html)?\/?$/, /^\/docs-editor(\.html)?\/?$/, /^\/api\/admin\//, /^\/api\/gh\//];
 
 const page = (title, text, status) => new Response(
@@ -95,6 +98,18 @@ async function handle(context) {
   // everyone without logging in, and student log in / sign up do not exist. The admin login always works.
   const off = await accountsOff(env, request);
   context.data.accountsOff = off;
+  // Admin → Website → "Free website & sections" (functions/_lib/free.js)
+  const F = await siteFlags(env, request);
+  context.data.flags = F;
+  if (request.method === "GET") {
+    // everything free: no subscription page, no prices or "Paid" in the test series
+    if (F.allFree && /^\/subscribe(\.html)?\/?$/.test(path)) return go(url, "/series");
+    if (F.allFree && path === "/data/series.js") return freeData(await next(), "SERIES", freeSeries);
+    if (F.allFree && path === "/data/plans.js") return freeData(await next(), "PLANS", P => ({ ...(P || {}), plans: [] }));
+    // Courses switched off: the pages go to Home and students get no courses (admins can still open them)
+    if (!F.courses && (/^\/courses?(\.html)?\/?$/.test(path) || path === "/data/courses.js") && !(await currentAdmin(request, env)))
+      return path === "/data/courses.js" ? noStore(new Response("window.COURSES = [];\n", { headers: { "Content-Type": "application/javascript; charset=utf-8" } })) : go(url, "/home");
+  }
   if (off) {
     if (/^\/login(\.html)?\/?$/.test(path)) return go(url, "/home");
     if (/^\/api\/auth\/(register|login|google-start|google-callback|forgot|reset)\b/.test(path)) return json({ error: "Student accounts are closed right now – everything is free without logging in." }, 403);
@@ -122,13 +137,18 @@ async function handle(context) {
       // accounts off: visitors see everything a logged-in student sees; only the answers of a test need this one API
       // (and /api/attempts: saving a test score gives everyone a rank and percentile)
       if (isApi && !/^\/api\/(tests\/key|attempts)$/.test(path)) return json({ error: "Student accounts are off" }, 401);
+    } else if (!user && !admin && F.testsOnly) {
+      // "Log in only for tests": a visitor reads and uses everything like a student; only attempting a test
+      // (test, practice, solutions) and the account pages ask to log in. Other student APIs need a login.
+      if (isApi) return json({ error: "Please log in" }, 401);
+      if (LOGIN_ONLY.some(r => r.test(path))) return go(url, "/login?next=" + encodeURIComponent(path + url.search));
     } else if (!user && !admin && !isApi) {
       if (GUEST_DATA[path]) { const res = await next(); return guestData(res, GUEST_DATA[path], await seriesLocks(env, request)); }
       if (/^\/data\/slides\/[\w-]+\.json$/.test(path) && await freeDeck(env, url, path)) return noStore(await next());
       if (/^\/data\/anims\/[\w-]+\.json$/.test(path) && await freeDeck(env, url, path, "anim")) return noStore(await next());
       if (GUEST_PAGES.some(r => r.test(path))) return noStore(await next());
     }
-    if (!user && !admin && !off && !(!isApi && GUEST_VIEW.some(r => r.test(path)))) return isApi ? json({ error: "Please log in" }, 401) : go(url, "/login?next=" + encodeURIComponent(path + url.search));
+    if (!user && !admin && !off && !F.testsOnly && !(!isApi && GUEST_VIEW.some(r => r.test(path)))) return isApi ? json({ error: "Please log in" }, 401) : go(url, "/login?next=" + encodeURIComponent(path + url.search));
     context.data.user = user;
   }
   context.data.admin = admin;
@@ -146,6 +166,13 @@ async function handle(context) {
   return out;
 }
 
+// a data file changed for students (everything free): window.NAME = fix(data)
+async function freeData(res, name, fix) {
+  if (!res.ok) return res;
+  try { const text = await res.text(), { head, data } = readData(text, name);
+    return noStore(new Response((head || "") + "window." + name + " = " + JSON.stringify(fix(data)) + ";\n", { status: 200, headers: { "Content-Type": "application/javascript; charset=utf-8" } }));
+  } catch (e) { return noStore(new Response("window." + name + " = " + (name === "SERIES" ? '{"openPaid":true,"list":[]}' : "{}") + ";\n", { headers: { "Content-Type": "application/javascript; charset=utf-8" } })); }
+}
 const noStore = res => { const out = new Response(res.body, res); out.headers.set("Cache-Control", "private, no-cache"); return out; };
 const readData = (text, name) => { const mark = "window." + name + " = ", i = text.indexOf(mark); if (i < 0) throw new Error("shape");
   return { head: text.slice(0, i), data: JSON.parse(text.slice(i + mark.length).trim().replace(/;\s*$/, "")) }; };

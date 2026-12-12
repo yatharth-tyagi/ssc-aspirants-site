@@ -14,6 +14,7 @@
 import { fetchData } from "./store.js";
 import { readData } from "./data.js";
 import { esc, plain, short, clean } from "./seo.js";
+import { siteFlags, freeSeries } from "./free.js";
 
 const today = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
 const vis = l => (Array.isArray(l) ? l : []).filter(x => x && !x.hide);
@@ -121,7 +122,7 @@ async function build(path, url, env, request) {
       return { html: `<h1>SSC previous year question papers (PDF)</h1><ul>${L.map(x => `<li>${esc([x.exam, x.year, x.title].filter(Boolean).join(" – "))}${x.kind ? ` (${esc(x.kind)})` : ""}</li>`).join("")}</ul>` }; }
     case "calendar": { const C = await d("calendar.js", "CALENDAR", {}), R = vis(C && C.rows);
       return { html: `<h1>SSC exam calendar</h1>${C && C.note ? `<p>${esc(C.note)}</p>` : ""}<table><thead><tr><th>Exam</th><th>Stage</th><th>Notification</th><th>Last date</th><th>Exam month</th><th>Status</th></tr></thead><tbody>${R.map(r => `<tr>${["exam", "stage", "adv", "close", "when", "status"].map(k => `<td>${esc(r[k] || "")}</td>`).join("")}</tr>`).join("")}</tbody></table>` }; }
-    case "series": { const S = await d("series.js", "SERIES", {}), list = vis(S && S.list), E = await exams(env, request), id = p("s");
+    case "series": { const S0 = await d("series.js", "SERIES", {}), S = (await siteFlags(env, request)).allFree ? freeSeries(S0) : S0, list = vis(S && S.list), E = await exams(env, request), id = p("s");
       const exName = x => x === "all" ? "All SSC exams" : (E.find(e => e.id === x) || {}).name || "";
       if (!id) return { html: `<h1>SSC test series – mock tests for every exam</h1><p>Exam-wise test series for SSC and Delhi Police exams: full mock tests, section-wise, subject-wise and chapter tests on the latest pattern, in Hindi and English, with explanations.</p>` +
         list.map(s => `<h2><a href="/series?s=${encodeURIComponent(s.id)}">${esc(s.title)}</a></h2>${exName(s.exam) ? `<p>Exam: ${esc(exName(s.exam))}</p>` : ""}${s.sub ? `<p>${esc(s.sub)}</p>` : ""}${s.desc || ""}${seriesCount(s)}`).join("") +

@@ -133,16 +133,32 @@
   // ---------- student accounts on / off ----------
   function accounts() {
     const web = document.querySelector('section[data-p="website"]'); if (!web || $("accCard") || A().isTeacher() || !$("npCard")) return;
-    const { D } = A(), on = !!(D.SITE.accounts && D.SITE.accounts.students === true);
-    $("npCard").insertAdjacentHTML("afterend", `<div class="card" id="accCard"><div class="sec-head"><h2>Student accounts</h2><p>Off: everything on the website is free and open – no Log in or Create account anywhere. On: students log in or create an account, and you get ranks, saved progress, revision list and doubts.</p></div>
-      <div class="form"><label class="f">Student log in and sign up<select id="accOn"><option value="off"${on ? "" : " selected"}>Off – everything open, no accounts</option><option value="on"${on ? " selected" : ""}>On – students log in</option></select></label></div>
-      <p class="muted" style="font-size:.86rem;margin:10px 0">Your admin login and your teachers' logins always work, whatever you choose here.</p>
-      <div class="bar"><button class="btn btn-pri" type="button" id="accSave">Save</button></div></div>`);
+    const { D } = A(), AC = D.SITE.accounts || {}, cur = AC.students === true ? (AC.only === "tests" ? "tests" : "on") : "off";
+    $("npCard").insertAdjacentHTML("afterend", `<div class="card" id="accCard"><div class="sec-head"><h2>Student accounts</h2><p>Choose when students have to log in. Your admin login and your teachers' logins always work.</p></div>
+      <div class="form"><label class="f">Student log in and sign up<select id="accOn">
+        <option value="off"${cur === "off" ? " selected" : ""}>Off – everything open, no accounts anywhere</option>
+        <option value="tests"${cur === "tests" ? " selected" : ""}>Only for tests – everything open; log in needed only to attempt a test</option>
+        <option value="on"${cur === "on" ? " selected" : ""}>On – students log in to use the website</option></select></label></div>
+      <p class="muted" style="font-size:.86rem;margin:10px 0">"Only for tests": notes, test series lists, exam pages, jobs and free resources open for everyone. Starting a test, practice, solutions, saved questions, progress and leaderboard ask to log in or create a free account.</p>
+      <div class="bar"><button class="btn btn-pri" type="button" id="accSave">Save</button></div></div>
+      <div class="card" id="freeCard"><div class="sec-head"><h2>Free website &amp; sections</h2><p>Turn off prices and paid options, and show or hide whole sections. Your saved prices stay in Admin → Test series for later.</p></div>
+      <div class="form">
+        <label class="f">Prices and paid options<select id="allFree"><option value="free"${D.SITE.allFree !== false ? " selected" : ""}>Everything free – no prices, no "Paid", no buy or subscribe anywhere</option><option value="paid"${D.SITE.allFree === false ? " selected" : ""}>Show prices and paid items (as set in Test series)</option></select></label>
+        <label class="f">Courses section<select id="crsOn"><option value="off"${!(D.SITE.courses && D.SITE.courses.on === true) ? " selected" : ""}>Hidden – not in the menu, footer or Google</option><option value="on"${D.SITE.courses && D.SITE.courses.on === true ? " selected" : ""}>Shown</option></select></label>
+      </div>
+      <div class="bar"><button class="btn btn-pri" type="button" id="freeSave">Save</button></div></div>`);
     $("accSave").onclick = async () => {
-      const want = $("accOn").value === "on";
-      if (want !== on && !A().confirmBox(want ? "Turn ON student accounts? Students will need to log in to read notes and give tests." : "Turn OFF student accounts? Everything becomes open to everyone without logging in, and log in / sign up will disappear.")) return;
-      D.SITE.accounts = { ...(D.SITE.accounts || {}), students: want };
-      try { A().say("Saving…", "info", true); await A().save("SITE"); A().say(want ? "Student accounts are ON. Live in about a minute." : "Student accounts are OFF – the website is open to everyone. Live in about a minute.", "ok"); } catch (e) { A().say("Could not save: " + e.message, "err"); }
+      const want = $("accOn").value;
+      const msg = { off: "Turn OFF student accounts? Everything becomes open to everyone without logging in, and log in / sign up will disappear.", tests: "Students will log in only to attempt tests. Everything else stays open. Continue?", on: "Turn ON student accounts? Students will need to log in to read notes and give tests." }[want];
+      if (want !== cur && !A().confirmBox(msg)) return;
+      const acc = { ...(D.SITE.accounts || {}), students: want !== "off" }; if (want === "tests") acc.only = "tests"; else delete acc.only;
+      D.SITE.accounts = acc;
+      try { A().say("Saving…", "info", true); await A().save("SITE"); A().say(want === "off" ? "Student accounts are OFF – the website is open to everyone. Live in about a minute." : want === "tests" ? "Log in is now needed only to attempt tests. Live in about a minute." : "Student accounts are ON. Live in about a minute.", "ok"); } catch (e) { A().say("Could not save: " + e.message, "err"); }
+    };
+    $("freeSave").onclick = async () => {
+      D.SITE.allFree = $("allFree").value !== "paid";
+      D.SITE.courses = { ...(D.SITE.courses || {}), on: $("crsOn").value === "on" };
+      try { A().say("Saving…", "info", true); await A().save("SITE"); A().say("Saved. Live in about a minute.", "ok"); } catch (e) { A().say("Could not save: " + e.message, "err"); }
     };
   }
 
@@ -216,7 +232,7 @@
   function webTabs() {
     const web = document.querySelector('section[data-p="website"]'); if (!web) return;
     const G = [["look", "🎨 Look", /Colours|watermark|Notes page|3D look/i], ["texts", "✏️ Texts & notice", /Notice bar|Texts & labels/i], ["menu", "🧭 Menu & pages", /Menu, name|Edit any page/i],
-      ["exams", "📚 Exams & subjects", /^Exams$|Subjects and chapters|Topic lists/i], ["home", "🏠 Home & tools", /Home page|Calculation booster|^Practice$/i], ["students", "👥 Students & alerts", /Student accounts|Join \/ notify/i], ["ads", "💰 Ads", /^Ads \(Google/i]];
+      ["exams", "📚 Exams & subjects", /^Exams$|Subjects and chapters|Topic lists/i], ["home", "🏠 Home & tools", /Home page|Calculation booster|^Practice$/i], ["students", "👥 Students & alerts", /Student accounts|Free website|Join \/ notify/i], ["ads", "💰 Ads", /^Ads \(Google/i]];
     const cards = [...web.children].filter(c => c.classList.contains("card"));
     cards.forEach(c => { const h = (c.querySelector(".sec-head h2") || {}).textContent || ""; const g = G.find(x => x[2].test(h.trim())); c.dataset.wg = g ? g[0] : "menu"; });
     let bar = web.querySelector(".wtabs");

@@ -296,3 +296,19 @@ body:not([data-shell="off"]) .chip[aria-pressed="true"]{box-shadow:0 4px 0 var(-
 .ad-box{display:block;margin:clamp(18px,3vw,30px) 0;padding:10px 12px 12px;border:1px dashed var(--line);border-radius:var(--r);background:var(--surface);min-height:140px;text-align:center;overflow:hidden}
 .ad-box .ad-lbl{display:block;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
 @media print{.ad-box{display:none!important}}
+/* big footer (12 Dec 2026): about, exams, study, free tools, website & legal links */
+.foot.foot-big{display:block;padding:34px clamp(16px,3vw,36px) 22px;background:var(--surface);font-size:.9rem}
+.foot-grid{display:grid;grid-template-columns:minmax(220px,1.5fr) repeat(4,minmax(140px,1fr));gap:26px 30px;max-width:1240px;margin:0 auto}
+@media(max-width:1060px){.foot-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.foot-grid .fbrand{grid-column:1/-1}}
+@media(max-width:620px){.foot-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 18px}}
+.foot-big .fcol h3{font:800 .78rem var(--fb);letter-spacing:.08em;text-transform:uppercase;color:var(--ink);margin:0 0 10px}
+.foot-big .fcol ul{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.foot-big .fcol a{color:var(--muted)}.foot-big .fcol a:hover{color:var(--pri)}
+.foot-big .fbrand p{margin:10px 0 0;line-height:1.6;max-width:420px}
+.foot-big .fb-logo{display:inline-flex;align-items:center;gap:10px;color:var(--ink);font:800 1.02rem var(--fh)}.foot-big .fb-logo:hover{text-decoration:none}
+.foot-big .fb-logo img{border-radius:10px}
+.foot-big .fb-free{color:var(--ok);font-weight:700}
+.foot-big .fb-ig{display:inline-flex;align-items:center;gap:7px;margin-top:12px;color:var(--pri);font-weight:700}
+.foot-bottom{max-width:1240px;margin:26px auto 0;padding-top:16px;border-top:1px solid var(--line);display:grid;gap:6px;font-size:.84rem;line-height:1.6}
+.foot-bottom span:first-child{color:var(--ink);font-weight:600}
+.foot-bottom a{color:var(--pri)}
