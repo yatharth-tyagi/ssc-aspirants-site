@@ -48,6 +48,8 @@ const go = (url, to) => Response.redirect(new URL(to, url.origin).toString(), 30
 // data/tests.js?lite=1 – the test list without question texts (for pages that only show test cards).
 // Each question becomes { section } so counts and sections still work; much smaller and faster on mobile.
 export async function onRequest(context) {
+  // old address /test-series → the Test Series page (it used to show the login page to Google)
+  { const u0 = new URL(context.request.url); if (/^\/test-series(\.html)?\/?$/.test(u0.pathname)) return Response.redirect(new URL("/series" + u0.search, u0.origin).toString(), 301); }
   const res = await handle(context);
   try {
     const u = new URL(context.request.url);

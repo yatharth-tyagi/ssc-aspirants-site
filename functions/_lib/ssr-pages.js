@@ -22,6 +22,18 @@ const tbl = t => !t || !Array.isArray(t.cols) || !t.cols.length ? "" :
   `<table><thead><tr>${t.cols.map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${(t.rows || []).map(r => `<tr>${t.cols.map((_, i) => `<td>${esc(r && r[i] != null ? r[i] : "")}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
 const links = (items, href, name, sub) => `<ul>${items.map(x => `<li><a href="${esc(href(x))}">${esc(name(x))}</a>${sub && sub(x) ? ` – ${esc(sub(x))}` : ""}</li>`).join("")}</ul>`;
 
+// test series helpers (same status rules as series.html): an item's own status or the series' one; future date or no test/note = planned
+const ST = { free: "Free", trial: "Free trial", paid: "Paid", soon: "Planned", opens: "Planned" };
+function seriesItems(s) {
+  const T = today();
+  return (s.items || []).filter(Boolean).map(it => { let st = it.status && it.status !== "series" ? it.status : (s.status || "free");
+    if (s.status === "soon") st = "soon"; if (st !== "hidden" && it.date && it.date > T) st = "opens";
+    if (st !== "hidden" && st !== "opens" && (it.kind === "test" || it.kind === "note") && !it.ref) st = "soon";
+    return { it, st }; }).filter(x => x.st !== "hidden");
+}
+const seriesCount = s => { const I = seriesItems(s), t = I.filter(x => x.it.kind === "test").length, n = I.filter(x => x.it.kind === "note" || x.it.kind === "pdf").length;
+  return `<p>${t} tests${n ? ` and ${n} notes` : ""}${s.status === "paid" && s.price ? ` · ₹${esc(s.price)}` : s.status === "free" ? " · Free" : ""}.</p>`; };
+
 // data/exams.js is written by hand as JavaScript (keys without quotes); after a save in Admin it is JSON.
 function loose(text, name) {
   const mark = "window." + name + " = ", i = text.indexOf(mark); if (i < 0) return null;
@@ -58,7 +70,7 @@ function examHtml(e) {
   for (const t of T) {
     const P = (t.pattern || []).filter(Array.isArray), hasMin = P.some(r => r[3] != null);
     const tq = P.reduce((a, r) => a + (+r[1] || 0), 0), tm = P.reduce((a, r) => a + (+r[2] || 0), 0);
-    h += `<h2>${esc(e.name)} ${esc(t.name || "")} exam pattern</h2>`;
+    h += `<h2>${esc(e.name)} ${esc(t.name || "")}${/\bexam\s*$/i.test(t.name || "") ? "" : " exam"} pattern</h2>`;
     h += `<p>${tq ? `${tq} questions` : ""}${tm ? ` for ${tm} marks` : ""}${t.minutes ? ` in ${esc(t.minutes)} minutes` : ""}.${t.negative ? ` Negative marking: ${esc(t.negative)}.` : ""}</p>`;
     if (P.length) h += `<table><thead><tr><th>Section</th><th>Questions</th><th>Marks</th>${hasMin ? "<th>Minutes</th>" : ""}</tr></thead><tbody>${P.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td>${hasMin ? `<td>${esc(r[3] != null ? r[3] : "")}</td>` : ""}</tr>`).join("")}</tbody></table>`;
   }
@@ -109,15 +121,43 @@ async function build(path, url, env, request) {
       return { html: `<h1>SSC previous year question papers (PDF)</h1><ul>${L.map(x => `<li>${esc([x.exam, x.year, x.title].filter(Boolean).join(" – "))}${x.kind ? ` (${esc(x.kind)})` : ""}</li>`).join("")}</ul>` }; }
     case "calendar": { const C = await d("calendar.js", "CALENDAR", {}), R = vis(C && C.rows);
       return { html: `<h1>SSC exam calendar</h1>${C && C.note ? `<p>${esc(C.note)}</p>` : ""}<table><thead><tr><th>Exam</th><th>Stage</th><th>Notification</th><th>Last date</th><th>Exam month</th><th>Status</th></tr></thead><tbody>${R.map(r => `<tr>${["exam", "stage", "adv", "close", "when", "status"].map(k => `<td>${esc(r[k] || "")}</td>`).join("")}</tr>`).join("")}</tbody></table>` }; }
+    case "series": { const S = await d("series.js", "SERIES", {}), list = vis(S && S.list), E = await exams(env, request), id = p("s");
+      const exName = x => x === "all" ? "All SSC exams" : (E.find(e => e.id === x) || {}).name || "";
+      if (!id) return { html: `<h1>SSC test series – mock tests for every exam</h1><p>Exam-wise test series for SSC and Delhi Police exams: full mock tests, section-wise, subject-wise and chapter tests on the latest pattern, in Hindi and English, with explanations.</p>` +
+        list.map(s => `<h2><a href="/series?s=${encodeURIComponent(s.id)}">${esc(s.title)}</a></h2>${exName(s.exam) ? `<p>Exam: ${esc(exName(s.exam))}</p>` : ""}${s.sub ? `<p>${esc(s.sub)}</p>` : ""}${s.desc || ""}${seriesCount(s)}`).join("") +
+        (E.filter(e => !e.hide).length ? `<h2>Test series by exam</h2>` + links(E.filter(e => !e.hide), e => "/" + (e.page ? String(e.page).replace(/\.html$/, "") : "exam?e=" + encodeURIComponent(e.id)), e => e.name, e => e.full) : "") };
+      const s = list.find(x => x.id === id); if (!s) return { missing: true };
+      const items = seriesItems(s), secs = [...new Set(items.map(x => x.it.section || ""))];
+      return { title: s.title, desc: (s.sub ? s.sub + ". " : "") + plain(s.desc), canonical: `${O}/series?s=${encodeURIComponent(id)}`,
+        html: `<h1>${esc(s.title)}</h1>${exName(s.exam) ? `<p>Exam: ${esc(exName(s.exam))}</p>` : ""}${s.sub ? `<p>${esc(s.sub)}</p>` : ""}${s.desc || ""}` +
+          (Array.isArray(s.points) && s.points.length ? `<ul>${s.points.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "") + seriesCount(s) +
+          secs.map(sec => `<h2>${esc(sec || "Tests and notes")}</h2><ul>${items.filter(x => (x.it.section || "") === sec).map(({ it, st }) => {
+            const meta = [it.kind === "test" && it.qs ? it.qs + " questions" : "", it.kind === "test" && it.min ? it.min + " minutes" : "", ST[st] || ""].filter(Boolean).join(" · ");
+            const href = it.ref && (st === "free" || st === "trial") ? (it.kind === "test" ? "/test?id=" : it.kind === "note" ? "/note?id=" : "") : "";
+            return `<li>${href ? `<a href="${esc(href + encodeURIComponent(it.ref))}">${esc(it.title || "Untitled")}</a>` : esc(it.title || "Untitled")}${meta ? ` – ${esc(meta)}` : ""}</li>`; }).join("")}</ul>`).join("") }; }
+    case "notes": { const SU = vis(await d("subjects.js", "SUBJECTS", [])), N = await d("notes.js", "NOTES", {}) || {}, now = Date.now(), later = o => o && o.publishAt && +o.publishAt > now;
+      const ready = c => c && c.ready && N[c.id] && !N[c.id].soon && !later(c) && !later(N[c.id]);
+      return { html: `<h1>Chapter-wise notes for SSC exams</h1><p>Free chapter-wise notes for SSC CGL, CHSL, MTS, GD, CPO and Delhi Police exams, in Hindi and English: Indian Polity, History, Geography, Economy, General Science, Maths, Reasoning and English.</p>` +
+        SU.map(su => { const C = (su.chapters || []).filter(c => c && !c.hide && !later(c)); if (!C.length) return "";
+          return `<h2>${esc(su.name)}${su.hi ? ` (${esc(su.hi)})` : ""}</h2><ul>${C.map(c => `<li>${ready(c) ? `<a href="/note?id=${encodeURIComponent(c.id)}">${esc(c.title)}</a>` : esc(c.title)}${c.sub ? ` – ${esc(c.sub)}` : ""}</li>`).join("")}</ul>`; }).join("") }; }
   }
   // exam pages: ssc-gd, delhi-police-constable … (from data/exams.js), or exam?e=<id>
   const E = await exams(env, request);
   const e = path === "exam" ? E.find(x => x.id === p("e")) : E.find(x => String(x.page || "").replace(/\.html$/, "") === path);
   if (!e) return path === "exam" ? { missing: true } : null;
-  return { title: path === "exam" ? `${e.name} – Exam Pattern & Test Series` : "", canonical: `${O}/${e.page ? String(e.page).replace(/\.html$/, "") : "exam?e=" + encodeURIComponent(e.id)}`, html: examHtml(e) };
+  let extra = "";
+  try {
+    const S = vis((await d("series.js", "SERIES", {}) || {}).list).filter(x => x.exam === e.id);
+    if (S.length) extra += `<h2>${esc(e.name)} test series</h2>` + links(S, x => `/series?s=${encodeURIComponent(x.id)}`, x => x.title, x => x.sub);
+    const T = await d("tests.js", "TESTS", {}) || {}, now = Date.now();
+    const L = Object.entries(T).filter(([, t]) => t && t.exam === e.id && !t.soon && !t.hide && !(t.publishAt && +t.publishAt > now));
+    if (L.length) extra += `<h2>${esc(e.name)} mock tests</h2><ul>${L.map(([k, t]) => `<li><a href="/test?id=${encodeURIComponent(k)}">${esc(t.title)}</a> – ${esc([t.type, (t.questions || []).length ? (t.questions || []).length + " questions" : "", t.minutes ? t.minutes + " minutes" : "", t.free ? "Free" : ""].filter(Boolean).join(" · "))}</li>`).join("")}</ul>`;
+    extra += `<p>Chapter-wise notes for ${esc(e.name)}: <a href="/notes">SSC notes</a>.</p>`;
+  } catch (err) {}
+  return { title: path === "exam" ? `${e.name} – Exam Pattern & Test Series` : "", canonical: `${O}/${e.page ? String(e.page).replace(/\.html$/, "") : "exam?e=" + encodeURIComponent(e.id)}`, html: examHtml(e) + extra };
 }
 
-const FREE = /^\/(exam-guide|gk|formulas|quizzes|blog|page|cutoffs|physical-test|current-affairs|vocab|papers|calendar|exam|ssc-[\w-]+|delhi-police-[\w-]+)(\.html)?\/?$/;
+const FREE = /^\/(series|notes|exam-guide|gk|formulas|quizzes|blog|page|cutoffs|physical-test|current-affairs|vocab|papers|calendar|exam|ssc-[\w-]+|delhi-police-[\w-]+)(\.html)?\/?$/;
 export const isSsrPage = path => FREE.test(path);
 
 export async function ssrPage(context, res) {
