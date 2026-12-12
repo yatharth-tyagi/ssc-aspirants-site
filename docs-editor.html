@@ -25,6 +25,7 @@ body{display:flex;flex-direction:column;min-height:100vh;margin:0;background:var
 .langsw{display:inline-flex;border:1px solid #ffffff40;border-radius:9px;overflow:hidden;flex:none}
 .langsw button{min-height:38px;padding:0 12px;border:0;background:transparent;color:#fff;font:600 .86rem Inter,"Hind",sans-serif;cursor:pointer}
 .langsw button[aria-pressed="true"]{background:#F5C451;color:#141B38}
+.langsw.in-rt{margin:0 10px 0 auto;align-self:center}.langsw.in-rt button{min-height:32px}
 .eb.gold{background:#F5C451;color:#141B38;border-color:#F5C451}
 .dstat{font-size:.82rem;color:#C9D3FF}
 .tools{display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding:6px 12px;background:var(--surface);border-bottom:1px solid var(--line)}
@@ -196,6 +197,8 @@ let cid = qs.get("ch") || "", dirty = false, NOTES = {}, SUBS = [];
 const DRAFT = () => "ssc-doc-draft:" + (cid || "new") + (typeof lang !== "undefined" && lang === "hi" ? ":hi" : "");
 const EMBED = qs.get("embed") === "1";
 if (EMBED) document.body.classList.add("embed");
+// inside Admin → Notes the top bar is hidden, so the English | हिन्दी switch moves to the menu row
+if (EMBED) { const lw = document.querySelector(".langsw"), rt = document.querySelector(".rtabs"); if (lw && rt) { lw.classList.add("in-rt"); rt.insertBefore(lw, rt.querySelector(".rstat") || null); } }
 const stat = t => { $("stat").textContent = t; $("rstat").textContent = t; };
 Ribbon.tabs($("ribbon"));
 document.execCommand("styleWithCSS", false, true);
